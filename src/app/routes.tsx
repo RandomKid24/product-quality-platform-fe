@@ -5,6 +5,7 @@ import { Login } from '@/pages/Login'
 import { NotFound } from '@/pages/NotFound'
 import { RouteError } from '@/pages/RouteError'
 import { TicketDetail } from '@/pages/TicketDetail'
+import { EditTicket, NewTicket } from '@/pages/TicketForm'
 import { Tickets } from '@/pages/Tickets'
 import { RequireAuth } from './RequireAuth'
 
@@ -26,7 +27,9 @@ export const routes: RouteObject[] = [
                   { path: '/', element: <Navigate to="/tickets" replace /> },
                   { path: '/tickets', element: <Tickets /> },
                   { path: '/tickets/board', element: <Board /> },
+                  { path: '/tickets/new', element: <NewTicket /> },
                   { path: '/tickets/:id', element: <TicketDetail /> },
+                  { path: '/tickets/:id/edit', element: <EditTicket /> },
                 ],
               },
             ],

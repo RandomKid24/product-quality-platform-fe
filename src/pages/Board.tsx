@@ -14,6 +14,7 @@ import { Priority } from '@/tickets/badges'
 import { STATUS_DOTS } from '@/tickets/colors'
 import { Filters } from '@/tickets/Filters'
 import { MoveMenu } from '@/tickets/MoveMenu'
+import { showWarning } from '@/tickets/notices'
 import { FILTER_KEYS, useListFilters } from '@/tickets/useListFilters'
 import { ViewHeader } from '@/tickets/ViewHeader'
 
@@ -82,7 +83,7 @@ export function Board() {
   const move = useMoveTicket({
     saved: (saved) => {
       toast.success(`${saved.key} moved to ${labelOf(statuses, saved.status)}.`)
-      if (saved.warning) toast.info(saved.warning, undefined, { duration: 0 }) // stays until dismissed
+      showWarning(saved)
     },
     failed: (error, { ticket }) => toast.error(`${ticket.key} was not moved.`, error.message, { duration: 8000 }),
   })

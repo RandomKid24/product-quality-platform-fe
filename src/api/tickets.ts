@@ -36,6 +36,7 @@ export interface TicketDetail extends Ticket {
   former_assignees: string
   watcher_count: number
   following: boolean
+  can_delete: boolean
   linked_error_group: { id: number } | null
   milestone: Named | null
   activity: TicketActivity[]
@@ -136,3 +137,86 @@ export function useMoveTicket(on: { saved: (saved: SavedTicket, move: Move) => v
 /** The ids of tickets whose move is still being saved. */
 export const useMovingTickets = () =>
   useMutationState({ filters: { mutationKey: MOVE_KEY, status: 'pending' }, select: (m) => (m.state.variables as Move).ticket.id })
+
+/** Who can be assigned to, or mentioned on, a ticket of this product. Not the same list as the filters. */
+export const usePeople = (product: number | null, enabled = true) =>
+  useQuery({
+    queryKey: ['ticket-people', product],
+    queryFn: () => api<{ people: Mention[] }>('GET', `/tickets/people/${product ? `?product=${product}` : ''}`),
+    select: (data) => data.people,
+    staleTime: 60_000,
+    enabled,
+  })
+
+export interface TicketFields {
+  title: string
+  description: string
+  type: string
+  priority: string
+  product: number | null
+  assignees: number[]
+  deadline: string | null
+}
+
+export interface Change { path: '' | 'status/' | 'priority/' | 'assign/' | 'deadline/'; body: object; method?: 'PATCH' }
+
+/** One change to the ticket that is open. */
+export function useChangeTicket(id: number, on: { saved: (saved: SavedTicket) => void; failed: (error: Error) => void }) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ path, body, method }: Change) => api<SavedTicket>(method ?? 'POST', `/tickets/${id}/${path}`, body),
+    onSuccess: on.saved,
+    onError: on.failed,
+    onSettled: () =>
+      Promise.all([client.invalidateQueries({ queryKey: ['tickets'] }), client.invalidateQueries({ queryKey: ['ticket', id] })]),
+  })
+}
+
+export function useCreateTicket() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (fields: TicketFields) => api<SavedTicket>('POST', '/tickets/', fields),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['tickets'] })
+      void client.invalidateQueries({ queryKey: ['ticket-filters'] })
+    },
+  })
+}
+
+export function useFollow(id: number, failed: (error: Error) => void) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (following: boolean) => api<{ following: boolean; watcher_count: number }>('POST', `/tickets/${id}/follow/`, { following }),
+    onError: failed,
+    onSettled: () => client.invalidateQueries({ queryKey: ['ticket', id] }),
+  })
+}
+
+export function useAddComment(id: number) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: string) => api<Comment>('POST', `/tickets/${id}/comments/`, { body }),
+    onSuccess: () =>
+      Promise.all([client.invalidateQueries({ queryKey: ['ticket-comments', id] }), client.invalidateQueries({ queryKey: ['ticket', id] })]),
+  })
+}
+
+export const useDeleteTicket = (id: number) => useMutation({ mutationFn: () => api<void>('DELETE', `/tickets/${id}/`) })
+
+/** Forget a deleted ticket. Call after leaving its page, so it is not asked for again. */
+export function useForgetTicket() {
+  const client = useQueryClient()
+  return (id: number) => {
+    client.removeQueries({ queryKey: ['ticket', id] })
+    client.removeQueries({ queryKey: ['ticket-comments', id] })
+    void client.invalidateQueries({ queryKey: ['tickets'] })
+  }
+}
+
+export function useDeleteTickets() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (ids: number[]) => api<{ deleted: number }>('POST', '/tickets/bulk-delete/', { ids }),
+    onSettled: () => client.invalidateQueries({ queryKey: ['tickets'] }),
+  })
+}

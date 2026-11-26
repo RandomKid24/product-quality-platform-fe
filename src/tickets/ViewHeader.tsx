@@ -1,4 +1,6 @@
 import { Link } from 'react-router'
+import { Button } from '@/components/ui/button'
+import { PlusIcon } from '@/components/ui/icons'
 import { cn } from '@/lib/utils'
 
 /** The Tickets heading, its counts and the List / Board switch. */
@@ -32,6 +34,9 @@ export function ViewHeader({ view, counts, params }: { view: 'list' | 'board'; c
           </Link>
         ))}
       </nav>
+      <Button asChild size="sm" className="pointer-coarse:h-11">
+        <Link to="/tickets/new"><PlusIcon /> New ticket</Link>
+      </Button>
     </div>
   )
 }

@@ -12,4 +12,4 @@ To use another backend address, copy `.env.example` to `.env` and change `API_PR
 
 ## Status
 Sign-in, sign-out and company switching work. They need the backend's `feat/web-api` branch (or later); sign in with your normal login.
-Tickets have a list, a board (cards can be moved) and a detail page. Endpoints the app still needs go in [API_REQUESTS.md](API_REQUESTS.md).
+Tickets can be listed, created, changed, commented on and deleted, and moved on the board. They need the backend with the ticket write API (restart `runserver` after updating it). Endpoints the app still needs go in [API_REQUESTS.md](API_REQUESTS.md).

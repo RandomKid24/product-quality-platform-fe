@@ -119,8 +119,10 @@ describe('ticket detail', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Login page crashes' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'https://example.com/login' })).toHaveAttribute('rel', 'noopener noreferrer')
     const details = within(screen.getByRole('region', { name: 'Details' }))
-    for (const text of ['Aurora Mobile', 'Ann Lee, Dev Rao', 'Dev Rao', 'Version 2', 'Error group #1', '25 Nov 2026, 12:11 pm', 'Manual', '1 watcher, including you'])
+    for (const text of ['Aurora Mobile', 'Dev Rao', 'Version 2', 'Error group #1', 'Manual', '1 watcher, including you'])
       expect(details.getByText(text)).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Assignees' })).getByText('Ann Lee, Dev Rao')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Deadline' })).getByText('25 Nov 2026, 12:11 pm')).toBeInTheDocument()
     expect(screen.getByText('Ticket created: Login page crashes')).toBeInTheDocument()
   })
 

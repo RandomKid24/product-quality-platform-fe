@@ -1,6 +1,6 @@
 # Ticket write API: notes
 
-Built in React: moving cards on the board.
+All of it is built in React.
 
 Backend branch `feat/web-api` (commits c8ffa06..b408357). The code and `GET /api/web/v1/schema/` are the truth.
 Every write needs `X-CSRFToken`. Base `/api/web/v1/`.

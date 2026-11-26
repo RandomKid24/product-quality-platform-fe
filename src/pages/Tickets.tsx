@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { labelOf, listQuery, peopleNames, useMeta, useTickets, type Meta, type Ticket } from '@/api/tickets'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { TicketIcon } from '@/components/ui/icons'
@@ -12,10 +14,13 @@ import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Priority, StatusBadge } from '@/tickets/badges'
 import { Filters } from '@/tickets/Filters'
+import { SelectionBar } from '@/tickets/Selection'
 import { FILTER_KEYS, useListFilters } from '@/tickets/useListFilters'
 import { ViewHeader } from '@/tickets/ViewHeader'
 
-function Rows({ tickets, meta, back }: { tickets: Ticket[]; meta?: Meta; back: string }) {
+function Rows({ tickets, meta, back, selected, onSelect }: {
+  tickets: Ticket[]; meta?: Meta; back: string; selected: number[]; onSelect: (ids: number[]) => void
+}) {
   const navigate = useNavigate()
   // On a phone each row becomes a small block: key and status on top, then the title, then the rest.
   const cell = 'max-md:block max-md:p-0'
@@ -23,6 +28,7 @@ function Rows({ tickets, meta, back }: { tickets: Ticket[]; meta?: Meta; back: s
     <Table className="max-md:block">
       <TableHeader className="max-md:sr-only">
         <TableRow className="hover:bg-transparent">
+          <TableHead><span className="sr-only">Selected</span></TableHead>
           <TableHead>Key</TableHead>
           <TableHead className="w-full">Ticket</TableHead>
           <TableHead>Status</TableHead>
@@ -38,10 +44,19 @@ function Rows({ tickets, meta, back }: { tickets: Ticket[]; meta?: Meta; back: s
             className="cursor-pointer max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:p-4"
             onClick={(event) => {
               // The title is the real link; this lets the rest of the row open it too.
-              if ((event.target as HTMLElement).closest('a') || window.getSelection()?.toString()) return
+              if ((event.target as HTMLElement).closest('a, button, label') || window.getSelection()?.toString()) return
               void navigate(`/tickets/${ticket.id}`, { state: { back } })
             }}
           >
+            <TableCell className={cn(cell, 'md:pr-0')}>
+              <label className="-m-2 grid size-8 place-items-center pointer-coarse:size-11">
+                <Checkbox
+                  aria-label={`Select ${ticket.key}`}
+                  checked={selected.includes(ticket.id)}
+                  onCheckedChange={(on) => onSelect(on === true ? [...selected, ticket.id] : selected.filter((id) => id !== ticket.id))}
+                />
+              </label>
+            </TableCell>
             <TableCell className={cn(cell, 'font-mono text-xs whitespace-nowrap text-muted-foreground')}>{ticket.key}</TableCell>
             <TableCell className={cn(cell, 'max-md:order-last max-md:basis-full md:min-w-56')}>
               <Link to={`/tickets/${ticket.id}`} state={{ back }} className="text-sm font-medium break-words hover:underline">{ticket.title}</Link>
@@ -86,6 +101,10 @@ export function Tickets() {
 
   const filtered = FILTER_KEYS.some((key) => params.get(key))
   const data = tickets.data
+  // Ticks belong to what is on screen: another page or filter starts empty.
+  const [ticks, setTicks] = useState({ query, ids: [] as number[] })
+  const selected = ticks.query === query ? ticks.ids.filter((id) => data?.results.some((t) => t.id === id)) : []
+  const select = (ids: number[]) => setTicks({ query, ids })
 
   return (
     <>
@@ -108,7 +127,13 @@ export function Tickets() {
       ) : (
         <>
           <div aria-busy={tickets.isPlaceholderData} className={cn('overflow-hidden rounded-lg border bg-card transition-opacity', tickets.isPlaceholderData && 'opacity-60')}>
-            <Rows tickets={data.results} meta={meta} back={`/tickets${query}`} />
+            <SelectionBar
+              tickets={data.results}
+              // In the order shown on screen.
+              selected={data.results.map((t) => t.id).filter((id) => selected.includes(id))}
+              onSelect={select}
+            />
+            <Rows tickets={data.results} meta={meta} back={`/tickets${query}`} selected={selected} onSelect={select} />
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <Select value={params.get('per_page') ?? '20'} onValueChange={(size) => change({ per_page: size === '20' ? '' : size })}>

@@ -11,8 +11,9 @@ import { ChevronLeftIcon, TicketIcon } from '@/components/ui/icons'
 import { Skeleton, SkeletonText } from '@/components/ui/skeleton'
 import { Timeline } from '@/components/ui/timeline'
 import { formatDateTime } from '@/lib/format'
-import { Priority, StatusBadge } from '@/tickets/badges'
+import { CommentForm } from '@/tickets/CommentForm'
 import { PlainText } from '@/tickets/PlainText'
+import { Assignees, Deadline, TicketToolbar } from '@/tickets/TicketActions'
 
 const SOURCES: Record<Detail['source'], string> = { manual: 'Manual', auto: 'Automatic', customer_portal: 'Customer portal' }
 
@@ -27,7 +28,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
 const Quiet = ({ children }: { children: ReactNode }) => <p className="text-sm text-muted-foreground">{children}</p>
 
-function Comments({ id }: { id: number }) {
+function Comments({ id, product }: { id: number; product: number | null }) {
   const comments = useComments(id)
   const all = comments.data?.pages.flatMap((page) => page.results)
   const count = comments.data?.pages[0]?.count
@@ -67,11 +68,12 @@ function Comments({ id }: { id: number }) {
           Show more comments
         </Button>
       )}
+      <CommentForm ticketId={id} product={product} moreToLoad={!!comments.hasNextPage} />
     </Section>
   )
 }
 
-function Ticket({ id }: { id: number }) {
+function Ticket({ id, back }: { id: number; back: string }) {
   const ticket = useTicket(id)
   const meta = useMeta().data
 
@@ -94,8 +96,6 @@ function Ticket({ id }: { id: number }) {
   const details = [
     { label: 'Product', value: data.product?.name ?? 'No product' },
     { label: 'Type', value: labelOf(meta?.ticket_types, data.type) },
-    { label: 'Assignees', value: assignees || (data.former_assignees ? `Unassigned (was ${data.former_assignees})` : 'Unassigned') },
-    { label: 'Deadline', value: data.deadline ? formatDateTime(data.deadline) : 'None' },
     { label: 'Created by', value: data.created_by?.name ?? 'Unknown' },
     { label: 'Created', value: formatDateTime(data.created_at) },
     { label: 'Updated', value: formatDateTime(data.updated_at) },
@@ -111,18 +111,17 @@ function Ticket({ id }: { id: number }) {
       <header className="mb-6 grid gap-2">
         <p className="font-mono text-xs text-muted-foreground">{data.key}</p>
         <h1 className="text-2xl font-semibold tracking-tight break-words">{data.title}</h1>
-        <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <StatusBadge value={data.status} options={meta?.ticket_statuses} />
-          <Priority value={data.priority} options={meta?.ticket_priorities} />
-          {data.is_overdue && <span className="font-semibold text-destructive">Overdue</span>}
-        </p>
+        <TicketToolbar ticket={data} meta={meta} back={back} />
       </header>
-      <div className="grid items-start gap-8 min-[1100px]:grid-cols-[minmax(0,1fr)_18rem]">
-        <div className="grid min-w-0 gap-8">
+      {/* On narrow screens the controls come right after the description, not below a long history. */}
+      <div className="grid items-start gap-8 min-[1100px]:grid-cols-[minmax(0,1fr)_18rem] min-[1100px]:grid-rows-[auto_1fr]">
+        <div className="min-w-0">
           <Section id="description" title="Description">
             {data.description ? <PlainText text={data.description} links /> : <Quiet>No description.</Quiet>}
           </Section>
-          <Comments id={id} />
+        </div>
+        <div className="grid min-w-0 gap-8 max-[1099px]:order-last">
+          <Comments id={id} product={data.product?.id ?? null} />
           <Section id="activity" title="Activity">
             {data.activity.length === 0 ? (
               <Quiet>No activity yet.</Quiet>
@@ -138,7 +137,15 @@ function Ticket({ id }: { id: number }) {
             {data.activity.length >= 100 && <Quiet>Only the first 100 events are shown.</Quiet>}
           </Section>
         </div>
-        <aside className="rounded-lg border bg-card p-4">
+        <aside className="grid gap-6 rounded-lg border bg-card p-4 min-[1100px]:col-start-2 min-[1100px]:row-span-2 min-[1100px]:row-start-1">
+          <Section id="assignees" title="Assignees">
+            <p className="text-sm break-words">{assignees || (data.former_assignees ? `Unassigned (was ${data.former_assignees})` : 'Unassigned')}</p>
+            <Assignees ticket={data} />
+          </Section>
+          <Section id="deadline" title="Deadline">
+            <p className="text-sm">{data.deadline ? formatDateTime(data.deadline) : 'None'}</p>
+            <Deadline ticket={data} />
+          </Section>
           <Section id="details" title="Details">
             <DescriptionList items={details} columns={1} className="sm:max-[1099px]:grid-cols-2" />
           </Section>
@@ -148,7 +155,7 @@ function Ticket({ id }: { id: number }) {
   )
 }
 
-function Missing() {
+export function Missing() {
   return (
     <EmptyState
       icon={<TicketIcon />}
@@ -167,7 +174,7 @@ export function TicketDetail() {
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2">
         <Link to={back}><ChevronLeftIcon /> Back to tickets</Link>
       </Button>
-      {/^\d{1,15}$/.test(id) ? <Ticket key={id} id={Number(id)} /> : <Missing />}
+      {/^\d{1,15}$/.test(id) ? <Ticket key={id} id={Number(id)} back={back} /> : <Missing />}
     </div>
   )
 }

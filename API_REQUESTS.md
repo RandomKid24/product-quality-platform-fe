@@ -1,7 +1,7 @@
 # API requests for the backend
 
 **Built:** requests 1 to 4 (sign-in), on backend branch `feat/web-api`. Their real shapes: `GET /api/web/v1/schema/` and `src/api/session.ts`.
-**Still needed:** requests 5 to 8 (tickets). The response shapes below are requests, based on `crm_api.md` and the current models.
+**Still needed:** nothing right now. The response shapes below were requests, based on `crm_api.md` and the models at the time.
 The backend may change them. The frontend writes types only after an endpoint exists, from what it really returns.
 
 ## Rules for all of them

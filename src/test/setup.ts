@@ -3,6 +3,13 @@ import { cleanup } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
 import { toast } from '@/components/ui/toast'
 
+// jsdom has no ResizeObserver; Radix's checkbox needs one inside a form.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
 let toasts = 0
 afterEach(() => {
   cleanup()
