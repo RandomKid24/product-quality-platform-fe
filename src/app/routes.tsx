@@ -6,6 +6,7 @@ import { Errors } from '@/pages/Errors'
 import { Home } from '@/pages/Home'
 import { Login } from '@/pages/Login'
 import { NotFound } from '@/pages/NotFound'
+import { Profile } from '@/pages/Profile'
 import { RouteError } from '@/pages/RouteError'
 import { TicketDetail } from '@/pages/TicketDetail'
 import { EditTicket, NewTicket } from '@/pages/TicketForm'
@@ -29,6 +30,7 @@ export const routes: RouteObject[] = [
                 children: [
                   { path: '/', element: <Navigate to="/tickets" replace /> },
                   { path: '/home', element: <Home /> },
+                  { path: '/profile', element: <Profile /> },
                   { path: '/errors', element: <Errors /> },
                   { path: '/errors/:id', element: <ErrorDetail /> },
                   { path: '/tickets', element: <Tickets /> },

@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router'
 import { useLogout, useSession, useSwitchCompany, type Role } from '@/api/session'
 import { Alert } from '@/components/ui/alert'
 import { EmptyState } from '@/components/ui/empty-state'
-import { BuildingIcon } from '@/components/ui/icons'
+import { BuildingIcon, UserIcon } from '@/components/ui/icons'
 import { OrgSwitcher } from '@/components/ui/org-switcher'
 import { UserMenu } from '@/components/ui/user-menu'
 import { AppShell } from './AppShell'
@@ -34,7 +34,14 @@ export function AuthedShell() {
           />
         ) : null
       }
-      user={<UserMenu name={user.name} email={user.email} onSignOut={() => logout.mutate()} />}
+      user={
+        <UserMenu
+          name={user.name}
+          email={user.email}
+          items={company ? [{ label: 'Your profile', icon: <UserIcon />, onSelect: () => void navigate('/profile') }] : []}
+          onSignOut={() => logout.mutate()}
+        />
+      }
       banner={problem ? <Alert variant="danger" className="mb-4">{problem.message}</Alert> : null}
     >
       {company ? undefined : (

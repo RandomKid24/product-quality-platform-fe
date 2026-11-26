@@ -1,13 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { ApiError } from '@/api/client'
 import { useAddTodo } from '@/api/todos'
 import { Button } from '@/components/ui/button'
 import { PlusIcon } from '@/components/ui/icons'
 import { Input } from '@/components/ui/input'
 import { Field } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { applyServerErrors } from '@/lib/formErrors'
 import { showError } from '@/tickets/notices'
 import { PRIORITIES } from './priorities'
 
@@ -27,10 +27,7 @@ export function AddTodo() {
       await add.mutateAsync({ text, priority: Number(priority), ...(due && { due }) })
       reset(EMPTY)
     } catch (error) {
-      const fields = error instanceof ApiError ? Object.entries(error.fields ?? {}) : []
-      const known = fields.filter(([name]) => name in EMPTY)
-      for (const [name, messages] of known) setError(name as keyof typeof EMPTY, { message: messages[0] })
-      if (known.length === 0) showError(error as Error)
+      if (!applyServerErrors(error as Error, setError, Object.keys(EMPTY))) showError(error as Error)
     }
   })
 

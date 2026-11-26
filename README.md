@@ -12,4 +12,4 @@ To use another backend address, copy `.env.example` to `.env` and change `API_PR
 
 ## Status
 Sign-in, sign-out and company switching work. They need the backend's `feat/web-api` branch (or later); sign in with your normal login.
-Tickets can be listed, created, changed, commented on and deleted, and moved on the board. They need the backend with the ticket write API (restart `runserver` after updating it). Errors can be listed, opened, resolved, ignored, turned into a ticket and deleted; they need the backend with the errors API. Home has your private to-do list. Endpoints the app still needs go in [API_REQUESTS.md](API_REQUESTS.md).
+Tickets can be listed, created, changed, commented on and deleted, and moved on the board. They need the backend with the ticket write API (restart `runserver` after updating it). Errors can be listed, opened, resolved, ignored, turned into a ticket and deleted; they need the backend with the errors API. Home has your private to-do list. Your profile (in the account menu) has your details, notification switches and connected apps. Endpoints the app still needs go in [API_REQUESTS.md](API_REQUESTS.md).

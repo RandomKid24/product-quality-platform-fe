@@ -1,9 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { ComponentProps, ReactNode } from 'react'
-import { Controller, useController, useForm, useWatch, type Control, type FieldValues, type Path, type UseFormSetError } from 'react-hook-form'
+import { Controller, useController, useForm, useWatch, type Control, type FieldValues, type Path } from 'react-hook-form'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { z } from 'zod'
-import { ApiError, isStatus } from '@/api/client'
+import { isStatus } from '@/api/client'
 import { useChangeTicket, useCreateTicket, useMeta, usePeople, useTicket, useTicketFilters, type Option, type TicketDetail } from '@/api/tickets'
 import { glass } from '@/components/ui/floating-shell'
 import { Button } from '@/components/ui/button'
@@ -14,6 +14,7 @@ import { Input, Textarea } from '@/components/ui/input'
 import { Field } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { SkeletonText } from '@/components/ui/skeleton'
+import { applyServerErrors } from '@/lib/formErrors'
 import { showWarning } from '@/tickets/notices'
 import { Missing } from './TicketDetail'
 
@@ -28,13 +29,6 @@ type Creation = z.infer<typeof creation>
 
 const NO_PRODUCT = 'none'
 const FORM = `${glass} grid gap-4 p-4 sm:p-6`
-
-/** Puts the server's messages on their fields. The summary message is shown by the form. */
-function applyServerErrors<T extends FieldValues>(error: Error, setError: UseFormSetError<T>, names: string[]) {
-  if (!(error instanceof ApiError) || !error.fields) return
-  for (const [name, messages] of Object.entries(error.fields))
-    if (names.includes(name)) setError(name as Path<T>, { message: [messages].flat().join(' ') })
-}
 
 type ChoiceProps<T extends FieldValues> = Omit<ComponentProps<typeof SelectTrigger>, 'value' | 'onChange' | 'name'> & {
   control: Control<T>; name: Path<T>; options: Option[]; onPicked?: () => void
