@@ -1,9 +1,6 @@
-import type { Option } from '@/api/tickets'
+import { labelOf, type Option } from '@/api/tickets'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
-
-/** The server's label for a value, or the value itself while the labels load. */
-export const labelOf = (options: Option[] | undefined, value: string) => options?.find((o) => o.value === value)?.label ?? value
 
 // Same meanings as the current web app: blue to do, orange in progress, purple testing, green done, grey closed.
 const STATUS_TONES: Record<string, string> = {

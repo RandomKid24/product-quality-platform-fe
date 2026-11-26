@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { listQuery, useMeta, useTickets, type Meta, type Ticket } from '@/api/tickets'
+import { labelOf, listQuery, useMeta, useTickets, type Meta, type Ticket } from '@/api/tickets'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
@@ -11,7 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { labelOf, Priority, StatusBadge } from '@/tickets/badges'
+import { Priority, StatusBadge } from '@/tickets/badges'
 import { Filters, type Change } from '@/tickets/Filters'
 
 const people = (ticket: Ticket) => ticket.assignees.map((a) => a.name).join(', ')

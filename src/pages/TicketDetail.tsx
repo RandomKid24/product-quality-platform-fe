@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { isStatus } from '@/api/client'
-import { useComments, useMeta, useTicket, type TicketDetail as Detail } from '@/api/tickets'
+import { labelOf, useComments, useMeta, useTicket, type TicketDetail as Detail } from '@/api/tickets'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { DescriptionList } from '@/components/ui/description-list'
@@ -11,7 +11,7 @@ import { ChevronLeftIcon, TicketIcon } from '@/components/ui/icons'
 import { Skeleton, SkeletonText } from '@/components/ui/skeleton'
 import { Timeline } from '@/components/ui/timeline'
 import { formatDateTime } from '@/lib/format'
-import { labelOf, Priority, StatusBadge } from '@/tickets/badges'
+import { Priority, StatusBadge } from '@/tickets/badges'
 import { PlainText } from '@/tickets/PlainText'
 
 const SOURCES: Record<Detail['source'], string> = { manual: 'Manual', auto: 'Automatic', customer_portal: 'Customer portal' }
