@@ -1,0 +1,26 @@
+# CLAUDE.md
+
+React frontend for the team CRM. Replaces the Django pages one module at a time.
+
+@AGENTS.md
+
+## Backend
+Lives at `../product-quality-platform` (Django). **Read it, do not edit it from this project.**
+- Read `crm_api.md` (the plan), its `CLAUDE.md` and `design-system.md` (roles, product access, ticket keys like AUM-014, the look).
+- `crm_api.md` is a plan; the code is the truth. Check `core/urls.py` and the app URL files for what exists under `/api/web/v1/`.
+- The user runs it: `venv/bin/python manage.py runserver 8010`.
+
+## Rules
+- **Real API only.** No mock server, no fake data in the app (tests may stub `fetch`). This overrides the befui rule in AGENTS.md about seeding demo data.
+- Endpoint missing? **Stop on that screen** and add a request to `API_REQUESTS.md` (method, path, send, get back, why). Never invent a response shape.
+- Stack: Vite, React, strict TypeScript, Tailwind, React Router, TanStack Query, React Hook Form + Zod, Vitest + Testing Library.
+- UI: befui first (`npx github:RandomKid24/befui add <name>`). No second UI library. `drawer.tsx` has a local focus fix: `add --force` would remove it.
+- One API layer in `src/api/`. No `fetch` in components.
+- Session cookie, `credentials: 'include'`, `X-CSRFToken` read fresh from the cookie on POST/PATCH/DELETE (done in `src/api/client.ts`). The proxy keeps `changeOrigin: false`.
+- Never put tokens or passwords in localStorage (only the theme choice goes there). 401 goes to login, 403 to "No access". Show the server's `message`.
+- Design: theme tokens only (`src/index.css`: light values from the CRM, dark from befui because the CRM has none). No yellow or amber. 4px spacing. Light and dark. Works at 360, 768, 1440px and with the keyboard.
+- Every list has loading, empty and error states. Plain words, sentence case. Dates like `14 Oct 2026`. Money is a string: no float maths. Day boundaries are Asia/Kolkata.
+- Every text button starts with an icon. Icon-only buttons have an `aria-label`.
+- Production: same parent domain (`app.example.com` and `api.example.com`). Not set up yet: the client calls the relative path `/api/web/v1`.
+- Small commits. Run `npm run check` before saying done, say what was not checked, and check screens in a browser including mobile and dark mode.
+- `preview.html` + `src/test/preview.tsx`: dev-only shell preview with placeholder labels. Delete once sign-in works.
