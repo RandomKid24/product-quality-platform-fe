@@ -233,3 +233,10 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* App rules */
+/* Touch: 44px targets, and 16px inputs so iOS does not zoom on focus (design-system.md). */
+@media (pointer: coarse) {
+  :root { --control-h: 2.75rem; --control-h-sm: 2.75rem; }
+  input, select, textarea { font-size: 16px !important; }
+}

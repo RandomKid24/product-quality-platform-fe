@@ -36,10 +36,13 @@ export function Drawer({ open, onOpenChange, side = 'bottom', title, description
   const [snap, setSnap] = React.useState(0);
   const [drag, setDrag] = React.useState<number | null>(null);
   const start = React.useRef({ at: 0, size: 0 });
+  // There is no Radix Trigger here, so remember what opened the drawer and give it focus back.
+  const opener = React.useRef<HTMLElement | null>(null);
   const vertical = side === 'bottom' || side === 'top';
 
   React.useEffect(() => {
     if (open) {
+      opener.current = document.activeElement as HTMLElement | null;
       setMounted(true);
       setSnap(0);
       const r = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
@@ -72,6 +75,10 @@ export function Drawer({ open, onOpenChange, side = 'bottom', title, description
       <D.Portal>
         <D.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px]" style={{ opacity: progress, transition: drag === null ? 'opacity var(--dur-base)' : 'none' }} />
         <D.Content
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            opener.current?.focus();
+          }}
           {...(description ? {} : { 'aria-describedby': undefined })}
           style={{ transform: `${move}(calc(${pct * sign[side]}% + ${(drag ?? 0) * sign[side]}px))`, transition: drag === null ? 'transform var(--dur-base) var(--ease-out)' : 'none', ...(side === 'bottom' && snapPoints.length > 1 ? { height: '85dvh' } : null) }}
           className={cn('fixed z-50 flex flex-col border bg-popover shadow-xl outline-none', vertical ? 'pb-[max(1rem,env(safe-area-inset-bottom))]' : 'pt-4', place[side], className)}
