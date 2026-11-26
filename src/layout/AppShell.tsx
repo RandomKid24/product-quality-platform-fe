@@ -1,13 +1,15 @@
 import { useLayoutEffect, type ReactNode } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { FloatingShell } from '@/components/ui/floating-shell'
-import { BugIcon, HomeIcon, ShieldCheckIcon, TicketIcon } from '@/components/ui/icons'
+import { BugIcon, HeartPulseIcon, HomeIcon, MessageSquareIcon, ShieldCheckIcon, TicketIcon } from '@/components/ui/icons'
 
 // Add a link only when its screen is built.
 const LINKS = [
   { to: '/home', label: 'Home', icon: <HomeIcon /> },
   { to: '/tickets', label: 'Tickets', icon: <TicketIcon /> },
   { to: '/errors', label: 'Errors', icon: <BugIcon /> },
+  { to: '/surveys', label: 'Surveys', icon: <MessageSquareIcon /> },
+  { to: '/customer-success', label: 'Customer success', icon: <HeartPulseIcon /> },
 ]
 
 /** `company` and `user` fill the top bar. `banner` shows above the page. `children` replaces the routed page. */

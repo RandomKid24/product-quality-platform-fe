@@ -74,3 +74,8 @@ Ticking again now adds a row on today's DSR, and earlier days are never changed 
 - **Happens:** reopening keeps the old day's DSR row (correct), but ticking again changes that old row's hours. Nothing is added to today.
 - **Expected:** a new row on today's DSR, as `crm_api.md` says; past days stay as they were.
 - **Where:** `apps/dashboards/todos.py`, `sync_dsr`: the lookup for existing rows does not filter on today's date. Checked on a copy of the database by moving the row back one day.
+
+## 11. Before going live: the survey share link must reach Django
+Not a missing endpoint. `public_url` is built from the address the API was asked on. In development that is the React app, so `vite.config.ts` passes `/feedback/respond/` and Django's hashed files (`/assets/name.0123456789.css`) through to the backend.
+- **Same address for both in production:** the web server must send those same two kinds of path to Django.
+- **Separate API address** (`api.example.com`): the link uses the API address and works, as long as the proxy there passes the right host and `X-Forwarded-Proto` (the settings already read it).

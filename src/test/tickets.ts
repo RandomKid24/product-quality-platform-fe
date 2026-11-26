@@ -7,6 +7,11 @@ export const meta = {
   error_statuses: [['open', 'Open'], ['investigating', 'Investigating'], ['resolved', 'Resolved'], ['ignored', 'Ignored']].map(([value, label]) => ({ value: value!, label: label! })),
   error_severities: [['critical', 'Critical'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low'], ['info', 'Info']].map(([value, label]) => ({ value: value!, label: label! })),
   notification_kinds: [],
+  lead_statuses: [],
+  survey_types: [{ value: 'nps', label: 'Net Promoter Score' }, { value: 'csat', label: 'Customer Satisfaction' }, { value: 'ces', label: 'Customer Effort Score' }],
+  survey_statuses: [{ value: 'draft', label: 'Draft' }, { value: 'active', label: 'Active' }, { value: 'closed', label: 'Closed' }],
+  rule_triggers: [],
+  rule_actions: [],
 }
 
 const people = [{ id: 1, name: 'Ann Lee' }, { id: 2, name: 'Dev Rao' }]

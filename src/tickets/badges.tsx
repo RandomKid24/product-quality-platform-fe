@@ -10,6 +10,7 @@ const STATUS_TONES: Record<string, string> = {
   testing: 'bg-purple/10 text-purple',
   resolved: 'bg-success/8 text-success',
   investigating: 'bg-warning/6 text-warning', // an error status
+  active: 'border-success/30! bg-card text-success', // survey status, solid so it reads on glass; draft and closed stay grey
 }
 
 const PRIORITY_BARS: Record<string, string> = { critical: 'bg-destructive', high: 'bg-destructive', medium: 'bg-warning' }

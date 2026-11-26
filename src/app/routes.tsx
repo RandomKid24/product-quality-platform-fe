@@ -2,7 +2,11 @@ import { Navigate, type RouteObject } from 'react-router'
 import { AuthedShell } from '@/layout/AuthedShell'
 import { Board } from '@/pages/Board'
 import { ErrorDetail } from '@/pages/ErrorDetail'
+import { CustomerSuccess } from '@/pages/CustomerSuccess'
 import { Errors } from '@/pages/Errors'
+import { NewSurvey } from '@/pages/NewSurvey'
+import { SurveyDetail } from '@/pages/SurveyDetail'
+import { Surveys } from '@/pages/Surveys'
 import { Home } from '@/pages/Home'
 import { Login } from '@/pages/Login'
 import { NotFound } from '@/pages/NotFound'
@@ -34,6 +38,10 @@ export const routes: RouteObject[] = [
                   { path: '/errors', element: <Errors /> },
                   { path: '/errors/:id', element: <ErrorDetail /> },
                   { path: '/tickets', element: <Tickets /> },
+                  { path: '/surveys', element: <Surveys /> },
+                  { path: '/surveys/new', element: <NewSurvey /> },
+                  { path: '/surveys/:id', element: <SurveyDetail /> },
+                  { path: '/customer-success', element: <CustomerSuccess /> },
                   { path: '/tickets/board', element: <Board /> },
                   { path: '/tickets/new', element: <NewTicket /> },
                   { path: '/tickets/:id', element: <TicketDetail /> },

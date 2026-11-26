@@ -6,6 +6,7 @@ export interface Option { value: string; label: string }
 export interface Meta {
   ticket_statuses: Option[]; ticket_priorities: Option[]; ticket_types: Option[]; roles: Option[]
   error_statuses: Option[]; error_severities: Option[]; notification_kinds: Option[]
+  lead_statuses: Option[]; survey_types: Option[]; survey_statuses: Option[]; rule_triggers: Option[]; rule_actions: Option[]
 }
 /** The server's label for a value, or the value itself while the labels load. */
 export const labelOf = (options: Option[] | undefined, value: string) => options?.find((o) => o.value === value)?.label ?? value

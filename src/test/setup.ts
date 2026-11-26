@@ -18,3 +18,6 @@ afterEach(() => {
   for (let id = 1; id <= toasts; id++) toast.dismiss(id)
   vi.unstubAllGlobals()
 })
+
+// jsdom has no layout, so no scrolling. befui's select calls this when it opens.
+Element.prototype.scrollIntoView ??= () => {}

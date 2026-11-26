@@ -82,7 +82,7 @@ export function BarChart({
           >
             <div className="relative min-h-0 flex-1">
               <span
-                className={cn('absolute inset-x-0 text-center text-[11px] font-medium tabular-nums text-foreground transition-opacity', active === i ? 'opacity-100' : 'opacity-0')}
+                className={cn('absolute inset-x-0 text-center text-[11px] font-medium tabular-nums text-foreground', d.value === 0 && 'hidden')}
                 style={{ bottom: `calc(${pct}% + 4px)` }}
               >
                 {d.value}

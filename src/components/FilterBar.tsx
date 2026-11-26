@@ -56,13 +56,13 @@ export function FilterBar({ params, change, clear, search, picks, toggle, sorts,
   search: { label: string; placeholder: string }
   picks: FilterPick[]
   /** A yes/no filter, sent as 1. */
-  toggle: { key: string; label: string }
+  toggle?: { key: string; label: string }
   sorts: Option[]
   defaultSort: string
 }) {
   const [open, setOpen] = useState(false)
   const get = (key: string) => params.get(key) ?? ''
-  const active = [...picks.map((p) => p.key), toggle.key].filter((key) => get(key)).length
+  const active = [...picks.map((p) => p.key), ...(toggle ? [toggle.key] : [])].filter((key) => get(key)).length
   // An address can hold a value that is not in the list (an old link). Keep it visible so it can be changed.
   const withCurrent = (options: Option[], value: string) =>
     !value || options.some((o) => o.value === value) ? options : [...options, { value, label: value }]
@@ -79,10 +79,12 @@ export function FilterBar({ params, change, clear, search, picks, toggle, sorts,
         {picks.map(({ key, label, all, options }) => (
           <Pick key={key} label={label} all={all} value={get(key)} options={withCurrent(options, get(key))} onChange={(value) => change({ [key]: value })} />
         ))}
-        <label className="flex min-h-(--control-h) items-center gap-2 px-1 text-sm">
-          <Checkbox checked={!!get(toggle.key)} onCheckedChange={(on) => change({ [toggle.key]: on === true ? '1' : '' })} />
-          {toggle.label}
-        </label>
+        {toggle && (
+          <label className="flex min-h-(--control-h) items-center gap-2 px-1 text-sm">
+            <Checkbox checked={!!get(toggle.key)} onCheckedChange={(on) => change({ [toggle.key]: on === true ? '1' : '' })} />
+            {toggle.label}
+          </label>
+        )}
         <div className="col-span-2 flex flex-wrap items-center gap-2 md:ml-auto">
           {(active > 0 || get('q')) && <Button variant="ghost" onClick={clear}>Clear filters</Button>}
           <div className="min-w-0 flex-1 md:flex-none">
