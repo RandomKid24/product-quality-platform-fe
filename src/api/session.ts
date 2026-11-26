@@ -1,0 +1,75 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { api, isStatus } from './client'
+import { SESSION_KEY } from './queryClient'
+
+// Shapes as returned by the backend: apps/webapi/session.py (GET /api/web/v1/schema/).
+export type Role = 'owner' | 'admin' | 'developer' | 'support' | 'viewer'
+export interface Company {
+  id: number
+  name: string
+  role: Role
+}
+export interface Session {
+  user: { id: number; name: string; email: string }
+  /** null for a staff user with no company. */
+  company: Company | null
+  companies: Company[]
+}
+export interface LoginDetails {
+  username: string
+  password: string
+}
+
+export function useSession() {
+  return useQuery({
+    queryKey: SESSION_KEY,
+    queryFn: () => api<Session>('GET', '/session/'),
+    throwOnError: false,
+    // Signed out is limited to 20 requests a minute: never re-ask just because a screen appeared or got focus.
+    retryOnMount: false,
+    refetchOnWindowFocus: (query) => !query.state.error,
+    staleTime: 60_000,
+  })
+}
+
+export function useLogin() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (details: LoginDetails) => api<Session>('POST', '/session/login/', details),
+    onSuccess: (session) => {
+      client.clear()
+      client.setQueryData(SESSION_KEY, session)
+    },
+  })
+}
+
+export function useLogout(onSignedOut: () => void) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () =>
+      api<void>('POST', '/session/logout/').catch((error: unknown) => {
+        if (!isStatus(error, 401)) throw error // 401: already signed out
+      }),
+    onSuccess: () => {
+      client.removeQueries() // nothing of this person stays in memory
+      onSignedOut()
+    },
+  })
+}
+
+export function useSwitchCompany(onSwitched: () => void) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (companyId: number) => api<Session>('POST', '/session/company/', { company_id: companyId }),
+    onSuccess: (session) => {
+      client.setQueryData(SESSION_KEY, session)
+      // Everything else belongs to the old company.
+      void client.resetQueries({ predicate: (query) => query.queryKey[0] !== SESSION_KEY[0] })
+      onSwitched()
+    },
+    // 404: the list of companies is out of date.
+    onError: (error) => {
+      if (isStatus(error, 404)) void client.invalidateQueries({ queryKey: SESSION_KEY })
+    },
+  })
+}

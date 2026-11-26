@@ -1,5 +1,5 @@
 import { Navigate, type RouteObject } from 'react-router'
-import { AppShell } from '@/layout/AppShell'
+import { AuthedShell } from '@/layout/AuthedShell'
 import { Login } from '@/pages/Login'
 import { NotFound } from '@/pages/NotFound'
 import { RouteError } from '@/pages/RouteError'
@@ -15,7 +15,7 @@ export const routes: RouteObject[] = [
         element: <RequireAuth />,
         children: [
           {
-            element: <AppShell />,
+            element: <AuthedShell />,
             children: [
               {
                 // Errors inside a page keep the shell around them.

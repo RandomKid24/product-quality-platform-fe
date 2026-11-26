@@ -1,22 +1,31 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
-import { isStatus } from './client'
+import { ApiError, isStatus } from './client'
 
 export const SESSION_KEY = ['session']
+export const NOTICE_KEY = ['notice']
 
 export function createQueryClient() {
+  // The server says "no_workspace" only once, so keep its message for the login page.
+  const keepNotice = (error: unknown) => {
+    if (error instanceof ApiError && error.status === 401 && error.code === 'no_workspace')
+      client.setQueryData(NOTICE_KEY, error.message)
+  }
   // Any 401 re-checks the session, and the route guard then sends the person to login.
   const onError = (error: unknown) => {
+    keepNotice(error)
     if (isStatus(error, 401)) void client.resetQueries({ queryKey: SESSION_KEY })
   }
   const client: QueryClient = new QueryClient({
     queryCache: new QueryCache({
       onError: (error, query) => {
-        if (query.queryKey[0] !== SESSION_KEY[0]) onError(error)
+        if (query.queryKey[0] === SESSION_KEY[0]) keepNotice(error)
+        else onError(error)
       },
     }),
     mutationCache: new MutationCache({ onError }),
     // A 403 goes to the route error screen, which shows "No access".
     defaultOptions: { queries: { retry: false, throwOnError: (error) => isStatus(error, 403) } },
   })
+  client.setQueryDefaults(NOTICE_KEY, { gcTime: Infinity })
   return client
 }

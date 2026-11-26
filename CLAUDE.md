@@ -14,7 +14,7 @@ Lives at `../product-quality-platform` (Django). **Read it, do not edit it from 
 - **Real API only.** No mock server, no fake data in the app (tests may stub `fetch`). This overrides the befui rule in AGENTS.md about seeding demo data.
 - Endpoint missing? **Stop on that screen** and add a request to `API_REQUESTS.md` (method, path, send, get back, why). Never invent a response shape.
 - Stack: Vite, React, strict TypeScript, Tailwind, React Router, TanStack Query, React Hook Form + Zod, Vitest + Testing Library.
-- UI: befui first (`npx github:RandomKid24/befui add <name>`). No second UI library. `drawer.tsx` has a local focus fix: `add --force` would remove it.
+- UI: befui first (`npx github:RandomKid24/befui add <name>`). No second UI library.
 - One API layer in `src/api/`. No `fetch` in components.
 - Session cookie, `credentials: 'include'`, `X-CSRFToken` read fresh from the cookie on POST/PATCH/DELETE (done in `src/api/client.ts`). The proxy keeps `changeOrigin: false`.
 - Never put tokens or passwords in localStorage (only the theme choice goes there). 401 goes to login, 403 to "No access". Show the server's `message`.
@@ -23,4 +23,5 @@ Lives at `../product-quality-platform` (Django). **Read it, do not edit it from 
 - Every text button starts with an icon. Icon-only buttons have an `aria-label`.
 - Production: same parent domain (`app.example.com` and `api.example.com`). Not set up yet: the client calls the relative path `/api/web/v1`.
 - Small commits. Run `npm run check` before saying done, say what was not checked, and check screens in a browser including mobile and dark mode.
-- `preview.html` + `src/test/preview.tsx`: dev-only shell preview with placeholder labels. Delete once sign-in works.
+- Sign-in lives in `src/api/session.ts`. Special cases: `403 csrf_failed` is retried once in the client (not "No access"); a `401 no_workspace` message arrives only once and is kept for the login page; never re-ask `GET session/` in a loop (signed out is limited to 20 requests a minute).
+- befui files with local edits (`add --force` would undo them): `drawer.tsx` (focus), `org-switcher.tsx` ("Company" wording), `label.tsx` (errors tied to inputs), `user-menu.tsx` (touch size), `avatar.tsx` (no amber tint).

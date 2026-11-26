@@ -11,6 +11,5 @@ To use another backend address, copy `.env.example` to `.env` and change `API_PR
 `npm run check` runs typecheck, lint and tests. `npm run build` makes the production build.
 
 ## Status
-The backend has no `/api/web/v1/` yet, so nobody can sign in and there is no ticket data. What is needed: [API_REQUESTS.md](API_REQUESTS.md).
-
-To see the app layout meanwhile (development only, not in the build): http://localhost:5173/preview.html
+Sign-in, sign-out and company switching work. They need the backend's `feat/web-api` branch (or later); sign in with your normal login.
+There is no tickets API yet. What is needed: [API_REQUESTS.md](API_REQUESTS.md).

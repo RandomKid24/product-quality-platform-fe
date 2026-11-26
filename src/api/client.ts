@@ -20,7 +20,20 @@ export const isStatus = (error: unknown, ...statuses: number[]) =>
 // Read on every call: Django changes the token at login.
 const csrfToken = () => document.cookie.match(/(?:^|;\s*)csrftoken=([^;]*)/)?.[1] ?? ''
 
-export async function api<T>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown): Promise<T> {
+type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
+
+export async function api<T>(method: Method, path: string, body?: unknown): Promise<T> {
+  try {
+    return await send<T>(method, path, body)
+  } catch (error) {
+    if (!(error instanceof ApiError && error.code === 'csrf_failed' && method !== 'GET')) throw error
+    // The token is out of date. GET session/ sets a new cookie (even when it answers 401). Retry once.
+    await send('GET', '/session/').catch(() => {})
+    return send<T>(method, path, body)
+  }
+}
+
+async function send<T>(method: Method, path: string, body?: unknown): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (method !== 'GET') headers['X-CSRFToken'] = csrfToken()
   if (body !== undefined) headers['Content-Type'] = 'application/json'

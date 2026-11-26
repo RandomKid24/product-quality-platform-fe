@@ -7,8 +7,8 @@ import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { cn } from '@/lib/utils'
 import { SidebarNav } from './Sidebar'
 
-/** `company` and `user` fill the top bar once the session endpoint says what they are. */
-export function AppShell({ company, user, children }: { company?: ReactNode; user?: ReactNode; children?: ReactNode }) {
+/** `company` and `user` fill the top bar. `banner` shows above the page. `children` replaces the routed page. */
+export function AppShell({ company, user, banner, children }: { company?: ReactNode; user?: ReactNode; banner?: ReactNode; children?: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const CollapseIcon = collapsed ? ChevronsRightIcon : ChevronsLeftIcon
@@ -47,13 +47,14 @@ export function AppShell({ company, user, children }: { company?: ReactNode; use
           <Button variant="ghost" size="icon-sm" className="nav:hidden" onClick={() => setMenuOpen(true)} aria-label="Open menu">
             <MenuIcon />
           </Button>
-          <div className="min-w-0 truncate text-sm font-medium">{company}</div>
+          <div className="min-w-0">{company}</div>
           <div className="ml-auto flex min-w-0 items-center gap-2">
             <ThemeToggle />
-            {user ? <div className="min-w-0 truncate text-sm">{user}</div> : null}
+            {user}
           </div>
         </header>
         <main id="content" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto p-4 nav:p-6 min-[1280px]:p-10">
+          {banner}
           {children ?? <Outlet />}
         </main>
       </div>

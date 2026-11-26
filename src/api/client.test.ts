@@ -55,4 +55,32 @@ describe('api', () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch') }))
     await expect(api('GET', '/thing/')).rejects.toMatchObject({ status: 0 })
   })
+
+  const expired = { code: 'csrf_failed', message: 'Your page has expired. Reload and try again.' }
+  const inTurn = (...answers: [number, unknown][]) => {
+    const f = vi.fn(async (url: string, init: RequestInit) => {
+      const [status, body] = answers.shift()!
+      if (url.endsWith('/session/') && init.method === 'GET') document.cookie = 'csrftoken=fresh'
+      return new Response(status === 204 ? null : JSON.stringify(body), { status })
+    })
+    vi.stubGlobal('fetch', f)
+    return f
+  }
+
+  test('an expired CSRF token: gets the session, re-reads the cookie and retries once', async () => {
+    document.cookie = 'csrftoken=stale'
+    const f = inTurn([403, expired], [401, { code: 'not_authenticated', message: 'x' }], [200, { ok: true }])
+    await expect(api('POST', '/thing/', { a: 1 })).resolves.toEqual({ ok: true })
+    expect(f.mock.calls.map(([url, init]) => `${init.method} ${url}`)).toEqual([
+      'POST /api/web/v1/thing/', 'GET /api/web/v1/session/', 'POST /api/web/v1/thing/',
+    ])
+    expect(headers(f as never, 2).get('X-CSRFToken')).toBe('fresh')
+    expect(f.mock.calls[2]![1].body).toBe('{"a":1}')
+  })
+
+  test('a second CSRF failure is not retried again', async () => {
+    const f = inTurn([403, expired], [200, {}], [403, expired])
+    await expect(api('POST', '/thing/')).rejects.toMatchObject({ code: 'csrf_failed' })
+    expect(f).toHaveBeenCalledTimes(3)
+  })
 })

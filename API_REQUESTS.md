@@ -1,53 +1,13 @@
 # API requests for the backend
 
-None of these exist yet: there are no `/api/web/v1/` routes (checked 26 Nov 2026).
-The response shapes below are **requests**, based on `crm_api.md` and the current models. The backend may change them.
-The frontend writes types only after an endpoint exists, from what it really returns (ideally the OpenAPI schema).
+**Built:** requests 1 to 4 (sign-in), on backend branch `feat/web-api`. Their real shapes: `GET /api/web/v1/schema/` and `src/api/session.ts`.
+**Still needed:** requests 5 to 8 (tickets). The response shapes below are requests, based on `crm_api.md` and the current models.
+The backend may change them. The frontend writes types only after an endpoint exists, from what it really returns.
 
 ## Rules for all of them
 
-As in `crm_api.md`: base `/api/web/v1/`, JSON, snake_case, session cookie, errors `{"code", "message", "fields"?}`,
-ISO 8601 dates with offset.
-
-Things in the current code that need care:
-
-1. **Signed out must be 401.** DRF's `SessionAuthentication` answers 403 when signed out. The frontend sends 401 to login and 403 to "No access", so this needs a fix (for example, an authentication class with `authenticate_header`).
-2. **The CSRF cookie must exist before login.** `GET /session/` should set `csrftoken` even when it answers 401 (`ensure_csrf_cookie`).
-3. **Login must check CSRF.** DRF only enforces it for signed-in requests, so add `csrf_protect` to login.
-4. **No redirects or HTML under `/api/`.** `CurrentCompanyMiddleware` redirects a removed team member to the HTML login page. For the API it should answer 401 with JSON.
-5. **JSON 404 and 500** under `/api/web/v1/`.
-
-## 1. GET /session/
-- **Why:** route protection, current user, company switcher.
-- **Send:** nothing.
-- **Get back:** 200
-  ```json
-  {
-    "user": {"id": 1, "name": "Full name or username", "email": "a@b.c"},
-    "company": {"id": 1, "name": "Company", "role": "owner"},
-    "companies": [{"id": 1, "name": "Company", "role": "owner"}]
-  }
-  ```
-  `role`: owner, admin, developer, support or viewer. Say what `company` is for a signed-in staff user with no membership (`null`?).
-  Signed out: 401. Feature flags (in `crm_api.md`) are not needed yet.
-
-## 2. POST /session/login/
-- **Why:** sign in.
-- **Send:** `{"username": "email or username", "password": "..."}` with `X-CSRFToken`.
-- **Get back:** 200 with the same body as `GET /session/`, and a session cookie.
-  Wrong details: 400 `invalid_credentials` (one message for unknown user and wrong password, as today).
-  Throttled: 429 with the current blocked message. No workspace: an error with `NO_WORKSPACE_MESSAGE`.
-  Please do not use 401 or 403 for a failed login.
-
-## 3. POST /session/logout/
-- **Why:** sign out.
-- **Send:** empty body with `X-CSRFToken`.
-- **Get back:** 204.
-
-## 4. POST /session/company/
-- **Why:** company switcher.
-- **Send:** `{"company_id": 2}`.
-- **Get back:** 200 with the same body as `GET /session/`. A company the user is not in: 404.
+As in `crm_api.md` and as built for sign-in: base `/api/web/v1/`, JSON, snake_case, session cookie,
+errors `{"code", "message", "fields"?}`, 401 when signed out, no redirects or HTML, ISO 8601 dates with offset.
 
 ## 5. GET /tickets/
 - **Why:** ticket list with filters, search, sort and pages kept in the URL.
@@ -95,4 +55,4 @@ Things in the current code that need care:
   Please say what format `body` and `description` are in (plain text or Markdown).
 
 ## Suggested order
-1 to 4 first (they unblock sign-in), then 5 and 6, then 7 and 8.
+5 and 6, then 7 and 8.
