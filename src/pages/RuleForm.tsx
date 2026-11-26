@@ -117,7 +117,7 @@ function Form({ rule, back }: { rule?: Rule; back: string }) {
       <SelectField control={control} name="product" label="Product" error={errors.product?.message}
         disabled={!products.data} placeholder={products.data ? 'Choose a product' : 'Loading products'}
         options={[...(everything || (rule && !rule.product) ? [{ value: ALL, label: 'All products' }] : []), ...productOptions]} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
         <SelectField control={control} name="trigger_type" label="Trigger" options={meta?.rule_triggers ?? []} error={errors.trigger_type?.message} />
         <SelectField control={control} name="severity" label="Severity" options={[{ value: ANY, label: 'Any severity' }, ...(meta?.error_severities ?? [])]} error={errors.severity?.message} />
         <Field label="Number of times" error={errors.threshold_count?.message}>
@@ -132,7 +132,7 @@ function Form({ rule, back }: { rule?: Rule; back: string }) {
       ) : (
         <p role="status" className="text-sm text-warning">{NOT_RUN}</p>
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
         <SelectField control={control} name="action" label="Action" options={meta?.rule_actions ?? []} error={errors.action?.message} />
         <SelectField control={control} name="assign_to" label="Assign the ticket to" disabled={!people.data} error={errors.assign_to?.message}
           options={[{ value: NOBODY, label: 'Nobody' }, ...peopleOptions]} />

@@ -2,7 +2,10 @@ import { Navigate, type RouteObject } from 'react-router'
 import { AuthedShell } from '@/layout/AuthedShell'
 import { Board } from '@/pages/Board'
 import { ErrorDetail } from '@/pages/ErrorDetail'
+import { ClientQuote } from '@/pages/ClientQuote'
+import { Costing } from '@/pages/Costing'
 import { CustomerSuccess } from '@/pages/CustomerSuccess'
+import { EditEstimate, NewEstimate } from '@/pages/EstimateForm'
 import { Errors } from '@/pages/Errors'
 import { LeadDetail } from '@/pages/LeadDetail'
 import { Leads } from '@/pages/Leads'
@@ -31,6 +34,7 @@ export const routes: RouteObject[] = [
       {
         element: <RequireAuth />,
         children: [
+          { path: '/costing/:id/quote', element: <ClientQuote /> },
           {
             element: <AuthedShell />,
             children: [
@@ -51,6 +55,9 @@ export const routes: RouteObject[] = [
                   { path: '/leads/new', element: <NewLead /> },
                   { path: '/leads/website', element: <WebsiteLeads /> },
                   { path: '/leads/:id', element: <LeadDetail /> },
+                  { path: '/costing', element: <Costing /> },
+                  { path: '/costing/new', element: <NewEstimate /> },
+                  { path: '/costing/:id', element: <EditEstimate /> },
                   { path: '/surveys', element: <Surveys /> },
                   { path: '/surveys/new', element: <NewSurvey /> },
                   { path: '/surveys/:id', element: <SurveyDetail /> },

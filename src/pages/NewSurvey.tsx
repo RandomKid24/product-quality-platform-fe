@@ -58,7 +58,7 @@ export function NewSurvey() {
         </Field>
         <SelectField control={control} name="product" label="Product" disabled={!choices.data} placeholder={choices.data ? 'Choose a product' : 'Loading products'} options={namedOptions(choices.data?.products ?? [])} error={errors.product?.message} />
         {choices.isError && <p role="alert" className="text-sm text-destructive">Could not load products. {choices.error.message}</p>}
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid items-start gap-4 sm:grid-cols-2">
           <SelectField control={control} name="survey_type" label="Type" options={meta?.survey_types ?? []} error={errors.survey_type?.message} />
           <SelectField control={control} name="status" label="Status" options={meta?.survey_statuses ?? []} error={errors.status?.message} />
         </div>

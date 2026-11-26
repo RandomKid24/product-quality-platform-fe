@@ -56,7 +56,7 @@ export function NewLead() {
           <Textarea {...register('details')} className="min-h-32 bg-card" />
         </Field>
         <p className="text-sm text-muted-foreground">The rest is optional. A lead cannot be edited later.</p>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid items-start gap-4 sm:grid-cols-2">
           {box('company_name', 'Company')}
           {box('industry', 'Industry')}
           {box('email', 'Email', 'email')}

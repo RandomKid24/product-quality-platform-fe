@@ -257,3 +257,9 @@ input:autofill:focus-visible, textarea:autofill:focus-visible, select:autofill:f
 }
 
 @keyframes draw-x { from { clip-path: inset(-10% 100% -10% -10%) } to { clip-path: inset(-10% -10% -10% -10%) } }
+
+/* Paper is white whatever the theme (the client quote). */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html, body { background: white !important; }
+}

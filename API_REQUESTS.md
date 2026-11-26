@@ -87,3 +87,9 @@ Seen by reading `apps/automation/management/commands/evaluate_rules.py` (backend
 - **"Notify Only" notifies nobody.** The job writes a log row and sends no notification.
 - **Also worth knowing:** a threshold rule only looks at errors *first seen* inside its time window, so an old error that starts happening again does not fire it.
 - **Naming:** the list sort key `fired` means most fired first, and `-fired` means least.
+
+## 13. GET costing/<id>/quote/ is missing parts of the website's quote
+The website's quote page (`templates/costing/quote.html`) shows more than the API gives. The React quote may only use `quote/`, so it leaves these out rather than inventing or copying them.
+- **Estimated timeline** (the "days told to the client"), for example `"timeline_days": 60`.
+- **Who the quote is from** (the company or brand name and its tagline).
+- **Quote validity** ("14 days") and the **two commercial notes**. These are fixed text on the website; sending them keeps one copy.

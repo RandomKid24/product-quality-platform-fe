@@ -1,7 +1,7 @@
 import { useLayoutEffect, type ReactNode } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { FloatingShell } from '@/components/ui/floating-shell'
-import { BugIcon, HeartPulseIcon, HomeIcon, MessageSquareIcon, WorkflowIcon, UsersIcon, ShieldCheckIcon, TicketIcon } from '@/components/ui/icons'
+import { BugIcon, CalculatorIcon, HeartPulseIcon, HomeIcon, MessageSquareIcon, WorkflowIcon, UsersIcon, ShieldCheckIcon, TicketIcon } from '@/components/ui/icons'
 
 // Add a link only when its screen is built.
 const LINKS = [
@@ -9,6 +9,7 @@ const LINKS = [
   { to: '/tickets', label: 'Tickets', icon: <TicketIcon /> },
   { to: '/errors', label: 'Errors', icon: <BugIcon /> },
   { to: '/leads', label: 'Leads', icon: <UsersIcon />, managers: true },
+  { to: '/costing', label: 'Cost estimates', icon: <CalculatorIcon />, managers: true },
   { to: '/automation', label: 'Automation', icon: <WorkflowIcon /> },
   { to: '/surveys', label: 'Surveys', icon: <MessageSquareIcon /> },
   { to: '/customer-success', label: 'Customer success', icon: <HeartPulseIcon /> },
