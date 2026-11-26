@@ -3,6 +3,7 @@ import { AuthedShell } from '@/layout/AuthedShell'
 import { Board } from '@/pages/Board'
 import { ErrorDetail } from '@/pages/ErrorDetail'
 import { Errors } from '@/pages/Errors'
+import { Home } from '@/pages/Home'
 import { Login } from '@/pages/Login'
 import { NotFound } from '@/pages/NotFound'
 import { RouteError } from '@/pages/RouteError'
@@ -27,6 +28,7 @@ export const routes: RouteObject[] = [
                 errorElement: <RouteError />,
                 children: [
                   { path: '/', element: <Navigate to="/tickets" replace /> },
+                  { path: '/home', element: <Home /> },
                   { path: '/errors', element: <Errors /> },
                   { path: '/errors/:id', element: <ErrorDetail /> },
                   { path: '/tickets', element: <Tickets /> },
