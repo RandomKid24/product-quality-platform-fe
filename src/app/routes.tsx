@@ -16,6 +16,9 @@ import { EditRule, NewRule } from '@/pages/RuleForm'
 import { Rules } from '@/pages/Rules'
 import { SurveyDetail } from '@/pages/SurveyDetail'
 import { Surveys } from '@/pages/Surveys'
+import { MemberDetail } from '@/pages/MemberDetail'
+import { EditMember, NewMember } from '@/pages/MemberForm'
+import { Team } from '@/pages/Team'
 import { Home } from '@/pages/Home'
 import { Login } from '@/pages/Login'
 import { NotFound } from '@/pages/NotFound'
@@ -58,6 +61,10 @@ export const routes: RouteObject[] = [
                   { path: '/costing', element: <Costing /> },
                   { path: '/costing/new', element: <NewEstimate /> },
                   { path: '/costing/:id', element: <EditEstimate /> },
+                  { path: '/team', element: <Team /> },
+                  { path: '/team/new', element: <NewMember /> },
+                  { path: '/team/:id', element: <MemberDetail /> },
+                  { path: '/team/:id/edit', element: <EditMember /> },
                   { path: '/surveys', element: <Surveys /> },
                   { path: '/surveys/new', element: <NewSurvey /> },
                   { path: '/surveys/:id', element: <SurveyDetail /> },

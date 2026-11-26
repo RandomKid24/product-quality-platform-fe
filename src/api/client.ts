@@ -22,11 +22,11 @@ const csrfToken = () => document.cookie.match(/(?:^|;\s*)csrftoken=([^;]*)/)?.[1
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
 
-export async function api<T>(method: Method, path: string, body?: unknown): Promise<T> {
+export async function api<T>(method: Method, path: string, body?: unknown, { retry = true } = {}): Promise<T> {
   try {
     return await send<T>(method, path, body)
   } catch (error) {
-    if (!(error instanceof ApiError && error.code === 'csrf_failed' && method !== 'GET')) throw error
+    if (!(retry && error instanceof ApiError && error.code === 'csrf_failed' && method !== 'GET')) throw error
     // The token is out of date. GET session/ sets a new cookie (even when it answers 401). Retry once.
     await send('GET', '/session/').catch(() => {})
     return send<T>(method, path, body)

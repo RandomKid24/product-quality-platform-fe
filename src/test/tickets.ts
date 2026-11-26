@@ -3,7 +3,7 @@ export const meta = {
   ticket_statuses: [['open', 'Open'], ['assigned', 'Assigned'], ['in_progress', 'In Progress'], ['testing', 'Testing'], ['resolved', 'Resolved'], ['closed', 'Closed']].map(([value, label]) => ({ value: value!, label: label! })),
   ticket_priorities: [['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['critical', 'Critical']].map(([value, label]) => ({ value: value!, label: label! })),
   ticket_types: [['bug', 'Bug'], ['feature', 'Feature'], ['question', 'Question']].map(([value, label]) => ({ value: value!, label: label! })),
-  roles: [],
+  roles: [{ value: 'owner', label: 'Owner' }, { value: 'admin', label: 'Admin' }, { value: 'developer', label: 'Developer' }, { value: 'support', label: 'Support' }, { value: 'viewer', label: 'Viewer' }],
   error_statuses: [['open', 'Open'], ['investigating', 'Investigating'], ['resolved', 'Resolved'], ['ignored', 'Ignored']].map(([value, label]) => ({ value: value!, label: label! })),
   error_severities: [['critical', 'Critical'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low'], ['info', 'Info']].map(([value, label]) => ({ value: value!, label: label! })),
   notification_kinds: [],
