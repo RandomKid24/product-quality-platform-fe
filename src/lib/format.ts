@@ -18,6 +18,14 @@ export function formatDateTime(iso: string) {
   return `${date}, ${time}`
 }
 
+/** Money arrives as text such as "125000.00". Grouped the Indian way as text: it is never turned into a number. */
+export function formatMoney(text: string) {
+  const [, sign, whole, rest] = /^(-?)(\d+)(.*)$/.exec(text) ?? []
+  if (!whole) return text
+  const head = whole.slice(0, -3).replace(/\B(?=(\d{2})+$)/g, ',')
+  return `${sign}₹${head && `${head},`}${whole.slice(-3)}${rest}`
+}
+
 /** The value a date and time field needs, in India time (always +5:30). The server reads it back as India time. */
 export const toIndiaInput = (iso: string) => new Date(Date.parse(iso) + 330 * 60_000).toISOString().slice(0, 16)
 

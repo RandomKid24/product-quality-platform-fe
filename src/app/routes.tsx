@@ -4,6 +4,10 @@ import { Board } from '@/pages/Board'
 import { ErrorDetail } from '@/pages/ErrorDetail'
 import { CustomerSuccess } from '@/pages/CustomerSuccess'
 import { Errors } from '@/pages/Errors'
+import { LeadDetail } from '@/pages/LeadDetail'
+import { Leads } from '@/pages/Leads'
+import { NewLead } from '@/pages/NewLead'
+import { WebsiteLeads } from '@/pages/WebsiteLeads'
 import { NewSurvey } from '@/pages/NewSurvey'
 import { EditRule, NewRule } from '@/pages/RuleForm'
 import { Rules } from '@/pages/Rules'
@@ -43,6 +47,10 @@ export const routes: RouteObject[] = [
                   { path: '/automation', element: <Rules /> },
                   { path: '/automation/new', element: <NewRule /> },
                   { path: '/automation/:id/edit', element: <EditRule /> },
+                  { path: '/leads', element: <Leads /> },
+                  { path: '/leads/new', element: <NewLead /> },
+                  { path: '/leads/website', element: <WebsiteLeads /> },
+                  { path: '/leads/:id', element: <LeadDetail /> },
                   { path: '/surveys', element: <Surveys /> },
                   { path: '/surveys/new', element: <NewSurvey /> },
                   { path: '/surveys/:id', element: <SurveyDetail /> },

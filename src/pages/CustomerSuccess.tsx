@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useHub, type Hub } from '@/api/surveys'
 import { LoadingRows } from '@/components/list'
+import { CopyField } from '@/components/CopyField'
 import { Button } from '@/components/ui/button'
 import { Sparkline } from '@/components/ui/charts'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -11,7 +12,6 @@ import { HeartPulseIcon } from '@/components/ui/icons'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { ShareLink } from '@/surveys/ShareLink'
 import { Stat } from '@/surveys/Stat'
 import { answerCount } from '@/surveys/words'
 
@@ -68,7 +68,7 @@ function Content({ data }: { data: Hub }) {
                   <Link to={`/surveys/${s.id}`} className="text-sm font-medium [overflow-wrap:anywhere] hover:underline pointer-coarse:inline-block pointer-coarse:py-2">{s.name}</Link>
                   <p className="text-xs text-muted-foreground">{s.product.name}, {answerCount(s.response_count)}</p>
                 </div>
-                {s.public_url && <ShareLink url={s.public_url} about={`for ${s.name}, ${s.product.name}`} />}
+                {s.public_url && <CopyField label="Share link" value={s.public_url} about={`for ${s.name}, ${s.product.name}`} />}
               </li>
             ))}
           </ul>

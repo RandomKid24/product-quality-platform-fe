@@ -5,6 +5,7 @@ import { useDeleteSurvey, useForgetSurvey, useSurvey, useSurveyStatus, type Surv
 import { labelOf, useMeta, type Meta } from '@/api/tickets'
 import { AlertDialog } from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
+import { CopyField } from '@/components/CopyField'
 import { Button } from '@/components/ui/button'
 import { BarChart } from '@/components/ui/charts'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -16,7 +17,6 @@ import { Skeleton, SkeletonText } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
 import { formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { ShareLink } from '@/surveys/ShareLink'
 import { Stat } from '@/surveys/Stat'
 import { answerCount } from '@/surveys/words'
 import { StatusBadge } from '@/tickets/badges'
@@ -121,7 +121,7 @@ function Content({ data, back }: { data: Detail; back: string }) {
       <div className="grid gap-3">
         <div className={PANEL}>
           {survey.public_url ? (
-            <ShareLink url={survey.public_url} />
+            <CopyField label="Share link" value={survey.public_url} />
           ) : (
             <p className="text-sm text-muted-foreground">A survey gets a share link when it is active.</p>
           )}

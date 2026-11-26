@@ -1,20 +1,25 @@
 import { useLayoutEffect, type ReactNode } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { FloatingShell } from '@/components/ui/floating-shell'
-import { BugIcon, HeartPulseIcon, HomeIcon, MessageSquareIcon, WorkflowIcon, ShieldCheckIcon, TicketIcon } from '@/components/ui/icons'
+import { BugIcon, HeartPulseIcon, HomeIcon, MessageSquareIcon, WorkflowIcon, UsersIcon, ShieldCheckIcon, TicketIcon } from '@/components/ui/icons'
 
 // Add a link only when its screen is built.
 const LINKS = [
   { to: '/home', label: 'Home', icon: <HomeIcon /> },
   { to: '/tickets', label: 'Tickets', icon: <TicketIcon /> },
   { to: '/errors', label: 'Errors', icon: <BugIcon /> },
+  { to: '/leads', label: 'Leads', icon: <UsersIcon />, managers: true },
   { to: '/automation', label: 'Automation', icon: <WorkflowIcon /> },
   { to: '/surveys', label: 'Surveys', icon: <MessageSquareIcon /> },
   { to: '/customer-success', label: 'Customer success', icon: <HeartPulseIcon /> },
 ]
 
 /** `company` and `user` fill the top bar. `banner` shows above the page. `children` replaces the routed page. */
-export function AppShell({ company, user, banner, children }: { company?: ReactNode; user?: ReactNode; banner?: ReactNode; children?: ReactNode }) {
+export function AppShell({ company, user, banner, children, manager }: {
+  company?: ReactNode; user?: ReactNode; banner?: ReactNode; children?: ReactNode
+  /** An owner or admin. Others do not see the pages only they may open; the server still answers 403. */
+  manager?: boolean
+}) {
   const { pathname } = useLocation()
   const current = LINKS.find((link) => pathname === link.to || pathname.startsWith(`${link.to}/`))?.to
   // The page scrolls inside the shell, not the window, so a new page has to be sent to the top here.
@@ -24,7 +29,7 @@ export function AppShell({ company, user, banner, children }: { company?: ReactN
     if (main) main.scrollTop = 0
   }, [pathname])
   return (
-    <FloatingShell brand={{ name: 'PQ Platform', mark: <ShieldCheckIcon /> }} items={LINKS} current={current} lead={company} actions={user}>
+    <FloatingShell brand={{ name: 'PQ Platform', mark: <ShieldCheckIcon /> }} items={LINKS.filter((link) => manager || !link.managers)} current={current} lead={company} actions={user}>
       {banner}
       {children ?? <Outlet />}
     </FloatingShell>

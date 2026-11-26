@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { BOARD_COLUMN_SIZE, labelOf, peopleNames, useBoardColumns, useMeta, useMoveTicket, useMovingTickets, type Meta, type Option, type Ticket } from '@/api/tickets'
+import { MoveMenu } from '@/components/MoveMenu'
 import { glass } from '@/components/ui/floating-shell'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -14,7 +15,6 @@ import { cn } from '@/lib/utils'
 import { Priority } from '@/tickets/badges'
 import { STATUS_DOTS } from '@/tickets/colors'
 import { Filters } from '@/tickets/Filters'
-import { MoveMenu } from '@/tickets/MoveMenu'
 import { showWarning } from '@/tickets/notices'
 import { TICKET_FILTER_KEYS, useListFilters } from '@/lib/useListFilters'
 import { ViewHeader } from '@/tickets/ViewHeader'
@@ -51,7 +51,7 @@ function Card({ ticket, meta, back, drag, onMove, moving, refocus, onRefocused }
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <span className="font-mono">{ticket.key}</span>
         <span className="ml-auto truncate">{ticket.product?.name ?? 'No product'}</span>
-        <MoveMenu ref={menu} ticket={ticket} statuses={meta.ticket_statuses} onMove={onMove} disabled={moving} />
+        <MoveMenu ref={menu} name={ticket.key} current={ticket.status} statuses={meta.ticket_statuses} onMove={onMove} disabled={moving} />
       </div>
       <Link to={`/tickets/${ticket.id}`} state={{ back }} className="justify-self-start text-sm font-medium break-words hover:underline">{ticket.title}</Link>
       <p className="flex flex-wrap items-center gap-x-3 text-xs">

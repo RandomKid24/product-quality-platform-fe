@@ -10,6 +10,12 @@ const STATUS_TONES: Record<string, string> = {
   testing: 'bg-purple/10 text-purple',
   resolved: 'bg-success/8 text-success',
   investigating: 'bg-warning/6 text-warning', // an error status
+  // lead stages, solid like "active"
+  generated: 'border-info/30! bg-card text-info',
+  req_gathering: 'border-info/30! bg-card text-info',
+  estimation: 'border-warning/30! bg-card text-warning',
+  quote_sent: 'border-purple/30! bg-card text-purple',
+  won: 'border-success/30! bg-card text-success',
   active: 'border-success/30! bg-card text-success', // survey status, solid so it reads on glass; draft and closed stay grey
 }
 

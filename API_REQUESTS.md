@@ -78,6 +78,7 @@ Ticking again now adds a row on today's DSR, and earlier days are never changed 
 ## 11. Before going live: the survey share link must reach Django
 Not a missing endpoint. `public_url` is built from the address the API was asked on. In development that is the React app, so `vite.config.ts` passes `/feedback/respond/` and Django's hashed files (`/assets/name.0123456789.css`) through to the backend.
 - **Same address for both in production:** the web server must send those same two kinds of path to Django.
+- **The website lead form** posts to `webhook_url` (`/api/v1/leads/<token>/`), built the same way. `/api/v1/` must reach Django too (the dev proxy's `/api` covers it). In development the address shown is the React app's and only works on your machine.
 - **Separate API address** (`api.example.com`): the link uses the API address and works, as long as the proxy there passes the right host and `X-Forwarded-Proto` (the settings already read it).
 
 ## 12. Backend: two rule options do not do what their names say
