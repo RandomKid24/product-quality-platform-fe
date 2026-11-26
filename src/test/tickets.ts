@@ -10,8 +10,8 @@ export const meta = {
   lead_statuses: [],
   survey_types: [{ value: 'nps', label: 'Net Promoter Score' }, { value: 'csat', label: 'Customer Satisfaction' }, { value: 'ces', label: 'Customer Effort Score' }],
   survey_statuses: [{ value: 'draft', label: 'Draft' }, { value: 'active', label: 'Active' }, { value: 'closed', label: 'Closed' }],
-  rule_triggers: [],
-  rule_actions: [],
+  rule_triggers: [{ value: 'error_threshold', label: 'Error Occurrence Threshold' }, { value: 'new_error', label: 'New Error Group' }],
+  rule_actions: [{ value: 'create_ticket', label: 'Create Ticket' }, { value: 'notify_only', label: 'Notify Only' }],
 }
 
 const people = [{ id: 1, name: 'Ann Lee' }, { id: 2, name: 'Dev Rao' }]

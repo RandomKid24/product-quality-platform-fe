@@ -5,6 +5,8 @@ import { ErrorDetail } from '@/pages/ErrorDetail'
 import { CustomerSuccess } from '@/pages/CustomerSuccess'
 import { Errors } from '@/pages/Errors'
 import { NewSurvey } from '@/pages/NewSurvey'
+import { EditRule, NewRule } from '@/pages/RuleForm'
+import { Rules } from '@/pages/Rules'
 import { SurveyDetail } from '@/pages/SurveyDetail'
 import { Surveys } from '@/pages/Surveys'
 import { Home } from '@/pages/Home'
@@ -38,6 +40,9 @@ export const routes: RouteObject[] = [
                   { path: '/errors', element: <Errors /> },
                   { path: '/errors/:id', element: <ErrorDetail /> },
                   { path: '/tickets', element: <Tickets /> },
+                  { path: '/automation', element: <Rules /> },
+                  { path: '/automation/new', element: <NewRule /> },
+                  { path: '/automation/:id/edit', element: <EditRule /> },
                   { path: '/surveys', element: <Surveys /> },
                   { path: '/surveys/new', element: <NewSurvey /> },
                   { path: '/surveys/:id', element: <SurveyDetail /> },

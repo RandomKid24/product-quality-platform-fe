@@ -1,15 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Controller, useForm, type Control } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router'
 import { z } from 'zod'
 import { useCreateSurvey } from '@/api/surveys'
-import { useMeta, useTicketFilters, type Option } from '@/api/tickets'
+import { useMeta, useTicketFilters } from '@/api/tickets'
+import { SelectField } from '@/components/SelectField'
 import { Button } from '@/components/ui/button'
 import { glass } from '@/components/ui/floating-shell'
 import { ChevronLeftIcon, PlusIcon, XIcon } from '@/components/ui/icons'
 import { Input, Textarea } from '@/components/ui/input'
 import { Field } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
 import { applyServerErrors } from '@/lib/formErrors'
 import { namedOptions } from '@/lib/options'
@@ -24,19 +24,6 @@ const schema = z.object({
   product: z.string().min(1, 'Choose a product.'),
 })
 type Values = z.infer<typeof schema>
-
-function Choice({ control, name, label, options, error, placeholder, disabled }: { disabled?: boolean; control: Control<Values>; name: 'survey_type' | 'status' | 'product'; label: string; options: Option[]; error?: string; placeholder?: string }) {
-  return (
-    <Field label={label} error={error}>
-      <Controller control={control} name={name} render={({ field }) => (
-        <Select value={field.value} onValueChange={field.onChange}>
-          <SelectTrigger aria-label={label} disabled={disabled} aria-invalid={!!error} className="bg-card pointer-coarse:h-11"><SelectValue placeholder={placeholder} /></SelectTrigger>
-          <SelectContent>{options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
-        </Select>
-      )} />
-    </Field>
-  )
-}
 
 export function NewSurvey() {
   const navigate = useNavigate()
@@ -69,11 +56,11 @@ export function NewSurvey() {
         <Field label="Description" hint="Optional." error={errors.description?.message}>
           <Textarea {...register('description')} className="min-h-24 bg-card" />
         </Field>
-        <Choice control={control} name="product" label="Product" disabled={!choices.data} placeholder={choices.data ? 'Choose a product' : 'Loading products'} options={namedOptions(choices.data?.products ?? [])} error={errors.product?.message} />
+        <SelectField control={control} name="product" label="Product" disabled={!choices.data} placeholder={choices.data ? 'Choose a product' : 'Loading products'} options={namedOptions(choices.data?.products ?? [])} error={errors.product?.message} />
         {choices.isError && <p role="alert" className="text-sm text-destructive">Could not load products. {choices.error.message}</p>}
         <div className="grid gap-4 sm:grid-cols-2">
-          <Choice control={control} name="survey_type" label="Type" options={meta?.survey_types ?? []} error={errors.survey_type?.message} />
-          <Choice control={control} name="status" label="Status" options={meta?.survey_statuses ?? []} error={errors.status?.message} />
+          <SelectField control={control} name="survey_type" label="Type" options={meta?.survey_types ?? []} error={errors.survey_type?.message} />
+          <SelectField control={control} name="status" label="Status" options={meta?.survey_statuses ?? []} error={errors.status?.message} />
         </div>
         <p className="text-sm text-muted-foreground">A survey cannot be edited later. You can only change its status.</p>
         <div className="flex flex-wrap gap-2">

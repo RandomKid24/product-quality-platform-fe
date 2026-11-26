@@ -79,3 +79,10 @@ Ticking again now adds a row on today's DSR, and earlier days are never changed 
 Not a missing endpoint. `public_url` is built from the address the API was asked on. In development that is the React app, so `vite.config.ts` passes `/feedback/respond/` and Django's hashed files (`/assets/name.0123456789.css`) through to the backend.
 - **Same address for both in production:** the web server must send those same two kinds of path to Django.
 - **Separate API address** (`api.example.com`): the link uses the API address and works, as long as the proxy there passes the right host and `X-Forwarded-Proto` (the settings already read it).
+
+## 12. Backend: two rule options do not do what their names say
+Seen by reading `apps/automation/management/commands/evaluate_rules.py` (backend 26bc015). Nothing is missing from the API; the screens say this plainly until it changes.
+- **"New Error Group" never fires.** The job only loads `error_threshold` rules.
+- **"Notify Only" notifies nobody.** The job writes a log row and sends no notification.
+- **Also worth knowing:** a threshold rule only looks at errors *first seen* inside its time window, so an old error that starts happening again does not fire it.
+- **Naming:** the list sort key `fired` means most fired first, and `-fired` means least.

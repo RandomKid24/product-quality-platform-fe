@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
+import { pick } from '@/test/pick'
 import { signedIn } from '@/test/session'
 import { open, server, type Answer } from '@/test/server'
 import { emptyDetail, hub, noHub, noSurveys, surveyDetail, surveyList } from '@/test/surveys'
@@ -56,16 +57,6 @@ describe('survey list', () => {
 })
 
 describe('new survey', () => {
-  const pick = async (label: string, option: string) => {
-    const box = await screen.findByRole('combobox', { name: label })
-    await waitFor(() => expect(box).toBeEnabled())
-    // jsdom cannot open this select with a mouse, so use the keyboard, as a person can.
-    box.focus()
-    await userEvent.keyboard('{Enter}')
-    ;(await screen.findByRole('option', { name: option })).focus()
-    await userEvent.keyboard('{Enter}')
-  }
-
   test('needs a name and a product before anything is sent', async () => {
     const api = app()
     open('/surveys/new')
