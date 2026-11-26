@@ -5,8 +5,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { SearchInput } from '@/components/ui/search-input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
-
-export type Change = (changes: Record<string, string>, options?: { replace: boolean }) => void
+import { FILTER_KEYS, type Change } from './useListFilters'
 
 const SORTS: Option[] = [
   { value: '-created', label: 'Newest first' },
@@ -20,7 +19,6 @@ const SORTS: Option[] = [
   { value: 'title', label: 'Title, A to Z' },
   { value: '-title', label: 'Title, Z to A' },
 ]
-const FILTERS = ['status', 'priority', 'type', 'product', 'assigned', 'overdue']
 /** The select needs a value for "no filter"; it never reaches the address. */
 const ALL = 'all'
 
@@ -60,12 +58,13 @@ function Search({ value, onChange }: { value: string; onChange: (q: string) => v
   )
 }
 
-export function Filters({ params, change, clear }: { params: URLSearchParams; change: Change; clear: () => void }) {
+/** `board` leaves out the status filter: the board has a column for each status. */
+export function Filters({ params, change, clear, board }: { params: URLSearchParams; change: Change; clear: () => void; board?: boolean }) {
   const meta = useMeta().data
   const choices = useTicketFilters().data
   const [open, setOpen] = useState(false)
   const get = (key: string) => params.get(key) ?? ''
-  const active = FILTERS.filter((key) => get(key)).length
+  const active = FILTER_KEYS.filter((key) => key !== 'q' && !(board && key === 'status') && get(key)).length
   // An address can hold a value that is not in the list (an old link). Keep it visible so it can be changed.
   const withCurrent = (options: Option[], value: string) =>
     !value || options.some((o) => o.value === value) ? options : [...options, { value, label: value }]
@@ -83,7 +82,7 @@ export function Filters({ params, change, clear }: { params: URLSearchParams; ch
         </Button>
       </div>
       <div className={cn('grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center', open ? 'grid' : 'hidden')}>
-        {pick('status', 'Status', 'All statuses', meta?.ticket_statuses ?? [])}
+        {!board && pick('status', 'Status', 'All statuses', meta?.ticket_statuses ?? [])}
         {pick('priority', 'Priority', 'All priorities', meta?.ticket_priorities ?? [])}
         {pick('type', 'Type', 'All types', meta?.ticket_types ?? [])}
         {pick('product', 'Product', 'All products', named(choices?.products))}

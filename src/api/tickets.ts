@@ -1,5 +1,5 @@
 // Read only: the backend has no ticket create or edit endpoints yet.
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query'
 import type { Mention } from '@/lib/text'
 import { api, isStatus } from './client'
 
@@ -7,6 +7,8 @@ export interface Option { value: string; label: string }
 export interface Meta { ticket_statuses: Option[]; ticket_priorities: Option[]; ticket_types: Option[]; roles: Option[] }
 /** The server's label for a value, or the value itself while the labels load. */
 export const labelOf = (options: Option[] | undefined, value: string) => options?.find((o) => o.value === value)?.label ?? value
+
+export const peopleNames = (people: Named[]) => people.map((p) => p.name).join(', ')
 
 export interface Named { id: number; name: string }
 export interface TicketFilterOptions { products: Named[]; assignees: Named[] }
@@ -63,8 +65,25 @@ export const useMeta = () => useQuery({ queryKey: ['meta'], queryFn: () => api<M
 export const useTicketFilters = () =>
   useQuery({ queryKey: ['ticket-filters'], queryFn: () => api<TicketFilterOptions>('GET', '/tickets/filters/'), staleTime: 60_000 })
 
-export const useTickets = (query: string) =>
-  useQuery({ queryKey: ['tickets', query], queryFn: () => api<TicketList>('GET', `/tickets/${query}`), placeholderData: keepPreviousData })
+const ticketList = (query: string) =>
+  queryOptions({ queryKey: ['tickets', query], queryFn: () => api<TicketList>('GET', `/tickets/${query}`), placeholderData: keepPreviousData })
+
+export const useTickets = (query: string) => useQuery(ticketList(query))
+
+export const BOARD_COLUMN_SIZE = 20
+
+/** The first tickets of each status: the board is the list asked once per column. */
+export function useBoardColumns(params: URLSearchParams, statuses: string[]) {
+  return useQueries({
+    queries: statuses.map((status) => {
+      const column = new URLSearchParams(params)
+      column.delete('page')
+      column.set('status', status)
+      column.set('per_page', String(BOARD_COLUMN_SIZE))
+      return ticketList(listQuery(column))
+    }),
+  })
+}
 
 /** Loading a ticket marks it as read on the server. Only call this for the ticket that is open, never to preload. */
 export const useTicket = (id: number) =>

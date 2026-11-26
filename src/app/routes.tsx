@@ -1,5 +1,6 @@
 import { Navigate, type RouteObject } from 'react-router'
 import { AuthedShell } from '@/layout/AuthedShell'
+import { Board } from '@/pages/Board'
 import { Login } from '@/pages/Login'
 import { NotFound } from '@/pages/NotFound'
 import { RouteError } from '@/pages/RouteError'
@@ -24,6 +25,7 @@ export const routes: RouteObject[] = [
                 children: [
                   { path: '/', element: <Navigate to="/tickets" replace /> },
                   { path: '/tickets', element: <Tickets /> },
+                  { path: '/tickets/board', element: <Board /> },
                   { path: '/tickets/:id', element: <TicketDetail /> },
                 ],
               },

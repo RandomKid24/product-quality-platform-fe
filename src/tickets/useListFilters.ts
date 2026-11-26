@@ -1,0 +1,31 @@
+import { useCallback } from 'react'
+import { useSearchParams } from 'react-router'
+
+export type Change = (changes: Record<string, string>, options?: { replace: boolean }) => void
+
+export const FILTER_KEYS = ['q', 'status', 'priority', 'type', 'product', 'assigned', 'overdue']
+
+/** The filters in the page address, shared by the list and the board. */
+export function useListFilters() {
+  const [params, setParams] = useSearchParams()
+  /** Any change to the filters goes back to page 1. */
+  const change: Change = useCallback(
+    (changes, options) => {
+      setParams(
+        (current) => {
+          const next = new URLSearchParams(current)
+          next.delete('page')
+          for (const [key, value] of Object.entries(changes)) {
+            if (value) next.set(key, value)
+            else next.delete(key)
+          }
+          return next
+        },
+        { replace: options?.replace },
+      )
+    },
+    [setParams],
+  )
+  const clear = () => change(Object.fromEntries(FILTER_KEYS.map((key) => [key, ''])))
+  return { params, change, clear }
+}

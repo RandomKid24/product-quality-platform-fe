@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { isStatus } from '@/api/client'
-import { labelOf, useComments, useMeta, useTicket, type TicketDetail as Detail } from '@/api/tickets'
+import { labelOf, peopleNames, useComments, useMeta, useTicket, type TicketDetail as Detail } from '@/api/tickets'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { DescriptionList } from '@/components/ui/description-list'
@@ -89,7 +89,7 @@ function Ticket({ id }: { id: number }) {
       </div>
     )
 
-  const assignees = data.assignees.map((a) => a.name).join(', ')
+  const assignees = peopleNames(data.assignees)
   const watchers = `${data.watcher_count} ${data.watcher_count === 1 ? 'watcher' : 'watchers'}${data.following ? ', including you' : ''}`
   const details = [
     { label: 'Product', value: data.product?.name ?? 'No product' },
@@ -160,11 +160,12 @@ function Missing() {
 
 export function TicketDetail() {
   const { id = '' } = useParams()
-  const list = (useLocation().state as { list?: string } | null)?.list ?? ''
+  // The list or board the person came from, with its filters.
+  const back = (useLocation().state as { back?: string } | null)?.back ?? '/tickets'
   return (
     <div className="mx-auto max-w-6xl">
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2">
-        <Link to={`/tickets${list}`}><ChevronLeftIcon /> Back to tickets</Link>
+        <Link to={back}><ChevronLeftIcon /> Back to tickets</Link>
       </Button>
       {/^\d{1,15}$/.test(id) ? <Ticket key={id} id={Number(id)} /> : <Missing />}
     </div>

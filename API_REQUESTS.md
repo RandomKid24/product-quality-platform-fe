@@ -58,3 +58,12 @@ errors `{"code", "message", "fields"?}`, 401 when signed out, no redirects or HT
 
 ## Suggested order
 5 and 6, then 7 and 8.
+
+## 9. POST /tickets/<id>/status/ (needed to move cards on the board)
+The board at `/tickets/board` is read only until this exists.
+- **Send:** `{"status": "testing"}` (a value from `GET meta/`), session cookie and `X-CSRFToken`.
+- **Get back (proposal):** `200` with the updated ticket in the list item shape, plus `"warning": string | null` (the current page warns when time still needs logging).
+- **Errors:** the usual shape. `400` for a status that is not allowed, with a plain `message` to show; `404` for no access.
+- **Why:** to move a card by drag and drop, keyboard or a "Move to" menu. It must do everything the current status change does (`TicketStatusView`): `transition_to` (DSR auto-log), Discord, watcher notifications, activity log. Move that into one function both use.
+- **Please also say:** may any role with access to the product change status (viewers too)? The current page does not check the role.
+

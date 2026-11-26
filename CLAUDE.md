@@ -28,3 +28,4 @@ Lives at `../product-quality-platform` (Django). **Read it, do not edit it from 
 - Before building UI: load the UI skills and check befui for a ready design.
 - Tickets (read only): `src/api/tickets.ts`. `GET tickets/<id>/` **marks the ticket as read**, so never prefetch or preload it. List settings live in the page address under the server's names; `overdue` is on for any value, so remove it to turn it off.
 - Descriptions and comments are plain text: use `src/tickets/PlainText.tsx`, never HTML. Links only in descriptions, mentions only in comments.
+- Board (`/tickets/board`, `src/pages/Board.tsx`): the list API asked once per status. Read only until `API_REQUESTS.md` request 9 exists; befui's `kanban` is the candidate for dragging then.
