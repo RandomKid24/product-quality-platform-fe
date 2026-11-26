@@ -4,6 +4,9 @@ export const meta = {
   ticket_priorities: [['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['critical', 'Critical']].map(([value, label]) => ({ value: value!, label: label! })),
   ticket_types: [['bug', 'Bug'], ['feature', 'Feature'], ['question', 'Question']].map(([value, label]) => ({ value: value!, label: label! })),
   roles: [],
+  error_statuses: [['open', 'Open'], ['investigating', 'Investigating'], ['resolved', 'Resolved'], ['ignored', 'Ignored']].map(([value, label]) => ({ value: value!, label: label! })),
+  error_severities: [['critical', 'Critical'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low'], ['info', 'Info']].map(([value, label]) => ({ value: value!, label: label! })),
+  notification_kinds: [],
 }
 
 const people = [{ id: 1, name: 'Ann Lee' }, { id: 2, name: 'Dev Rao' }]

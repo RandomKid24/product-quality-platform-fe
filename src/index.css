@@ -113,6 +113,7 @@
   --dur-medium: 500ms;
   --dur-slow: 700ms;
   --dur-long: 1000ms;
+  --animate-draw-x: draw-x 1.1s var(--ease-out) backwards;
   --dur-spring: 400ms;
   --animate-in: fade-in var(--dur-fast) ease-out;
   --animate-pop: pop var(--dur-spring) var(--ease-spring);
@@ -254,3 +255,5 @@ input:autofill, textarea:autofill, select:autofill {
 input:autofill:focus-visible, textarea:autofill:focus-visible, select:autofill:focus-visible {
   box-shadow: inset 0 0 0 100px var(--autofill-bg, var(--background)), 0 0 0 3px color-mix(in srgb, var(--ring) 15%, transparent);
 }
+
+@keyframes draw-x { from { clip-path: inset(-10% 100% -10% -10%) } to { clip-path: inset(-10% -10% -10% -10%) } }

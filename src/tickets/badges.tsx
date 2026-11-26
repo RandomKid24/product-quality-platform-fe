@@ -4,11 +4,12 @@ import { cn } from '@/lib/utils'
 
 // Same meanings as the current web app: blue to do, orange in progress, purple testing, green done, grey closed.
 const STATUS_TONES: Record<string, string> = {
-  open: 'bg-info/6 text-info',
-  assigned: 'bg-info/6 text-info',
+  open: 'bg-info/4 text-info',
+  assigned: 'bg-info/4 text-info',
   in_progress: 'bg-warning/6 text-warning',
   testing: 'bg-purple/10 text-purple',
-  resolved: 'bg-success/10 text-success',
+  resolved: 'bg-success/8 text-success',
+  investigating: 'bg-warning/6 text-warning', // an error status
 }
 
 const PRIORITY_BARS: Record<string, string> = { critical: 'bg-destructive', high: 'bg-destructive', medium: 'bg-warning' }

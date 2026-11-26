@@ -2,21 +2,19 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { labelOf, listQuery, peopleNames, useMeta, useTickets, type Meta, type Ticket } from '@/api/tickets'
 import { glass } from '@/components/ui/floating-shell'
+import { ListPager, LoadingRows } from '@/components/list'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { TicketIcon } from '@/components/ui/icons'
-import { Pagination } from '@/components/ui/pagination'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { formatDate } from '@/lib/format'
+import { TICKET_FILTER_KEYS, useListFilters } from '@/lib/useListFilters'
 import { cn } from '@/lib/utils'
 import { Priority, StatusBadge } from '@/tickets/badges'
 import { Filters } from '@/tickets/Filters'
 import { SelectionBar } from '@/tickets/Selection'
-import { FILTER_KEYS, useListFilters } from '@/tickets/useListFilters'
 import { ViewHeader } from '@/tickets/ViewHeader'
 
 function Rows({ tickets, meta, back, selected, onSelect }: {
@@ -81,26 +79,13 @@ function Rows({ tickets, meta, back, selected, onSelect }: {
   )
 }
 
-function LoadingRows() {
-  return (
-    <div role="status" aria-label="Loading tickets" className="divide-y">
-      {Array.from({ length: 6 }, (_, i) => (
-        <div key={i} aria-hidden className="grid gap-2 p-4">
-          <Skeleton className="h-4 w-3/5" />
-          <Skeleton className="h-3 w-2/5" />
-        </div>
-      ))}
-    </div>
-  )
-}
-
 export function Tickets() {
   const { params, change, clear } = useListFilters()
   const query = listQuery(params)
   const tickets = useTickets(query)
   const meta = useMeta().data
 
-  const filtered = FILTER_KEYS.some((key) => params.get(key))
+  const filtered = TICKET_FILTER_KEYS.some((key) => params.get(key))
   const data = tickets.data
   // Ticks belong to what is on screen: another page or filter starts empty.
   const [ticks, setTicks] = useState({ query, ids: [] as number[] })
@@ -117,7 +102,7 @@ export function Tickets() {
           <Button onClick={() => void tickets.refetch()}>Try again</Button>
         </ErrorState>
       ) : !data || (tickets.isPlaceholderData && data.results.length === 0) ? (
-        <div className={cn(glass, 'overflow-hidden')}><LoadingRows /></div>
+        <div className={cn(glass, 'overflow-hidden')}><LoadingRows label="Loading tickets" /></div>
       ) : data.results.length === 0 ? (
         <EmptyState
           icon={<TicketIcon />}
@@ -136,22 +121,7 @@ export function Tickets() {
             />
             <Rows tickets={data.results} meta={meta} back={`/tickets${query}`} selected={selected} onSelect={select} />
           </div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <Select value={params.get('per_page') ?? '20'} onValueChange={(size) => change({ per_page: size === '20' ? '' : size })}>
-              <SelectTrigger aria-label="Tickets per page" className="w-36 bg-card"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {['10', '20', '50', '100'].map((size) => <SelectItem key={size} value={size}>{size} per page</SelectItem>)}
-              </SelectContent>
-            </Select>
-            {data.pages > 1 && (
-              <Pagination
-                page={data.page}
-                pageCount={data.pages}
-                onPageChange={(page) => change({ page: page > 1 ? String(page) : '' })}
-                className="pointer-coarse:[&_button]:h-11 pointer-coarse:[&_button]:min-w-11"
-              />
-            )}
-          </div>
+          <ListPager params={params} change={change} data={data} noun="Tickets" />
         </>
       )}
     </>

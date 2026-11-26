@@ -3,7 +3,10 @@ import type { Mention } from '@/lib/text'
 import { api, isStatus } from './client'
 
 export interface Option { value: string; label: string }
-export interface Meta { ticket_statuses: Option[]; ticket_priorities: Option[]; ticket_types: Option[]; roles: Option[] }
+export interface Meta {
+  ticket_statuses: Option[]; ticket_priorities: Option[]; ticket_types: Option[]; roles: Option[]
+  error_statuses: Option[]; error_severities: Option[]; notification_kinds: Option[]
+}
 /** The server's label for a value, or the value itself while the labels load. */
 export const labelOf = (options: Option[] | undefined, value: string) => options?.find((o) => o.value === value)?.label ?? value
 
@@ -47,9 +50,9 @@ export interface CommentPage { results: Comment[]; count: number; page: number; 
 /** The list settings the server understands. They live in the page address under the same names. */
 export const LIST_PARAMS = ['q', 'status', 'priority', 'type', 'product', 'assigned', 'overdue', 'sort', 'page', 'per_page'] as const
 
-export function listQuery(params: URLSearchParams) {
+export function listQuery(params: URLSearchParams, keys: readonly string[] = LIST_PARAMS) {
   const out = new URLSearchParams()
-  for (const key of LIST_PARAMS) {
+  for (const key of keys) {
     const value = params.get(key)
     if (value) out.set(key, value)
   }

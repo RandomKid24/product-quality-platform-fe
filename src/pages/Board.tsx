@@ -16,7 +16,7 @@ import { STATUS_DOTS } from '@/tickets/colors'
 import { Filters } from '@/tickets/Filters'
 import { MoveMenu } from '@/tickets/MoveMenu'
 import { showWarning } from '@/tickets/notices'
-import { FILTER_KEYS, useListFilters } from '@/tickets/useListFilters'
+import { TICKET_FILTER_KEYS, useListFilters } from '@/lib/useListFilters'
 import { ViewHeader } from '@/tickets/ViewHeader'
 
 type Drag = ReturnType<typeof useDragLift<string>>
@@ -118,7 +118,7 @@ export function Board() {
     return `/tickets?${query}`
   }
   const total = (key: 'count' | 'open_count') => columns.reduce((sum, c) => sum + (c.data?.[key] ?? 0), 0)
-  const filtered = FILTER_KEYS.some((key) => key !== 'status' && params.get(key))
+  const filtered = TICKET_FILTER_KEYS.some((key) => key !== 'status' && params.get(key))
 
   return (
     <>

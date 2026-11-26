@@ -20,3 +20,7 @@ export function formatDateTime(iso: string) {
 
 /** The value a date and time field needs, in India time (always +5:30). The server reads it back as India time. */
 export const toIndiaInput = (iso: string) => new Date(Date.parse(iso) + 330 * 60_000).toISOString().slice(0, 16)
+
+/** The India dates of the last `n` days, oldest first, ending on the day of `now`. */
+export const lastDays = (n: number, now = Date.now()) =>
+  Array.from({ length: n }, (_, i) => formatDate(new Date(now - (n - 1 - i) * 86_400_000).toISOString()))
