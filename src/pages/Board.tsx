@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { BOARD_COLUMN_SIZE, labelOf, peopleNames, useBoardColumns, useMeta, useMoveTicket, useMovingTickets, type Meta, type Option, type Ticket } from '@/api/tickets'
+import { glass } from '@/components/ui/floating-shell'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
@@ -43,7 +44,7 @@ function Card({ ticket, meta, back, drag, onMove, moving, refocus, onRefocused }
         void navigate(`/tickets/${ticket.id}`, { state: { back } })
       }}
       className={cn(
-        'grid cursor-grab gap-2 rounded-lg border bg-card p-3 select-none [-webkit-touch-callout:none] hover:border-muted-foreground/40',
+        'grid cursor-grab gap-2 rounded-xl border bg-card p-3 select-none [-webkit-touch-callout:none] hover:border-muted-foreground/40',
         (moving || drag.drag?.id === String(ticket.id)) && 'opacity-50',
       )}
     >
@@ -144,7 +145,7 @@ export function Board() {
         <div
           ref={board}
           // Snapping would fight the scrolling while a card is dragged.
-          className={cn('-mx-4 flex scroll-px-4 items-start gap-3 overflow-x-auto px-4 pb-3 nav:-mx-6 nav:scroll-px-6 nav:px-6', !drag.drag && 'snap-x')}
+          className={cn('-mx-2 flex scroll-px-2 items-start gap-3 overflow-x-auto px-2 pb-6 nav:-mx-3 nav:scroll-px-3 nav:px-3 min-[1280px]:-mx-6 min-[1280px]:scroll-px-6 min-[1280px]:px-6', !drag.drag && 'snap-x')}
         >
           {statuses.map((status, i) => {
             const column = columns[i]!
@@ -155,7 +156,8 @@ export function Board() {
                 aria-label={status.label}
                 data-column={status.value}
                 className={cn(
-                  'grid w-[85%] max-w-72 shrink-0 snap-start content-start gap-2 rounded-xl border bg-muted p-2 sm:w-64',
+                  glass,
+                  'grid w-[85%] max-w-72 shrink-0 snap-start content-start gap-2 p-2 sm:w-64',
                   drag.drag?.slot === status.value && 'border-primary ring-2 ring-primary/30',
                 )}
               >

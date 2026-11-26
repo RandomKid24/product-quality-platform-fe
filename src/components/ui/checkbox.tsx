@@ -12,7 +12,7 @@ export const Checkbox = React.forwardRef<
   <CheckboxPrimitive.Root
     ref={ref}
     className={cn(
-      'peer grid size-4 shrink-0 place-items-center rounded-[5px] border border-input bg-background outline-none transition-colors hover:border-muted-foreground/60 focus-visible:ring-3 focus-visible:ring-ring/25 disabled:opacity-50 aria-[invalid=true]:border-destructive data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary text-primary-foreground',
+      'peer grid size-4 shrink-0 place-items-center rounded-[5px] border border-muted-foreground/70 bg-background outline-none transition-colors hover:border-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/25 disabled:opacity-50 aria-[invalid=true]:border-destructive data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary text-primary-foreground',
       className,
     )}
     {...props}

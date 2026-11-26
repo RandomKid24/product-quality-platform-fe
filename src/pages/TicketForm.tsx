@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { z } from 'zod'
 import { ApiError, isStatus } from '@/api/client'
 import { useChangeTicket, useCreateTicket, useMeta, usePeople, useTicket, useTicketFilters, type Option, type TicketDetail } from '@/api/tickets'
+import { glass } from '@/components/ui/floating-shell'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ErrorState } from '@/components/ui/error-state'
@@ -26,6 +27,7 @@ type Basics = z.infer<typeof basics>
 type Creation = z.infer<typeof creation>
 
 const NO_PRODUCT = 'none'
+const FORM = `${glass} grid gap-4 p-4 sm:p-6`
 
 /** Puts the server's messages on their fields. The summary message is shown by the form. */
 function applyServerErrors<T extends FieldValues>(error: Error, setError: UseFormSetError<T>, names: string[]) {
@@ -101,7 +103,7 @@ export function NewTicket() {
 
   return (
     <Page title="New ticket" back="/tickets" backLabel="Back to tickets">
-      <form noValidate onSubmit={(event) => void submit(event)} className="grid gap-4">
+      <form noValidate onSubmit={(event) => void submit(event)} className={FORM}>
         <Problem error={create.error} />
         <Field label="Title" error={errors.title?.message}>
           <Input {...register('title')} className="bg-card" autoFocus />
@@ -177,7 +179,7 @@ function EditForm({ ticket, back }: { ticket: TicketDetail; back?: string }) {
     save.mutate({ method: 'PATCH', path: '', body: changed })
   })
   return (
-    <form noValidate onSubmit={(event) => void submit(event)} className="grid gap-4">
+    <form noValidate onSubmit={(event) => void submit(event)} className={FORM}>
       <Problem error={save.error} />
       <Field label="Title" error={errors.title?.message}>
         <Input {...register('title')} className="bg-card" />

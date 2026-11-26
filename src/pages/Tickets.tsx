@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { labelOf, listQuery, peopleNames, useMeta, useTickets, type Meta, type Ticket } from '@/api/tickets'
+import { glass } from '@/components/ui/floating-shell'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -116,7 +117,7 @@ export function Tickets() {
           <Button onClick={() => void tickets.refetch()}>Try again</Button>
         </ErrorState>
       ) : !data || (tickets.isPlaceholderData && data.results.length === 0) ? (
-        <div className="overflow-hidden rounded-lg border bg-card"><LoadingRows /></div>
+        <div className={cn(glass, 'overflow-hidden')}><LoadingRows /></div>
       ) : data.results.length === 0 ? (
         <EmptyState
           icon={<TicketIcon />}
@@ -126,7 +127,7 @@ export function Tickets() {
         />
       ) : (
         <>
-          <div aria-busy={tickets.isPlaceholderData} className={cn('overflow-hidden rounded-lg border bg-card transition-opacity', tickets.isPlaceholderData && 'opacity-60')}>
+          <div aria-busy={tickets.isPlaceholderData} className={cn(glass, 'overflow-hidden transition-opacity', tickets.isPlaceholderData && 'opacity-60')}>
             <SelectionBar
               tickets={data.results}
               // In the order shown on screen.

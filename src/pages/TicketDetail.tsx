@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { isStatus } from '@/api/client'
 import { labelOf, peopleNames, useComments, useMeta, useTicket, type TicketDetail as Detail } from '@/api/tickets'
+import { glass } from '@/components/ui/floating-shell'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { DescriptionList } from '@/components/ui/description-list'
@@ -11,15 +12,19 @@ import { ChevronLeftIcon, TicketIcon } from '@/components/ui/icons'
 import { Skeleton, SkeletonText } from '@/components/ui/skeleton'
 import { Timeline } from '@/components/ui/timeline'
 import { formatDateTime } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { CommentForm } from '@/tickets/CommentForm'
 import { PlainText } from '@/tickets/PlainText'
 import { Assignees, Deadline, TicketToolbar } from '@/tickets/TicketActions'
 
 const SOURCES: Record<Detail['source'], string> = { manual: 'Manual', auto: 'Automatic', customer_portal: 'Customer portal' }
 
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+// Each part of the page sits on its own panel; the ones inside the side panel do not need another.
+const PANEL = cn(glass, 'p-4 nav:p-5')
+
+function Section({ id, title, className, children }: { id: string; title: string; className?: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="grid content-start gap-3">
+    <section aria-labelledby={id} className={cn('grid content-start gap-3', className)}>
       <h2 id={id} className="text-base font-semibold">{title}</h2>
       {children}
     </section>
@@ -33,13 +38,13 @@ function Comments({ id, product }: { id: number; product: number | null }) {
   const all = comments.data?.pages.flatMap((page) => page.results)
   const count = comments.data?.pages[0]?.count
   return (
-    <Section id="comments" title={count ? `Comments (${count})` : 'Comments'}>
+    <Section id="comments" title={count ? `Comments (${count})` : 'Comments'} className={PANEL}>
       {!all ? (
         comments.isError ? null : <div role="status" aria-label="Loading comments"><SkeletonText /></div>
       ) : all.length === 0 ? (
         <Quiet>No comments yet.</Quiet>
       ) : (
-        <ol className="divide-y rounded-lg border bg-card">
+        <ol className="divide-y rounded-lg border bg-card/60">
           {all.map((comment) => {
             const author = comment.author?.name ?? 'Former member'
             return (
@@ -114,15 +119,15 @@ function Ticket({ id, back }: { id: number; back: string }) {
         <TicketToolbar ticket={data} meta={meta} back={back} />
       </header>
       {/* On narrow screens the controls come right after the description, not below a long history. */}
-      <div className="grid items-start gap-8 min-[1100px]:grid-cols-[minmax(0,1fr)_18rem] min-[1100px]:grid-rows-[auto_1fr]">
+      <div className="grid items-start gap-3 min-[1100px]:grid-cols-[minmax(0,1fr)_18rem] min-[1100px]:grid-rows-[auto_1fr]">
         <div className="min-w-0">
-          <Section id="description" title="Description">
+          <Section id="description" title="Description" className={PANEL}>
             {data.description ? <PlainText text={data.description} links /> : <Quiet>No description.</Quiet>}
           </Section>
         </div>
-        <div className="grid min-w-0 gap-8 max-[1099px]:order-last">
+        <div className="grid min-w-0 gap-3 max-[1099px]:order-last">
           <Comments id={id} product={data.product?.id ?? null} />
-          <Section id="activity" title="Activity">
+          <Section id="activity" title="Activity" className={PANEL}>
             {data.activity.length === 0 ? (
               <Quiet>No activity yet.</Quiet>
             ) : (
@@ -137,7 +142,7 @@ function Ticket({ id, back }: { id: number; back: string }) {
             {data.activity.length >= 100 && <Quiet>Only the first 100 events are shown.</Quiet>}
           </Section>
         </div>
-        <aside className="grid gap-6 rounded-lg border bg-card p-4 min-[1100px]:col-start-2 min-[1100px]:row-span-2 min-[1100px]:row-start-1">
+        <aside className={cn(PANEL, 'grid gap-6 min-[1100px]:col-start-2 min-[1100px]:row-span-2 min-[1100px]:row-start-1')}>
           <Section id="assignees" title="Assignees">
             <p className="text-sm break-words">{assignees || (data.former_assignees ? `Unassigned (was ${data.former_assignees})` : 'Unassigned')}</p>
             <Assignees ticket={data} />
