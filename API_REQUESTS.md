@@ -67,7 +67,9 @@ errors `{"code", "message", "fields"?}`, 401 when signed out, no redirects or HT
 - **Why:** to move a card by drag and drop, keyboard or a "Move to" menu. It must do everything the current status change does (`TicketStatusView`): `transition_to` (DSR auto-log), Discord, watcher notifications, activity log. Move that into one function both use.
 - **Please also say:** may any role with access to the product change status (viewers too)? The current page does not check the role.
 
-## 10. Bug: ticking a to-do again can change a past day's DSR
+## 10. Fixed (backend 26bc015, 26 Nov 2026): ticking a to-do again could change a past day's DSR
+Ticking again now adds a row on today's DSR, and earlier days are never changed or removed. Rows overwritten before the fix are not repaired. The original report follows.
+
 - **Seen:** finish a to-do, wait until a later day, then `POST /todos/<id>/done/` with `{"done": false}` and again with `{"done": true, "hours": "2h"}`.
 - **Happens:** reopening keeps the old day's DSR row (correct), but ticking again changes that old row's hours. Nothing is added to today.
 - **Expected:** a new row on today's DSR, as `crm_api.md` says; past days stay as they were.

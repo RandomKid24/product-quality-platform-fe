@@ -79,7 +79,7 @@ export function TodoRow({ todo, removed }: { todo: Todo; removed: () => void }) 
       </div>
       {time !== null && !todo.done && (
         <form onSubmit={finish} onKeyDown={(e) => e.key === 'Escape' && close()} className="mb-2 ml-12 grid gap-2 rounded-lg border bg-card p-3">
-          <Field label="Time spent" error={problem || undefined} hint="Optional, like 1h 30m, 45m or 1.5. It goes on today's DSR.">
+          <Field label="Time spent" error={problem || undefined} hint="Optional: only the time you spent today, like 1h 30m, 45m or 1.5. It goes on today's DSR.">
             <Input autoFocus value={time} onChange={(e) => setTime(e.target.value)} className="max-w-40" autoComplete="off" />
           </Field>
           <div className="flex flex-wrap gap-2">
