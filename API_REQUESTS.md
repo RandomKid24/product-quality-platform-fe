@@ -9,6 +9,8 @@ The backend may change them. The frontend writes types only after an endpoint ex
 As in `crm_api.md` and as built for sign-in: base `/api/web/v1/`, JSON, snake_case, session cookie,
 errors `{"code", "message", "fields"?}`, 401 when signed out, no redirects or HTML, ISO 8601 dates with offset.
 
+**Requests 5 to 8 are built** (backend branch `feat/web-api`) and the ticket screens use them. The code and `GET /api/web/v1/schema/` are the truth where the text below differs: comments are paged (100 a page), each mention also has `username`, and ticket endpoints can answer `403 no_company`.
+
 ## 5. GET /tickets/
 - **Why:** ticket list with filters, search, sort and pages kept in the URL.
 - **Send (all optional):** `q`, `status`, `priority`, `type`, `product` (id), `assigned` (`me`, `unassigned` or a user id), `overdue=1`, `sort` (`created`, `updated`, `priority`, `status`, `title`, each with `-`; default `-created`), `page`, `per_page` (10, 20, 50, 100; default 20).

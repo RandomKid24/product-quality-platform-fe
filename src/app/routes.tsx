@@ -3,6 +3,7 @@ import { AuthedShell } from '@/layout/AuthedShell'
 import { Login } from '@/pages/Login'
 import { NotFound } from '@/pages/NotFound'
 import { RouteError } from '@/pages/RouteError'
+import { TicketDetail } from '@/pages/TicketDetail'
 import { Tickets } from '@/pages/Tickets'
 import { RequireAuth } from './RequireAuth'
 
@@ -23,6 +24,7 @@ export const routes: RouteObject[] = [
                 children: [
                   { path: '/', element: <Navigate to="/tickets" replace /> },
                   { path: '/tickets', element: <Tickets /> },
+                  { path: '/tickets/:id', element: <TicketDetail /> },
                 ],
               },
             ],

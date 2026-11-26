@@ -1,35 +1,11 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createMemoryRouter } from 'react-router'
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, test } from 'vitest'
+import { open, server, type Answer } from '@/test/server'
 import { signedIn } from '@/test/session'
-import { App } from './App'
-import { routes } from './routes'
 
-type Answer = [status: number, body?: unknown]
 const signedOut: Answer = [401, { code: 'not_authenticated', message: 'Sign in to continue.' }]
 const removed = { code: 'no_workspace', message: 'You are not part of any workspace.' }
-
-/** Answers each "METHOD path" from its own queue; the last answer repeats. */
-function server(answers: Record<string, Answer[]>) {
-  const f = vi.fn(async (url: string, init: RequestInit) => {
-    const key = `${init.method} ${url.replace('/api/web/v1/', '')}`
-    const queue = answers[key]
-    if (!queue) throw new Error(`unexpected request: ${key}`)
-    const [status, body] = queue.length > 1 ? queue.shift()! : queue[0]!
-    return new Response(status === 204 ? null : JSON.stringify(body), { status })
-  })
-  vi.stubGlobal('fetch', f)
-  const sent = () => f.mock.calls.map(([url, init]) => `${init.method} ${url.replace('/api/web/v1/', '')}`)
-  const bodyOf = (key: string) => JSON.parse(f.mock.calls[sent().indexOf(key)]![1].body as string)
-  return { sent, bodyOf }
-}
-
-const open = (path: string) => {
-  const router = createMemoryRouter(routes, { initialEntries: [path] })
-  render(<App router={router} />)
-  return router
-}
 
 async function fillAndSubmit(username = 'ann@example.com', password = 'secret') {
   const user = userEvent.setup()
