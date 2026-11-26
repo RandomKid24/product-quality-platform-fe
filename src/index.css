@@ -4,6 +4,11 @@
 
 :root, .light {
   color-scheme: light;
+  /* Sign-in brand panel: navy in both themes (CRM _tokens.css). */
+  --brand-panel: #0e2a47;
+  --brand-line: #2c4768;
+  --on-brand: #f4f8fc;
+  --on-brand-muted: #a9bad0;
   --purple: #7c3aed;
   --background: #f8fafc;
   --foreground: #0f172a;
@@ -70,6 +75,10 @@
 
 @theme inline {
   --color-purple: var(--purple);
+  --color-brand-panel: var(--brand-panel);
+  --color-brand-line: var(--brand-line);
+  --color-on-brand: var(--on-brand);
+  --color-on-brand-muted: var(--on-brand-muted);
   /* Below this the sidebar becomes a drawer (design-system.md). */
   --breakpoint-nav: 860px;
   --color-background: var(--background);

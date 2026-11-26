@@ -13,8 +13,7 @@ import { LogInIcon } from '@/components/ui/icons'
 import { Input } from '@/components/ui/input'
 import { Field } from '@/components/ui/label'
 import { PasswordInput } from '@/components/ui/password-input'
-import { ThemeToggle } from '@/components/ui/theme-toggle'
-import { FullPage } from './FullPage'
+import { LoginLayout } from './LoginLayout'
 
 // The server trims both values itself, so they are sent as typed.
 const schema = z.object({
@@ -52,10 +51,12 @@ export function Login() {
   const message = login.error?.message ?? notice
 
   return (
-    <FullPage>
-      <div className="fixed top-4 right-4"><ThemeToggle /></div>
-      <form onSubmit={(e) => void submit(e)} noValidate className="grid w-full max-w-sm gap-4 rounded-xl border bg-card p-6">
-        <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
+    <LoginLayout>
+      <form onSubmit={(e) => void submit(e)} noValidate className="grid gap-4 [--control-h:2.75rem] [&_input]:bg-card">
+        <div className="mb-2 grid gap-1">
+          <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
+          <p className="text-sm text-muted-foreground">Use the same login as the current web app.</p>
+        </div>
         {message ? <Alert variant="danger">{message}</Alert> : null}
         <Field label="Email or username" error={formState.errors.username?.message}>
           <Input autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoFocus {...register('username')} />
@@ -67,6 +68,6 @@ export function Login() {
           {login.isPending ? null : <LogInIcon />} Sign in
         </Button>
       </form>
-    </FullPage>
+    </LoginLayout>
   )
 }
