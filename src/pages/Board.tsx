@@ -1,28 +1,57 @@
-import { Link, useLocation } from 'react-router'
-import { BOARD_COLUMN_SIZE, labelOf, peopleNames, useBoardColumns, useMeta, type Meta, type Option, type Ticket } from '@/api/tickets'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { BOARD_COLUMN_SIZE, labelOf, peopleNames, useBoardColumns, useMeta, useMoveTicket, useMovingTickets, type Meta, type Option, type Ticket } from '@/api/tickets'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { TicketIcon } from '@/components/ui/icons'
+import { useDragLift } from '@/components/ui/motion-hooks'
 import { Skeleton } from '@/components/ui/skeleton'
+import { toast } from '@/components/ui/toast'
 import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Priority } from '@/tickets/badges'
 import { STATUS_DOTS } from '@/tickets/colors'
 import { Filters } from '@/tickets/Filters'
+import { MoveMenu } from '@/tickets/MoveMenu'
 import { FILTER_KEYS, useListFilters } from '@/tickets/useListFilters'
 import { ViewHeader } from '@/tickets/ViewHeader'
 
-// ponytail: read only. befui's `kanban` drags cards, but the API cannot change a status yet (API_REQUESTS.md, request 9).
-function Card({ ticket, meta, back }: { ticket: Ticket; meta: Meta; back: string }) {
+type Drag = ReturnType<typeof useDragLift<string>>
+
+function Card({ ticket, meta, back, drag, onMove, moving, refocus, onRefocused }: {
+  ticket: Ticket; meta: Meta; back: string; drag: Drag; onMove: (status: string) => void; moving: boolean; refocus: boolean; onRefocused: () => void
+}) {
+  const navigate = useNavigate()
+  const menu = useRef<HTMLButtonElement>(null)
+  // A moved card is drawn again in its new column, so put the keyboard back on it.
+  useEffect(() => {
+    if (!refocus || moving) return
+    menu.current?.focus()
+    onRefocused() // once only, or it would take the focus again later
+  }, [refocus, moving, onRefocused])
   return (
-    <li className="relative grid gap-2 rounded-lg border bg-card p-3 hover:border-muted-foreground/40 has-focus-visible:ring-2 has-focus-visible:ring-ring">
-      <p className="flex flex-wrap justify-between gap-x-2 text-xs text-muted-foreground">
+    <li
+      onPointerDown={moving ? undefined : drag.start(String(ticket.id))}
+      onDragStart={(event) => event.preventDefault()}
+      onClick={(event) => {
+        // The title is the real link; this lets the rest of the card open the ticket too.
+        // The menu is drawn outside the card, but its clicks still bubble here.
+        const target = event.target as HTMLElement
+        if (!event.currentTarget.contains(target) || target.closest('a, button')) return
+        void navigate(`/tickets/${ticket.id}`, { state: { back } })
+      }}
+      className={cn(
+        'grid cursor-grab gap-2 rounded-lg border bg-card p-3 select-none [-webkit-touch-callout:none] hover:border-muted-foreground/40',
+        (moving || drag.drag?.id === String(ticket.id)) && 'opacity-50',
+      )}
+    >
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <span className="font-mono">{ticket.key}</span>
-        <span className="truncate">{ticket.product?.name ?? 'No product'}</span>
-      </p>
-      {/* The link covers the card, so a click anywhere on it opens the ticket. */}
-      <Link to={`/tickets/${ticket.id}`} state={{ back }} className="text-sm font-medium break-words outline-none after:absolute after:inset-0">{ticket.title}</Link>
+        <span className="ml-auto truncate">{ticket.product?.name ?? 'No product'}</span>
+        <MoveMenu ref={menu} ticket={ticket} statuses={meta.ticket_statuses} onMove={onMove} disabled={moving} />
+      </div>
+      <Link to={`/tickets/${ticket.id}`} state={{ back }} className="justify-self-start text-sm font-medium break-words hover:underline">{ticket.title}</Link>
       <p className="flex flex-wrap items-center gap-x-3 text-xs">
         <Priority value={ticket.priority} options={meta.ticket_priorities} />
         <span className="text-muted-foreground">{labelOf(meta.ticket_types, ticket.type)}</span>
@@ -46,6 +75,38 @@ export function Board() {
   const here = useLocation()
   const back = here.pathname + here.search
   const all = columns.length > 0 && columns.every((c) => c.data && !c.isPlaceholderData)
+
+  const movingIds = useMovingTickets()
+  const [lastMoved, setLastMoved] = useState<number>()
+  const forget = useCallback(() => setLastMoved(undefined), [])
+  const move = useMoveTicket({
+    saved: (saved) => {
+      toast.success(`${saved.key} moved to ${labelOf(statuses, saved.status)}.`)
+      if (saved.warning) toast.info(saved.warning, undefined, { duration: 0 }) // stays until dismissed
+    },
+    failed: (error, { ticket }) => toast.error(`${ticket.key} was not moved.`, error.message, { duration: 8000 }),
+  })
+  const moveTo = (ticket: Ticket, status: string) => {
+    if (status === ticket.status) return
+    setLastMoved(ticket.id)
+    move.mutate({ ticket, status })
+  }
+
+  const board = useRef<HTMLDivElement>(null)
+  const drag = useDragLift<string>({
+    locate: (x, y) => {
+      const edge = board.current!.getBoundingClientRect()
+      // Near the left or right edge, scroll to the columns that are out of sight.
+      if (x > edge.right - 48) board.current!.scrollLeft += 14
+      else if (x < edge.left + 48) board.current!.scrollLeft -= 14
+      return document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-column]')?.dataset.column ?? null
+    },
+    // The server keeps no order inside a column, so only a change of column does anything.
+    drop: (id, status) => {
+      const ticket = columns.flatMap((c) => c.data?.results ?? []).find((t) => String(t.id) === id)
+      if (ticket) moveTo(ticket, status)
+    },
+  })
 
   /** The list showing just this column, with the same filters. */
   const listFor = (status: string) => {
@@ -79,12 +140,24 @@ export function Board() {
           description={filtered ? 'Try a different search or remove a filter.' : 'Tickets you can open will show here.'}
         />
       ) : (
-        <div className="-mx-4 flex snap-x scroll-px-4 items-start gap-3 overflow-x-auto px-4 pb-3 nav:-mx-6 nav:scroll-px-6 nav:px-6">
+        <div
+          ref={board}
+          // Snapping would fight the scrolling while a card is dragged.
+          className={cn('-mx-4 flex scroll-px-4 items-start gap-3 overflow-x-auto px-4 pb-3 nav:-mx-6 nav:scroll-px-6 nav:px-6', !drag.drag && 'snap-x')}
+        >
           {statuses.map((status, i) => {
             const column = columns[i]!
             const data = column.data
             return (
-              <section key={status.value} aria-label={status.label} className="grid w-[85%] max-w-72 shrink-0 snap-start content-start gap-2 rounded-xl border bg-muted p-2 sm:w-64">
+              <section
+                key={status.value}
+                aria-label={status.label}
+                data-column={status.value}
+                className={cn(
+                  'grid w-[85%] max-w-72 shrink-0 snap-start content-start gap-2 rounded-xl border bg-muted p-2 sm:w-64',
+                  drag.drag?.slot === status.value && 'border-primary ring-2 ring-primary/30',
+                )}
+              >
                 <h2 className="flex items-center gap-2 px-1 py-1 text-sm font-semibold">
                   <span aria-hidden className={cn('size-2 rounded-full', STATUS_DOTS[status.value] ?? 'bg-muted-foreground')} />
                   {status.label}
@@ -104,7 +177,17 @@ export function Board() {
                   <p className="rounded-lg border border-dashed py-4 text-center text-xs text-muted-foreground">No tickets</p>
                 ) : (
                   <ul className={cn('grid gap-2 transition-opacity', column.isPlaceholderData && 'opacity-60')}>
-                    {data.results.map((ticket) => <Card key={ticket.id} ticket={ticket} meta={meta} back={back} />)}
+                    {data.results.map((ticket) => <Card
+                        key={ticket.id}
+                        ticket={ticket}
+                        meta={meta}
+                        back={back}
+                        drag={drag}
+                        onMove={(next) => moveTo(ticket, next)}
+                        moving={movingIds.includes(ticket.id)}
+                        refocus={lastMoved === ticket.id}
+                        onRefocused={forget}
+                      />)}
                   </ul>
                 )}
                 {data && data.count > BOARD_COLUMN_SIZE && (

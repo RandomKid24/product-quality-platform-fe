@@ -60,7 +60,7 @@ errors `{"code", "message", "fields"?}`, 401 when signed out, no redirects or HT
 5 and 6, then 7 and 8.
 
 ## 9. POST /tickets/<id>/status/ (needed to move cards on the board)
-The board at `/tickets/board` is read only until this exists.
+**Built** and used by the board. See `TICKET_WRITE_API.md` for the rest of the write API.
 - **Send:** `{"status": "testing"}` (a value from `GET meta/`), session cookie and `X-CSRFToken`.
 - **Get back (proposal):** `200` with the updated ticket in the list item shape, plus `"warning": string | null` (the current page warns when time still needs logging).
 - **Errors:** the usual shape. `400` for a status that is not allowed, with a plain `message` to show; `404` for no access.

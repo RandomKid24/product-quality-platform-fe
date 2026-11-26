@@ -1,5 +1,4 @@
-// Read only: the backend has no ticket create or edit endpoints yet.
-import { keepPreviousData, queryOptions, useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, useInfiniteQuery, useMutation, useMutationState, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Mention } from '@/lib/text'
 import { api, isStatus } from './client'
 
@@ -97,3 +96,43 @@ export const useComments = (id: number) =>
     getNextPageParam: (last) => (last.page < last.pages ? last.page + 1 : undefined),
     refetchOnWindowFocus: notMissing,
   })
+
+/** What the server answers after any change to a ticket. Show `warning` when it is set. */
+export interface SavedTicket extends Ticket { warning: string | null }
+
+const MOVE_KEY = ['move-ticket']
+export interface Move { ticket: Ticket; status: string }
+
+/** Move a ticket to another status. Cards move at once and go back if the server refuses. */
+export function useMoveTicket(on: { saved: (saved: SavedTicket, move: Move) => void; failed: (error: Error, move: Move) => void }) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationKey: MOVE_KEY,
+    mutationFn: ({ ticket, status }: Move) => api<SavedTicket>('POST', `/tickets/${ticket.id}/status/`, { status }),
+    onMutate: async ({ ticket, status }) => {
+      await client.cancelQueries({ queryKey: ['tickets'] })
+      const before = client.getQueriesData<TicketList>({ queryKey: ['tickets'], type: 'active' })
+      for (const [key, data] of before) {
+        if (!data) continue
+        const column = new URLSearchParams(key[1] as string).get('status')
+        if (column === ticket.status)
+          client.setQueryData<TicketList>(key, { ...data, count: data.count - 1, results: data.results.filter((t) => t.id !== ticket.id) })
+        else if (column === status)
+          client.setQueryData<TicketList>(key, { ...data, count: data.count + 1, results: [{ ...ticket, status }, ...data.results] })
+      }
+      return { before }
+    },
+    onSuccess: on.saved,
+    onError: (error, move, context) => {
+      for (const [key, data] of context?.before ?? []) client.setQueryData(key, data)
+      on.failed(error, move)
+    },
+    // The server decides the order and the open count. A ticket that is not on screen is only marked old, so it is not marked read.
+    onSettled: (_saved, _error, { ticket }) =>
+      Promise.all([client.invalidateQueries({ queryKey: ['tickets'] }), client.invalidateQueries({ queryKey: ['ticket', ticket.id] })]),
+  })
+}
+
+/** The ids of tickets whose move is still being saved. */
+export const useMovingTickets = () =>
+  useMutationState({ filters: { mutationKey: MOVE_KEY, status: 'pending' }, select: (m) => (m.state.variables as Move).ticket.id })

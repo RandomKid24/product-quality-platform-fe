@@ -93,11 +93,4 @@ describe('ticket board', () => {
     expect(await screen.findByText('No tickets match')).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Open' })).not.toBeInTheDocument()
   })
-
-  test('has no way to move a card yet', async () => {
-    board()
-    open('/tickets/board')
-    const link = await screen.findByRole('link', { name: 'Login page crashes' })
-    expect(link.closest('li')).not.toHaveAttribute('draggable')
-  })
 })
