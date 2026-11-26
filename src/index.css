@@ -4,11 +4,6 @@
 
 :root, .light {
   color-scheme: light;
-  /* Sign-in brand panel: navy in both themes (CRM _tokens.css). */
-  --brand-panel: #0e2a47;
-  --brand-line: #2c4768;
-  --on-brand: #f4f8fc;
-  --on-brand-muted: #a9bad0;
   --purple: #7c3aed;
   --background: #f8fafc;
   --foreground: #0f172a;
@@ -75,10 +70,6 @@
 
 @theme inline {
   --color-purple: var(--purple);
-  --color-brand-panel: var(--brand-panel);
-  --color-brand-line: var(--brand-line);
-  --color-on-brand: var(--on-brand);
-  --color-on-brand-muted: var(--on-brand-muted);
   /* Below this the sidebar becomes a drawer (design-system.md). */
   --breakpoint-nav: 860px;
   --color-background: var(--background);
@@ -114,7 +105,7 @@
   --radius-lg: calc(var(--radius) + 2px);
   --radius-xl: calc(var(--radius) + 6px);
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: linear(0, 0.4 8%, 0.85 20%, 1.06 32%, 1.02 46%, 1 60%, 1);
   --dur-fast: 150ms;
@@ -248,4 +239,16 @@
 @media (pointer: coarse) {
   :root { --control-h: 2.75rem; --control-h-sm: 2.75rem; }
   input, select, textarea { font-size: 16px !important; }
+}
+
+/* Browser autofill: replace the yellow or blue fill with the field's own colours. The browser's background can't be changed,
+   so an inset shadow paints over it; unlike delaying its transition, this still follows a theme switch.
+   A field that isn't on --background sets --autofill-bg on itself or a parent. Unlayered so it beats utilities. */
+input:autofill, textarea:autofill, select:autofill {
+  -webkit-text-fill-color: var(--foreground);
+  caret-color: var(--foreground);
+  box-shadow: inset 0 0 0 100px var(--autofill-bg, var(--background));
+}
+input:autofill:focus-visible, textarea:autofill:focus-visible, select:autofill:focus-visible {
+  box-shadow: inset 0 0 0 100px var(--autofill-bg, var(--background)), 0 0 0 3px color-mix(in srgb, var(--ring) 15%, transparent);
 }

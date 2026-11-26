@@ -24,4 +24,5 @@ Lives at `../product-quality-platform` (Django). **Read it, do not edit it from 
 - Production: same parent domain (`app.example.com` and `api.example.com`). Not set up yet: the client calls the relative path `/api/web/v1`.
 - Small commits. Run `npm run check` before saying done, say what was not checked, and check screens in a browser including mobile and dark mode.
 - Sign-in lives in `src/api/session.ts`. Special cases: `403 csrf_failed` is retried once in the client (not "No access"); a `401 no_workspace` message arrives only once and is kept for the login page; never re-ask `GET session/` in a loop (signed out is limited to 20 requests a minute).
-- befui files with local edits (`add --force` would undo them): `drawer.tsx` (focus), `org-switcher.tsx` ("Company" wording), `label.tsx` (errors tied to inputs), `user-menu.tsx` (touch size), `avatar.tsx` (no amber tint).
+- befui files with local edits (`add --force` would undo them): `drawer.tsx` (focus), `org-switcher.tsx` ("Company" wording), `label.tsx` (errors tied to inputs), `user-menu.tsx` (touch size), `avatar.tsx` (no amber tint), `login-pass.tsx` (email or username, React Hook Form + Zod, no "keep me signed in" or "forgot password" because the API has neither).
+- Before building UI: load the UI skills and check befui for a ready design.

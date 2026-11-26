@@ -96,6 +96,62 @@ describe('sign in', () => {
   })
 })
 
+describe('entry pass', () => {
+  test('fills in from an email', async () => {
+    server({ 'GET session/': [signedOut] })
+    open('/login')
+    await userEvent.type(await screen.findByLabelText('Email or username'), 'priya.sharma@acme.com')
+    expect(screen.getByText('Priya Sharma')).toBeInTheDocument()
+    expect(screen.getByText('acme.com')).toBeInTheDocument()
+  })
+
+  test('works with a username, and shows no made-up company domain', async () => {
+    server({ 'GET session/': [signedOut] })
+    open('/login')
+    await userEvent.type(await screen.findByLabelText('Email or username'), 'owner')
+    expect(screen.getByText('Owner')).toBeInTheDocument()
+    expect(screen.getByText('Username')).toBeInTheDocument()
+  })
+
+  test('suggests a fix for a mistyped email domain', async () => {
+    server({ 'GET session/': [signedOut] })
+    open('/login')
+    const field = await screen.findByLabelText('Email or username')
+    await userEvent.type(field, 'ann@gmial.com')
+    await userEvent.click(screen.getByRole('button', { name: 'ann@gmail.com' }))
+    expect(field).toHaveValue('ann@gmail.com')
+    expect(screen.getByLabelText('Password')).toHaveFocus()
+  })
+
+  test('is stamped when refused, and the stamp resets on the next edit', async () => {
+    server({ 'GET session/': [signedOut], 'POST session/login/': [[400, { code: 'invalid_credentials', message: 'Incorrect username or password.' }]] })
+    open('/login')
+    await fillAndSubmit()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Incorrect username or password.')
+    expect(screen.getByTestId('pass-stamp')).toHaveTextContent('Not admitted')
+    await userEvent.type(screen.getByLabelText('Password'), 'x')
+    expect(screen.getByTestId('pass-stamp')).toHaveTextContent('Not signed in')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  test('is stamped admitted before the app opens', async () => {
+    server({ 'GET session/': [signedOut], 'POST session/login/': [[200, signedIn]] })
+    open('/login')
+    await fillAndSubmit()
+    await waitFor(() => expect(screen.getByTestId('pass-stamp')).toHaveTextContent('Admitted'))
+    expect(screen.getByRole('button', { name: 'Signed in' })).toBeDisabled()
+    expect(await screen.findByRole('navigation', { name: 'Main' }, { timeout: 2000 })).toBeInTheDocument()
+  })
+
+  test('offers nothing the server cannot do', async () => {
+    server({ 'GET session/': [signedOut] })
+    open('/login')
+    await screen.findByLabelText('Email or username')
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(screen.queryByText(/forgot password/i)).not.toBeInTheDocument()
+  })
+})
+
 describe('signed in', () => {
   test('switches company', async () => {
     const beta = { ...signedIn, company: signedIn.companies[1] }

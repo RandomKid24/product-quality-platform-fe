@@ -33,14 +33,20 @@ export function useSession() {
 }
 
 export function useLogin() {
-  const client = useQueryClient()
   return useMutation({
     mutationFn: (details: LoginDetails) => api<Session>('POST', '/session/login/', details),
-    onSuccess: (session) => {
-      client.clear()
-      client.setQueryData(SESSION_KEY, session)
-    },
   })
+}
+
+/** Opens the app with a new session. Separate from useLogin so the login screen can show its result first. */
+export function useEnterSession() {
+  const client = useQueryClient()
+  return (session: Session) => {
+    // Drop everything from before. The session query stays, so the screens watching it hear about the new one.
+    client.removeQueries({ predicate: (query) => query.queryKey[0] !== SESSION_KEY[0] })
+    client.getMutationCache().clear()
+    client.setQueryData(SESSION_KEY, session)
+  }
 }
 
 export function useLogout(onSignedOut: () => void) {
