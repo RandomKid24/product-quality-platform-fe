@@ -87,9 +87,14 @@ function Activity({ logs, meta }: { logs: RuleLog[]; meta?: Meta }) {
   )
 }
 
-export function Rules() {
+export const Rules = () => <RuleList />
+
+/** All rules, or one product's on its tab. The activity list is for all products, so the tab leaves it out. */
+export function RuleList({ product }: { product?: number }) {
   const { params, change, clear } = useListFilters(RULE_FILTER_KEYS)
-  const query = listQuery(params, RULE_PARAMS)
+  const shown = listQuery(params, RULE_PARAMS)
+  const query = product === undefined ? shown : `?product=${product}${shown && `&${shown.slice(1)}`}`
+  const Title = product === undefined ? 'h1' : 'h2'
   const rules = useRules(query)
   const meta = useMeta().data
   const remove = useDeleteRule()
@@ -114,7 +119,7 @@ export function Rules() {
   return (
     <div className="mx-auto max-w-5xl">
       <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h1 ref={heading} tabIndex={-1} className="text-2xl font-semibold tracking-tight outline-none">Automation rules</h1>
+        <Title ref={heading} tabIndex={-1} className={cn('font-semibold outline-none', product === undefined ? 'text-2xl tracking-tight' : 'text-lg')}>Automation rules</Title>
         <p aria-live="polite" className="text-sm text-muted-foreground">{data && `${data.count} ${data.count === 1 ? 'rule' : 'rules'}`}</p>
         <div className="ml-auto">{add}</div>
       </div>
@@ -149,12 +154,12 @@ export function Rules() {
           ) : (
             <>
               <ul aria-busy={rules.isPlaceholderData} className={cn(glass, 'divide-y overflow-hidden transition-opacity', rules.isPlaceholderData && 'opacity-60')}>
-                {data.results.map((rule) => <Row key={rule.id} rule={rule} meta={meta} back={`/automation${query}`} onDelete={() => setAsking(rule)} />)}
+                {data.results.map((rule) => <Row key={rule.id} rule={rule} meta={meta} back={product === undefined ? `/automation${query}` : `/products/${product}/automation${shown}`} onDelete={() => setAsking(rule)} />)}
               </ul>
               <ListPager params={params} change={change} data={data} noun="Rules" />
             </>
           )}
-          <Activity logs={data.recent_logs} meta={meta} />
+          {product === undefined && <Activity logs={data.recent_logs} meta={meta} />}
         </>
       )}
       <AlertDialog open={!!asking} onOpenChange={(open) => !open && setAsking(null)} destructive title="Delete this rule?"

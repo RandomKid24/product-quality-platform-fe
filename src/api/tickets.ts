@@ -1,6 +1,7 @@
 import { keepPreviousData, queryOptions, useInfiniteQuery, useMutation, useMutationState, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Mention } from '@/lib/text'
 import { api, isStatus } from './client'
+import { useThenRefreshBadges } from './inbox'
 
 export interface Option { value: string; label: string }
 export interface Meta {
@@ -32,7 +33,8 @@ export interface Ticket {
   created_at: string
   updated_at: string
 }
-export interface TicketList { results: Ticket[]; count: number; open_count: number; page: number; pages: number }
+export interface TicketRow extends Ticket { is_unread: boolean }
+export interface TicketList { results: TicketRow[]; count: number; open_count: number; page: number; pages: number }
 
 export interface TicketActivity { id: number; event_type: string; title: string; description: string; actor: Named | null; created_at: string }
 export interface TicketDetail extends Ticket {
@@ -92,8 +94,9 @@ export function useBoardColumns(params: URLSearchParams, statuses: string[]) {
 }
 
 /** Loading a ticket marks it as read on the server. Only call this for the ticket that is open, never to preload. */
-export const useTicket = (id: number) =>
-  useQuery({ queryKey: ['ticket', id], queryFn: () => api<TicketDetail>('GET', `/tickets/${id}/`), refetchOnWindowFocus: notMissing })
+export function useTicket(id: number) {
+  return useQuery({ queryKey: ['ticket', id], queryFn: useThenRefreshBadges<TicketDetail>(`/tickets/${id}/`), refetchOnWindowFocus: notMissing })
+}
 
 export const useComments = (id: number) =>
   useInfiniteQuery({
@@ -108,7 +111,7 @@ export const useComments = (id: number) =>
 export interface SavedTicket extends Ticket { warning: string | null }
 
 const MOVE_KEY = ['move-ticket']
-export interface Move { ticket: Ticket; status: string }
+export interface Move { ticket: TicketRow; status: string }
 
 /** Move a ticket to another status. Cards move at once and go back if the server refuses. */
 export function useMoveTicket(on: { saved: (saved: SavedTicket, move: Move) => void; failed: (error: Error, move: Move) => void }) {

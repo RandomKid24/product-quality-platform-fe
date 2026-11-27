@@ -54,6 +54,9 @@ import { Login } from '@/pages/Login'
 import { NotFound } from '@/pages/NotFound'
 import { Notifications } from '@/pages/Notifications'
 import { Profile } from '@/pages/Profile'
+import { SdkGuide } from '@/pages/SdkGuide'
+import { ProductApiDocs } from '@/pages/ProductApiDocs'
+import { ProductRules, ProductSurveys } from '@/pages/ProductTabs'
 import { RouteError } from '@/pages/RouteError'
 import { TicketDetail } from '@/pages/TicketDetail'
 import { EditTicket, NewTicket } from '@/pages/TicketForm'
@@ -90,6 +93,7 @@ export const routes: RouteObject[] = [
                   { path: '/', element: <Navigate to="/tickets" replace /> },
                   { path: '/home', element: <Home /> },
                   { path: '/profile', element: <Profile /> },
+                  { path: '/profile/sdk-guide', element: <SdkGuide /> },
                   { path: '/notifications', element: <Notifications /> },
                   { path: '/attendance', element: <Attendance /> },
                   { path: '/attendance/corrections', element: <AttendanceCorrections /> },
@@ -188,6 +192,9 @@ export const routes: RouteObject[] = [
                   { path: '/products/:id', element: <ProductDetail /> },
                   { path: '/products/:id/edit', element: <EditProduct /> },
                   { path: '/products/:id/project', element: <ProductProject /> },
+                  { path: '/products/:id/surveys', element: <ProductSurveys /> },
+                  { path: '/products/:id/automation', element: <ProductRules /> },
+                  { path: '/products/:id/api-docs', element: <ProductApiDocs /> },
                   { path: '/products/:id/dashboard', element: <ProductDashboard /> },
                   { path: '/products/:id/access', element: <ProductAccess /> },
                   { path: '/products/:id/keys', element: <ProductKeys /> },

@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { useLogout, useSession, useSwitchCompany, type Role } from '@/api/session'
 import { Alert } from '@/components/ui/alert'
 import { SparkleIcon, UserIcon } from '@/components/ui/icons'
 import { OrgSwitcher } from '@/components/ui/org-switcher'
 import { UserMenu } from '@/components/ui/user-menu'
+import { useBadges } from '@/api/inbox'
 import { Bell } from '@/notifications/Bell'
 import { Search } from '@/search/Search'
 import { AppShell } from './AppShell'
@@ -22,6 +23,7 @@ export function AuthedShell() {
   const logout = useLogout(() => void navigate('/login', { replace: true }))
   usePresence(session?.company?.id)
   const [news, setNews] = useState(false)
+  const badges = useBadges(useLocation().pathname, session?.company?.id).data
   if (!session) return null // RequireAuth only renders this with a session
 
   const { user, company, companies } = session
@@ -31,6 +33,7 @@ export function AuthedShell() {
     <>
       <AppShell
         permissions={session.permissions}
+        badges={badges}
         platformAdmin={session.platform_admin}
         company={
           company ? (

@@ -5,6 +5,8 @@ import { listQuery, useMeta, useTicketFilters, type Meta, type Option } from '@/
 import { FilterBar } from '@/components/FilterBar'
 import { ListPager, LoadingRows } from '@/components/list'
 import { Button } from '@/components/ui/button'
+import { MarkRead, UnreadDot } from '@/components/MarkRead'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Sparkline } from '@/components/ui/charts'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
@@ -32,7 +34,9 @@ const SORTS: Option[] = [
 
 const total = (days: number[]) => days.reduce((sum, n) => sum + n, 0)
 
-function Rows({ errors, meta, back }: { errors: ErrorItem[]; meta?: Meta; back: string }) {
+function Rows({ errors, meta, back, selected, onSelect }: {
+  errors: ErrorItem[]; meta?: Meta; back: string; selected: number[]; onSelect: (ids: number[]) => void
+}) {
   const navigate = useNavigate()
   // On a phone each row becomes a small block: severity and status on top, then the title, then the numbers.
   const cell = 'max-md:block max-md:p-0'
@@ -40,6 +44,7 @@ function Rows({ errors, meta, back }: { errors: ErrorItem[]; meta?: Meta; back: 
     <Table className="max-md:block">
       <TableHeader className="max-md:sr-only">
         <TableRow className="hover:bg-transparent">
+          <TableHead><span className="sr-only">Selected</span></TableHead>
           <TableHead>Severity</TableHead>
           <TableHead className="w-full">Error</TableHead>
           <TableHead>Status</TableHead>
@@ -56,14 +61,20 @@ function Rows({ errors, meta, back }: { errors: ErrorItem[]; meta?: Meta; back: 
             className="cursor-pointer max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:p-4"
             onClick={(event) => {
               // The title is the real link; this lets the rest of the row open it too. Nothing is loaded before a click.
-              if ((event.target as HTMLElement).closest('a') || window.getSelection()?.toString()) return
+              if ((event.target as HTMLElement).closest('a, button, label') || window.getSelection()?.toString()) return
               void navigate(`/errors/${error.id}`, { state: { back } })
             }}
           >
+            <TableCell className={cn(cell, 'md:pr-0')}>
+              <label className="-m-2 grid size-8 place-items-center pointer-coarse:size-11">
+                <Checkbox aria-label={`Select ${error.title}`} checked={selected.includes(error.id)}
+                  onCheckedChange={(on) => onSelect(on === true ? [...selected, error.id] : selected.filter((id) => id !== error.id))} />
+              </label>
+            </TableCell>
             <TableCell className={cell}><Priority value={error.severity} options={meta?.error_severities} /></TableCell>
             <TableCell className={cn(cell, 'max-md:order-last max-md:basis-full md:min-w-56')}>
               <p className="flex items-start gap-2">
-                {error.is_unread && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary"><span className="sr-only">Unread</span></span>}
+                {error.is_unread && <UnreadDot />}
                 <Link to={`/errors/${error.id}`} state={{ back }} className={cn('text-sm break-words [overflow-wrap:anywhere] hover:underline', error.is_unread ? 'font-semibold' : 'font-medium')}>{error.title}</Link>
               </p>
               <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
@@ -100,6 +111,10 @@ export function Errors() {
   const filtered = ERROR_FILTER_KEYS.some((key) => params.get(key))
   const data = errors.data
   const [adding, setAdding] = useState(false)
+  // Ticks belong to what is on screen: another page or filter starts empty.
+  const [ticks, setTicks] = useState({ query, ids: [] as number[] })
+  const selected = ticks.query === query ? ticks.ids.filter((id) => data?.results.some((e) => e.id === id)) : []
+  const select = (ids: number[]) => setTicks({ query, ids })
 
   return (
     <>
@@ -141,7 +156,15 @@ export function Errors() {
       ) : (
         <>
           <div aria-busy={errors.isPlaceholderData} className={cn(glass, 'overflow-hidden transition-opacity', errors.isPlaceholderData && 'opacity-60')}>
-            <Rows errors={data.results} meta={meta} back={`/errors${query}`} />
+            <div className="flex min-h-12 flex-wrap items-center gap-3 border-b px-4 py-2">
+              <label className="flex min-h-8 items-center gap-3 text-sm text-muted-foreground pointer-coarse:min-h-11">
+                <Checkbox aria-label="Select all errors on this page" checked={selected.length === data.results.length ? true : selected.length > 0 ? 'indeterminate' : false}
+                  onCheckedChange={() => select(selected.length === data.results.length ? [] : data.results.map((e) => e.id))} />
+                {selected.length ? `${selected.length} selected` : 'Select all'}
+              </label>
+              {selected.length > 0 && <div className="ml-auto"><MarkRead kind="error" ids={selected} onDone={() => select([])} /></div>}
+            </div>
+            <Rows errors={data.results} meta={meta} back={`/errors${query}`} selected={selected} onSelect={select} />
           </div>
           <ListPager params={params} change={change} data={data} noun="Errors" />
         </>

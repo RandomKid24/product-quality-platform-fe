@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { labelOf, listQuery, peopleNames, useMeta, useTickets, type Meta, type Ticket } from '@/api/tickets'
+import { labelOf, listQuery, peopleNames, useMeta, useTickets, type Meta, type TicketRow } from '@/api/tickets'
 import { glass } from '@/components/ui/floating-shell'
 import { ListPager, LoadingRows } from '@/components/list'
+import { UnreadDot } from '@/components/MarkRead'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -18,7 +19,7 @@ import { SelectionBar } from '@/tickets/Selection'
 import { ViewHeader } from '@/tickets/ViewHeader'
 
 function Rows({ tickets, meta, back, selected, onSelect }: {
-  tickets: Ticket[]; meta?: Meta; back: string; selected: number[]; onSelect: (ids: number[]) => void
+  tickets: TicketRow[]; meta?: Meta; back: string; selected: number[]; onSelect: (ids: number[]) => void
 }) {
   const navigate = useNavigate()
   // On a phone each row becomes a small block: key and status on top, then the title, then the rest.
@@ -58,7 +59,10 @@ function Rows({ tickets, meta, back, selected, onSelect }: {
             </TableCell>
             <TableCell className={cn(cell, 'font-mono text-xs whitespace-nowrap text-muted-foreground')}>{ticket.key}</TableCell>
             <TableCell className={cn(cell, 'max-md:order-last max-md:basis-full md:min-w-56')}>
-              <Link to={`/tickets/${ticket.id}`} state={{ back }} className="text-sm font-medium break-words hover:underline">{ticket.title}</Link>
+              <p className="flex items-start gap-2">
+                {ticket.is_unread && <UnreadDot />}
+                <Link to={`/tickets/${ticket.id}`} state={{ back }} className={cn('text-sm break-words [overflow-wrap:anywhere] hover:underline', ticket.is_unread ? 'font-semibold' : 'font-medium')}>{ticket.title}</Link>
+              </p>
               <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
                 <span>{ticket.product?.name ?? 'No product'}</span>
                 <span>{labelOf(meta?.ticket_types, ticket.type)}</span>

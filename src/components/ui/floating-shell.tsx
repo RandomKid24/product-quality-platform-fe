@@ -11,7 +11,8 @@ import { ChevronDownIcon, MenuIcon, PanelLeftIcon } from './icons';
 import { ThemeToggle } from './theme-toggle';
 import { cn } from '@/lib/utils';
 
-export interface FloatingNavItem { to: string; label: string; icon: React.ReactNode }
+export interface FloatingNavBadge { count: number; /** Said after the number: "3 unread". */ word: string }
+export interface FloatingNavItem { to: string; label: string; icon: React.ReactNode; badge?: FloatingNavBadge }
 export interface FloatingNavGroup { label: string; icon: React.ReactNode; items: FloatingNavItem[] }
 export interface FloatingNavSection { title: string; entries: (FloatingNavItem | FloatingNavGroup)[] }
 
@@ -21,12 +22,25 @@ export const glass = 'rounded-2xl border bg-card shadow-sm';
 const ROW = 'relative flex h-10 w-full items-center gap-2.5 rounded-xl px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 [&_svg]:size-4 [&_svg]:shrink-0';
 const IDLE = 'text-muted-foreground hover:bg-foreground/5 hover:text-foreground';
 
+function Count({ badge, collapsed, current }: { badge?: FloatingNavBadge; collapsed?: boolean; current?: boolean }) {
+  if (!badge?.count) return null
+  return (
+    <>
+      {collapsed
+        ? <span aria-hidden className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary ring-2 ring-card" />
+        : <span aria-hidden className={cn('ml-auto min-w-5 rounded-full px-1.5 text-center text-xs leading-5 font-semibold tabular-nums', current ? 'bg-primary-foreground text-primary' : 'bg-primary-soft text-primary')}>{badge.count > 99 ? '99+' : badge.count}</span>}
+      <span className="sr-only">, {badge.count} {badge.word}</span>
+    </>
+  );
+}
+
 function Item({ item, current, collapsed, nested, onNavigate }: { item: FloatingNavItem; current?: string; collapsed?: boolean; nested?: boolean; onNavigate?: () => void }) {
   return (
     <li>
       <Link to={item.to} onClick={onNavigate} title={collapsed ? item.label : undefined} aria-current={item.to === current ? 'page' : undefined} className={cn(ROW, nested && 'pl-9', collapsed && 'justify-center px-0', item.to === current ? 'text-primary-foreground' : IDLE)}>
         {item.icon}
         <span className={cn('truncate', collapsed && 'sr-only')}>{item.label}</span>
+        <Count badge={item.badge} collapsed={collapsed} current={item.to === current} />
       </Link>
     </li>
   );
@@ -76,6 +90,8 @@ function SideMenu({ sections, current, collapsed, onNavigate }: { sections: Floa
                     <button type="button" aria-expanded={open} aria-controls={open ? list : undefined} onClick={() => setChosen({ ...chosen, [entry.label]: !open })} className={cn(ROW, holds && !open ? 'bg-primary-soft text-primary' : IDLE)}>
                       {entry.icon}
                       <span className="truncate">{entry.label}</span>
+                      {/* A closed group still says that something inside is waiting. */}
+                      {!open && entry.items.some((item) => item.badge?.count) && <span className="size-2 shrink-0 rounded-full bg-primary"><span className="sr-only">, something new inside</span></span>}
                       <ChevronDownIcon className={cn('ml-auto transition-transform motion-reduce:transition-none', open && 'rotate-180')} />
                     </button>
                     {open && (

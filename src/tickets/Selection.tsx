@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useDeleteTickets, type Ticket } from '@/api/tickets'
+import { MarkRead } from '@/components/MarkRead'
 import { AlertDialog } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -36,9 +37,12 @@ export function SelectionBar({ tickets, selected, onSelect }: { tickets: Ticket[
         {selected.length ? `${selected.length} selected` : 'Select all'}
       </label>
       {selected.length > 0 && (
-        <Button variant="outline" size="sm" className="ml-auto text-destructive hover:text-destructive pointer-coarse:h-11" loading={remove.isPending} onClick={() => setAsking(true)}>
-          <TrashIcon /> Delete {count(selected.length)}
-        </Button>
+        <div className="ml-auto flex flex-wrap gap-2">
+          <MarkRead kind="ticket" ids={selected} onDone={() => onSelect([])} />
+          <Button variant="outline" size="sm" className="text-destructive hover:text-destructive pointer-coarse:h-11" loading={remove.isPending} onClick={() => setAsking(true)}>
+            <TrashIcon /> Delete {count(selected.length)}
+          </Button>
+        </div>
       )}
       <AlertDialog open={asking} onOpenChange={setAsking} destructive title={`Delete ${count(selected.length)}?`}
         description="Only tickets you are allowed to delete are removed, with their comments. This cannot be undone." confirmLabel="Delete" onConfirm={confirm} />

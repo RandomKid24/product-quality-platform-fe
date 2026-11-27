@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, isStatus } from './client'
+import { BADGES_KEY } from './queryClient'
 
 export interface SearchItem {
   /** The thing named by the group's kind (log: the product; people: the user). null for pages. */
@@ -68,5 +69,44 @@ export function useMarkRead() {
   return useMutation({
     mutationFn: (id?: number) => api<{ unread: number }>('POST', id === undefined ? '/notifications/read-all/' : `/notifications/${id}/read/`),
     onSettled: () => client.invalidateQueries({ queryKey: NOTIFICATIONS }),
+  })
+}
+
+export interface Badges {
+  /** Open and unread, among those this person can open. The same for errors. */
+  open_tickets: number
+  open_errors: number
+  unread_notifications: number
+  pending_corrections: number
+  new_leads: number
+}
+
+/** The page is part of the key, so every new page asks again; the old numbers stay until the new ones arrive. */
+export const useBadges = (page: string, company: number | undefined) =>
+  useQuery({
+    queryKey: [...BADGES_KEY, company, page],
+    queryFn: () => api<Badges>('GET', '/badges/'),
+    enabled: company !== undefined,
+    placeholderData: (previous: Badges | undefined, query) => (query?.queryKey[1] === company ? previous : undefined),
+    gcTime: 0,
+    throwOnError: false, // a missing count must not replace the page
+  })
+
+/** Opening a ticket or an error marks it read on the server: ask for the counts again after it. */
+export function useThenRefreshBadges<T>(path: string) {
+  const client = useQueryClient()
+  return async () => {
+    const data = await api<T>('GET', path)
+    void client.invalidateQueries({ queryKey: BADGES_KEY })
+    return data
+  }
+}
+
+/** Marks the ticked rows read. The server leaves out any the person cannot open. At most 500 at once. */
+export function useMarkSelected(kind: 'ticket' | 'error') {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (ids: number[]) => api<{ marked: number; badges: Badges }>('POST', '/notifications/mark-read/', { kind, ids }),
+    onSettled: () => Promise.all([client.invalidateQueries({ queryKey: [`${kind}s`] }), client.invalidateQueries({ queryKey: NOTIFICATIONS })]),
   })
 }

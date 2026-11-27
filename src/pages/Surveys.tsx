@@ -40,9 +40,14 @@ function Row({ survey, meta, back }: { survey: Survey; meta?: Meta; back: string
   )
 }
 
-export function Surveys() {
+export const Surveys = () => <SurveyList />
+
+/** All surveys, or one product's on its tab (the product's name is the heading there). */
+export function SurveyList({ product }: { product?: number }) {
   const { params, change, clear } = useListFilters(SURVEY_FILTER_KEYS)
-  const query = listQuery(params, SURVEY_PARAMS)
+  const shown = listQuery(params, SURVEY_PARAMS)
+  const query = product === undefined ? shown : `?product=${product}${shown && `&${shown.slice(1)}`}`
+  const Title = product === undefined ? 'h1' : 'h2'
   const surveys = useSurveys(query)
   const meta = useMeta().data
   const filtered = SURVEY_FILTER_KEYS.some((key) => params.get(key))
@@ -52,7 +57,7 @@ export function Surveys() {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Surveys</h1>
+        <Title className={product === undefined ? 'text-2xl font-semibold tracking-tight' : 'text-lg font-semibold'}>Surveys</Title>
         <p aria-live="polite" className="text-sm text-muted-foreground">{data && `${data.count} ${data.count === 1 ? 'survey' : 'surveys'}`}</p>
         <div className="ml-auto">{add}</div>
       </div>
@@ -84,7 +89,7 @@ export function Surveys() {
       ) : (
         <>
           <ul aria-busy={surveys.isPlaceholderData} className={cn(glass, 'divide-y overflow-hidden transition-opacity', surveys.isPlaceholderData && 'opacity-60')}>
-            {data.results.map((survey) => <Row key={survey.id} survey={survey} meta={meta} back={`/surveys${query}`} />)}
+            {data.results.map((survey) => <Row key={survey.id} survey={survey} meta={meta} back={product === undefined ? `/surveys${query}` : `/products/${product}/surveys${shown}`} />)}
           </ul>
           <ListPager params={params} change={change} data={data} noun="Surveys" />
         </>

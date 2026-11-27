@@ -1,3 +1,4 @@
+import type { Badges } from '@/api/inbox'
 import type { Permissions } from '@/api/session'
 import { useLayoutEffect, type ReactNode } from 'react'
 import { Outlet, useLocation } from 'react-router'
@@ -5,6 +6,19 @@ import { FloatingShell, type FloatingNavItem, type FloatingNavSection } from '@/
 import { ReceiptIcon, BoxIcon, CalendarDaysIcon, ClipboardListIcon, BugIcon, CalculatorIcon, FileTextIcon, HeartPulseIcon, HomeIcon, MessageSquareIcon, WorkflowIcon, UsersIcon, UserIcon, ShieldCheckIcon, TicketIcon, ClockIcon, IndianRupeeIcon, ServerIcon, KanbanIcon, BarChartIcon, HistoryIcon, PhoneIcon, MailIcon, BellIcon, BriefcaseIcon, CalendarIcon, SettingsIcon, EditIcon, TableIcon, UserCheckIcon, ListChecksIcon, SlidersIcon, GlobeIcon, WalletIcon } from '@/components/ui/icons'
 
 type Who = { permissions?: Permissions | null; platformAdmin?: boolean }
+/** Which link shows which of the server's counts. */
+const COUNTS: Record<string, [keyof Badges, string]> = {
+  '/tickets': ['open_tickets', 'unread'], '/errors': ['open_errors', 'unread'], '/notifications': ['unread_notifications', 'unread'],
+  '/attendance/corrections': ['pending_corrections', 'waiting'], '/leads': ['new_leads', 'new'],
+}
+function counted(sections: FloatingNavSection[], badges: Badges | undefined) {
+  if (!badges) return sections
+  const add = (link: FloatingNavItem) => {
+    const count = COUNTS[link.to]
+    return count ? { ...link, badge: { count: badges[count[0]], word: count[1] } } : link
+  }
+  return sections.map((s) => ({ ...s, entries: s.entries.map((e) => ('items' in e ? { ...e, items: e.items.map(add) } : add(e))) }))
+}
 const item = (to: string, label: string, icon: ReactNode): FloatingNavItem => ({ to, label, icon })
 
 /** The menu, grouped as the old website groups it. Add a link only when its screen is built. */
@@ -73,15 +87,17 @@ function menu({ permissions, platformAdmin }: Who): FloatingNavSection[] {
 }
 
 /** `company` and `user` fill the top bar. `banner` shows above the page. `children` replaces the routed page. */
-export function AppShell({ company, search, user, banner, children, permissions, platformAdmin }: {
+export function AppShell({ company, search, user, banner, children, permissions, platformAdmin, badges }: {
   company?: ReactNode; search?: ReactNode; user?: ReactNode; banner?: ReactNode; children?: ReactNode
   /** What the session allows. Links the person may not use are not shown; the server still answers 403. */
   permissions?: Permissions | null
+  /** The numbers beside the menu links. */
+  badges?: Badges
   /** May open the whole system's pages in this company. */
   platformAdmin?: boolean
 }) {
   const { pathname } = useLocation()
-  const sections = menu({ permissions, platformAdmin })
+  const sections = counted(menu({ permissions, platformAdmin }), badges)
   // The most exact link wins: on /attendance/team it is "Team attendance", not "Attendance".
   const current = sections
     .flatMap((section) => section.entries.flatMap((entry) => ('items' in entry ? entry.items : [entry])))

@@ -1,5 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, isStatus } from './client'
+import { useThenRefreshBadges } from './inbox'
 import type { Named, SavedTicket } from './tickets'
 
 export interface ErrorItem {
@@ -54,8 +55,9 @@ export const useErrors = (query: string) =>
   useQuery({ queryKey: ['errors', query], queryFn: () => api<ErrorList>('GET', `/errors/${query}`), placeholderData: keepPreviousData })
 
 /** Loading an error marks it as read on the server. Only call this for the error that is open, never to preload. */
-export const useError = (id: number) =>
-  useQuery({ queryKey: ['error', id], queryFn: () => api<ErrorDetail>('GET', `/errors/${id}/`), refetchOnWindowFocus: notMissing })
+export function useError(id: number) {
+  return useQuery({ queryKey: ['error', id], queryFn: useThenRefreshBadges<ErrorDetail>(`/errors/${id}/`), refetchOnWindowFocus: notMissing })
+}
 
 export const useOccurrences = (id: number) =>
   useInfiniteQuery({

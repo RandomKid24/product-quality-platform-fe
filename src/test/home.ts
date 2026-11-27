@@ -19,6 +19,8 @@ export const admin = {
   ],
 }
 export const home = {
+  quote: 'Measure first, then guess less.',
+  greetings: { morning: ['Morning line'], afternoon: ['Afternoon line'], evening: ['Evening line'], night: ['Night line'] },
   date: '2026-11-27',
   attendance: { check_in: '2026-11-27T10:05:00+05:30', check_out: null, today_minutes: 135, is_weekly_off: false, on_leave_today: false, month_label: 'November', present_days: 18, worked_minutes: 8700, early_line: 'In early. Nice start.', on_time_streak: 4 },
   dsr_today: { logged: '2h 30m', basis: '8h', basis_word: 'shift', percent: 31, state: 'low' },

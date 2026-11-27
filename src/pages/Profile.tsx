@@ -5,6 +5,7 @@ import { Apps } from '@/profile/Apps'
 import { BrowserPush } from '@/profile/BrowserPush'
 import { Details } from '@/profile/Details'
 import { Loaded, Panel } from '@/profile/Panel'
+import { ProfileHeader } from '@/profile/ProfileHeader'
 import { Switches } from '@/profile/Switches'
 
 export function Profile() {
@@ -15,7 +16,7 @@ export function Profile() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <h1 className="mb-4 text-2xl font-semibold tracking-tight">Your profile</h1>
+      <ProfileHeader />
       <div className="grid items-start gap-3 min-[1100px]:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="grid min-w-0 gap-3">
           <Panel id="details" title="Your details">

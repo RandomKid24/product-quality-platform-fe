@@ -15,6 +15,7 @@ import { glass } from '@/components/ui/floating-shell'
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, ClipboardListIcon, EditIcon, PlusIcon, TrashIcon } from '@/components/ui/icons'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
+import { CopySummary } from '@/dsr/CopySummary'
 import { EntryForm } from '@/dsr/EntryForm'
 import { EntryList } from '@/dsr/EntryList'
 import { DSR_LINKS } from '@/dsr/links'
@@ -80,7 +81,10 @@ function Day({ sheet, who, query, busy }: { sheet: Sheet; who: Who; query: strin
       <section aria-labelledby="entries" className={cn(glass, 'overflow-hidden')}>
         <div className="flex flex-wrap items-baseline justify-between gap-2 p-4 pb-0">
           <h2 id="entries" className="text-base font-semibold">Entries</h2>
-          <p className="text-sm text-muted-foreground tabular-nums">Total {sheet.total_hours} h</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-sm text-muted-foreground tabular-nums">Total {sheet.total_hours} h</p>
+            <CopySummary text={sheet.summary_text} />
+          </div>
         </div>
         {sheet.entries.length === 0 ? (
           <EmptyState icon={<ClipboardListIcon />} title="Nothing logged" description={sheet.can_edit ? 'Add what you worked on below.' : 'There are no entries for this day.'} />

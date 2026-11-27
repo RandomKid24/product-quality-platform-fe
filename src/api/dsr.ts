@@ -32,6 +32,8 @@ export interface Sheet {
   locked_reason: string
   entries: Entry[]
   total_hours: string
+  /** Ready to paste. Use as it is. */
+  summary_text: string
   today_work: TodayWork | null
   /** Empty unless you are an owner or admin. */
   team: TeamDay[]
@@ -44,6 +46,7 @@ export interface Log {
   count: number
   completed: number
   total_hours: string
+  summary_text: string
   truncated: boolean
 }
 export interface Suggestion { ticket_id: number; key: string; title: string; product: string; did: string; hours: string; category: string; status: string }

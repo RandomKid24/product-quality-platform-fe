@@ -1,6 +1,8 @@
 /** Screens whose address differs from the old website's. */
 const OTHER: [RegExp, string][] = [
   [/^\/home$/, '/'],
+  [/^\/profile\/sdk-guide$/, '/profile'],
+  [/^\/products\/(\d+)\/(?:surveys|automation|api-docs)$/, '/products/$1'],
   [/^\/surveys(?=\/|$)/, '/feedback'],
   [/^\/customer-success$/, '/feedback/cs-hub'],
   [/^\/audit$/, '/dashboards/audit'],

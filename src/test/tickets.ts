@@ -32,7 +32,7 @@ const crash = {
   assignees: people, deadline: '2026-11-25T12:11:37.023562+05:30', is_overdue: true,
   created_at: '2026-11-26T12:11:37.025389+05:30', updated_at: '2026-11-26T12:11:37.025392+05:30',
 }
-export const list = { results: [billing, crash], count: 2, open_count: 1, page: 1, pages: 1 }
+export const list = { results: [{ ...billing, is_unread: true }, { ...crash, is_unread: false }], count: 2, open_count: 1, page: 1, pages: 1 }
 export const emptyList = { results: [], count: 0, open_count: 0, page: 1, pages: 1 }
 
 export const detail = {

@@ -13,6 +13,7 @@ import { ErrorState } from '@/components/ui/error-state'
 import { glass } from '@/components/ui/floating-shell'
 import { ClipboardListIcon, DownloadIcon } from '@/components/ui/icons'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { CopySummary } from '@/dsr/CopySummary'
 import { EntryList } from '@/dsr/EntryList'
 import { DSR_LINKS } from '@/dsr/links'
 import { addDays, formatDate, todayInIndia } from '@/lib/format'
@@ -88,7 +89,10 @@ export function DsrLog() {
             <p aria-live="polite" className="text-sm text-muted-foreground">
               {formatDate(data.start)} to {formatDate(data.end)} · {data.count} {data.count === 1 ? 'entry' : 'entries'} · {data.completed} completed · {data.total_hours} h
             </p>
-            <Button asChild variant="outline" size="sm" className="bg-card pointer-coarse:h-11"><a href={logCsvUrl(query)} download><DownloadIcon /> Download CSV</a></Button>
+            <div className="flex flex-wrap gap-2">
+              <CopySummary text={data.summary_text} />
+              <Button asChild variant="outline" size="sm" className="bg-card pointer-coarse:h-11"><a href={logCsvUrl(query)} download><DownloadIcon /> Download CSV</a></Button>
+            </div>
           </div>
           {data.truncated && <Alert>Too many entries to show. Only the newest {data.count} are here, and the totals count only these. Choose fewer dates.</Alert>}
           {data.days.length === 0 ? (

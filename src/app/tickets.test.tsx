@@ -172,6 +172,6 @@ describe('ticket detail', () => {
     const api = base()
     open('/tickets/filters')
     expect(await screen.findByText('Ticket not found')).toBeInTheDocument()
-    expect(api.sent().filter((s) => !s.includes('notifications'))).toEqual(['GET session/']) // the bell is the shell's
+    expect(api.sent().filter((s) => !/notifications|badges/.test(s))).toEqual(['GET session/']) // the bell and the menu's counts are the shell's
   })
 })

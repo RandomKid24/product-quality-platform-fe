@@ -3,6 +3,8 @@ import { ApiError, isStatus } from './client'
 
 export const SESSION_KEY = ['session']
 export const NOTICE_KEY = ['notice']
+/** The sidebar's counts. */
+export const BADGES_KEY = ['badges']
 /** The first part of every key that holds app users, saved cards or email settings. */
 export const PRIVATE_KEY = 'private'
 
@@ -24,7 +26,8 @@ export function createQueryClient() {
         else onError(error)
       },
     }),
-    mutationCache: new MutationCache({ onError }),
+    // Any write can change the sidebar's counts.
+    mutationCache: new MutationCache({ onError, onSettled: () => void client.invalidateQueries({ queryKey: BADGES_KEY }) }),
     // A 403 goes to the route error screen, which shows "No access".
     defaultOptions: { queries: { retry: false, throwOnError: (error) => isStatus(error, 403) } },
   })
