@@ -1,0 +1,136 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, test } from 'vitest'
+import { detail, emptyLedger, expense, frozen, ledger } from '@/test/expenses'
+import { open, server, type Answer } from '@/test/server'
+import { signedIn } from '@/test/session'
+import { meta } from '@/test/tickets'
+
+const app = (more: Record<string, Answer[]> = {}) =>
+  server({ 'GET session/': [[200, signedIn]], 'GET meta/': [[200, meta]], 'GET notifications/': [[404, {}]], 'GET expenses/': [[200, ledger]], 'GET expenses/4/': [[200, detail]], ...more })
+
+describe('expense list', () => {
+  test('writes money from text, says when rows are left out, and keeps filters in the CSV link', async () => {
+    app()
+    open('/expenses?month=all&category=trip&paid_by=2&q=cab')
+    const list = await screen.findByRole('list', { name: 'Expenses' })
+    expect(list).toHaveTextContent('₹12,34,567.50')
+    expect(within(list).getAllByRole('link', { name: '<b>Cab</b> to the client' })[0]).toHaveAttribute('href', '/expenses/4')
+    expect(screen.getByText('Showing the newest 2 of 230. The totals cover all of them.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Download CSV' })).toHaveAttribute('href', '/api/web/v1/expenses/export/?month=all&category=trip&paid_by=2&q=cab')
+  })
+
+  test('asks before paying everything, then sends the current filters', async () => {
+    const s = app({ 'POST expenses/salary-all/': [[200, { count: 3 }]] })
+    const user = userEvent.setup()
+    open('/expenses?category=trip&q=cab')
+    const dev = await screen.findByRole('listitem', { name: 'Dev Rao' })
+    expect(within(screen.getByRole('listitem', { name: 'Ann Lee' })).queryByRole('button')).not.toBeInTheDocument()
+    await user.click(within(dev).getByRole('button', { name: 'Add all to salary' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog).toHaveTextContent('December 2026 (27 Nov to 26 Dec), Trip, matching "cab"')
+    expect(s.sent()).not.toContain('POST expenses/salary-all/')
+    await user.click(within(dialog).getByRole('button', { name: 'Add to salary' }))
+    await waitFor(() => expect(s.sent()).toContain('POST expenses/salary-all/'))
+    expect(s.bodyOf('POST expenses/salary-all/')).toEqual({ paid_by: 2, mode: 'salary', month: '2026-12', category: 'trip', q: 'cab' })
+    expect(await screen.findByText('3 expenses of Dev Rao updated')).toBeInTheDocument()
+  })
+
+  test('has an empty state', async () => {
+    app({ 'GET expenses/': [[200, emptyLedger]] })
+    open('/expenses')
+    expect(await screen.findByText('No expenses in this period')).toBeInTheDocument()
+  })
+
+  test('a normal member has no menu link and sees the server message', async () => {
+    app({
+      'GET session/': [[200, { ...signedIn, company: { id: 1, name: 'Acme Corp', role: 'developer' as const } }]],
+      'GET expenses/': [[403, { code: 'forbidden', message: 'Only owners and admins can do this.' }]],
+    })
+    open('/expenses')
+    expect(await screen.findByText('Only owners and admins can do this.')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Expenses' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Add expense' })).not.toBeInTheDocument()
+  })
+
+  test('adds an expense with the amount as typed', async () => {
+    const s = app({ 'POST expenses/': [[400, { code: 'invalid', message: 'Check the highlighted fields.', fields: { amount: ['Enter a number.'] } }], [201, expense]] })
+    const user = userEvent.setup()
+    const router = open('/expenses/new')
+    await user.type(await screen.findByLabelText('Amount (₹)'), '1,200.5')
+    await user.click(screen.getByRole('button', { name: 'Add expense' }))
+    expect(await screen.findByText('Enter a number.')).toBeInTheDocument()
+    expect(s.bodyOf('POST expenses/')).toMatchObject({ amount: '1,200.5', paid_by: 1, category: 'tea', category_other: '', note: '' })
+    await user.click(screen.getByRole('button', { name: 'Add expense' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/expenses/4'))
+  })
+})
+
+describe('one expense', () => {
+  test('sets (not flips) salary and paid back', async () => {
+    const s = app({ 'POST expenses/4/salary/': [[200, expense]], 'POST expenses/4/repaid/': [[200, expense]] })
+    const user = userEvent.setup()
+    open('/expenses/4')
+    await user.click(await screen.findByRole('button', { name: 'Add to salary' }))
+    await waitFor(() => expect(s.sent()).toContain('POST expenses/4/salary/'))
+    expect(s.bodyOf('POST expenses/4/salary/')).toEqual({ to_salary: true })
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Mark paid back' })).toBeEnabled())
+    await user.click(screen.getByRole('button', { name: 'Mark paid back' }))
+    await waitFor(() => expect(s.sent()).toContain('POST expenses/4/repaid/'))
+    expect(s.bodyOf('POST expenses/4/repaid/')).toEqual({ repaid: true })
+  })
+
+  test('on a payslip everything that changes it is off', async () => {
+    app({ 'GET expenses/5/': [[200, { expense: frozen, comments: [] }]] })
+    open('/expenses/5')
+    expect(await screen.findByText('This expense is on a payslip, so it cannot be changed.')).toBeInTheDocument()
+    for (const name of ['Take off salary', 'Mark paid back', 'Edit', 'Delete']) expect(screen.getByRole('button', { name })).toBeDisabled()
+  })
+
+  test('a 409 shows the message and reloads', async () => {
+    const s = app({ 'POST expenses/4/salary/': [[409, { code: 'conflict', message: 'This expense is already on a payslip.' }]] })
+    open('/expenses/4')
+    await userEvent.click(await screen.findByRole('button', { name: 'Add to salary' }))
+    expect(await screen.findByText('This expense is already on a payslip.')).toBeInTheDocument()
+    await waitFor(() => expect(s.sent().filter((k) => k === 'GET expenses/4/')).toHaveLength(2))
+  })
+
+  test('edit sends only the change', async () => {
+    const s = app({ 'PATCH expenses/4/': [[200, expense]] })
+    const user = userEvent.setup()
+    open('/expenses/4')
+    await user.click(await screen.findByRole('button', { name: 'Edit' }))
+    const amount = await screen.findByLabelText('Amount (₹)')
+    await user.clear(amount)
+    await user.type(amount, '99.90')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(s.sent()).toContain('PATCH expenses/4/'))
+    expect(s.bodyOf('PATCH expenses/4/')).toEqual({ amount: '99.90' })
+  })
+
+  test('comments are plain text, and only your own can be deleted', async () => {
+    const s = app({ 'POST expenses/4/comments/': [[201, detail]], 'DELETE expenses/4/comments/11/': [[204]] })
+    const user = userEvent.setup()
+    open('/expenses/4')
+    expect(await screen.findByText('<img src=x>')).toBeInTheDocument()
+    expect(document.querySelector('img')).toBeNull()
+    expect(screen.getAllByRole('button', { name: 'Delete' })).toHaveLength(2) // the expense and one comment
+    await user.type(screen.getByLabelText('Add a comment'), 'Thanks')
+    await user.click(screen.getByRole('button', { name: 'Comment' }))
+    await waitFor(() => expect(s.sent()).toContain('POST expenses/4/comments/'))
+    expect(s.bodyOf('POST expenses/4/comments/')).toEqual({ body: 'Thanks' })
+    await user.click(screen.getAllByRole('button', { name: 'Delete' })[1]!)
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }))
+    await waitFor(() => expect(s.sent()).toContain('DELETE expenses/4/comments/11/'))
+  })
+
+  test('deleting leaves the page without asking for the expense again', async () => {
+    const s = app({ 'DELETE expenses/4/': [[204]] })
+    const user = userEvent.setup()
+    const router = open('/expenses/4')
+    await user.click((await screen.findAllByRole('button', { name: 'Delete' }))[0]!)
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/expenses'))
+    expect(s.sent().filter((k) => k === 'GET expenses/4/')).toHaveLength(1)
+  })
+})

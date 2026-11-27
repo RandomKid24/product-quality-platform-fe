@@ -9,7 +9,10 @@ test('turns old website paths into screens here, and gives null when there is no
     ['/feedback/', '/surveys'], ['/feedback/7/', '/surveys/7'], ['/feedback/cs-hub/', '/customer-success'], ['/automation/6/edit/', '/automation/6/edit'],
     ['/reports/attendance-summary/', '/reports/attendance-summary'], ['/team/', '/team'], ['/team/12/', '/team/12'], ['/profile/', '/profile'],
     ['/dashboards/#todo-card', '/home'], ['/', '/home'], ['/notifications/', '/notifications'],
-    ['/attendance/?month=2026-11', null], ['/leave/', null], ['/dsr/', null], ['/payroll/me/', null], ['/products/projects/', null],
+    ['/dsr/', '/dsr/log'], ['/dsr/day/', '/dsr'],
+    ['/expenses/', '/expenses'], ['/expenses/4/#discussion', '/expenses/4'],
+    ['/leave/', '/leave'], ['/leave/approvals/', '/leave/approvals'], ['/leave/calendar/', '/leave/calendar'],
+    ['/attendance/?month=2026-11', null], ['/payroll/runs/', null], ['/payroll/me/', null], ['/products/projects/', null],
     ['/products/3/lifecycle/', null], ['/attendance/?user_id=4', null], ['/dashboards/audit/', null], ['https://evil.example/tickets/1/', null], ['//evil.example', null], ['', null],
   ]
   for (const [from, to] of cases) expect(appPath(from), from).toBe(to)

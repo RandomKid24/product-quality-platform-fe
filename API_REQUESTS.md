@@ -98,3 +98,14 @@ The website's quote page (`templates/costing/quote.html`) shows more than the AP
 `GET products/<id>/` sends `stage` as a code such as `creation` or `fe`, and neither it nor `meta/` gives the words for it. The React product page leaves the stage out.
 - Add `product_stages` (value and label) to `meta/`, or send `stage_label`.
 - `ProductRow.icon` and `ProductDetail.icon` are names from the website's icon set. React shows one standard icon.
+
+## 15. DSR: an unreadable time gets a confusing message
+`POST dsr/` with `hours: "abc"` answers `“abc” value must be a decimal number.` The website's time parser has a clearer one (`Use a time like 1h 30m, 45m or 1.5`). React shows the server's message as it is.
+
+## 16. Leave types: colour and icon have no choices
+`leave/policies/` accepts `color` and `icon`, but neither the schema nor `meta/` lists the allowed values. React cannot offer them, so it never sends them (editing keeps what is there).
+- Add `leave_colors` and `leave_icons` (value and label) to `meta/`, if they should be editable here.
+
+## 17. DSR for a colleague: their product list is missing
+Owners and admins can add to a colleague's sheet, but the server accepts only products **that person** can open, and no endpoint lists them. React offers your own products; a refused one shows the server's field error.
+- For example `GET dsr/products/?user_id=`, or `products[]` on the day sheet.

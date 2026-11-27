@@ -17,6 +17,8 @@ const PATHS: [string, string][] = [
   ['/leads/', '/leads'],
   ['/leads/website/', '/leads/website'],
   [`/leads/${ID}/`, '/leads/$1'],
+  ['/expenses/', '/expenses'],
+  [`/expenses/${ID}/`, '/expenses/$1'],
   ['/costing/', '/costing'],
   [`/costing/${ID}/`, '/costing/$1'],
   ['/automation/', '/automation'],
@@ -29,6 +31,13 @@ const PATHS: [string, string][] = [
   ['/reports/', '/reports'],
   ['/reports/([a-z0-9_-]+)/', '/reports/$1'],
   ['/profile/', '/profile'],
+  ['/leave/', '/leave'],
+  ['/leave/apply/', '/leave'],
+  ['/leave/approvals/', '/leave/approvals'],
+  ['/leave/calendar/', '/leave/calendar'],
+  ['/leave/policies/', '/leave/policies'],
+  ['/dsr/', '/dsr/log'],
+  ['/dsr/day/', '/dsr'],
   ['/notifications/', '/notifications'],
 ]
 const RULES = PATHS.map(([from, to]) => [new RegExp(`^${from}$`), to] as const)

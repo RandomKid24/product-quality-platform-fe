@@ -23,7 +23,16 @@ import { ReportPage } from '@/pages/ReportPage'
 import { Reports } from '@/pages/Reports'
 import { ProductDetail } from '@/pages/ProductDetail'
 import { Products } from '@/pages/Products'
+import { ExpenseDetail } from '@/pages/ExpenseDetail'
+import { Expenses } from '@/pages/Expenses'
+import { NewExpense } from '@/pages/NewExpense'
 import { Home } from '@/pages/Home'
+import { Leave } from '@/pages/Leave'
+import { LeaveApprovals } from '@/pages/LeaveApprovals'
+import { LeaveCalendar } from '@/pages/LeaveCalendar'
+import { LeavePolicies } from '@/pages/LeavePolicies'
+import { Dsr } from '@/pages/Dsr'
+import { DsrLog } from '@/pages/DsrLog'
 import { Login } from '@/pages/Login'
 import { NotFound } from '@/pages/NotFound'
 import { Notifications } from '@/pages/Notifications'
@@ -54,6 +63,15 @@ export const routes: RouteObject[] = [
                   { path: '/home', element: <Home /> },
                   { path: '/profile', element: <Profile /> },
                   { path: '/notifications', element: <Notifications /> },
+                  { path: '/dsr', element: <Dsr /> },
+                  { path: '/dsr/log', element: <DsrLog /> },
+                  { path: '/leave', element: <Leave /> },
+                  { path: '/leave/approvals', element: <LeaveApprovals /> },
+                  { path: '/leave/calendar', element: <LeaveCalendar /> },
+                  { path: '/leave/policies', element: <LeavePolicies /> },
+                  { path: '/expenses', element: <Expenses /> },
+                  { path: '/expenses/new', element: <NewExpense /> },
+                  { path: '/expenses/:id', element: <ExpenseDetail /> },
                   { path: '/errors', element: <Errors /> },
                   { path: '/errors/:id', element: <ErrorDetail /> },
                   { path: '/tickets', element: <Tickets /> },

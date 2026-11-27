@@ -1,7 +1,7 @@
 // For tests only. Shapes follow the backend's schema (Search, NotificationList).
 export const notice = { id: 31, kind: 'mention', title: 'Dev One mentioned you on ticket AUM-014', body: '<b>look</b>', url: '/tickets/5/', actor: 'Dev One', read: false, created_at: '2026-11-27T09:00:00+05:30' }
-export const noScreen = { ...notice, id: 32, kind: 'leave_decision', title: 'Your leave was approved', body: '', url: '/leave/', actor: null }
-export const seen = { ...notice, id: 33, title: 'Old news', url: '/leave/', read: true }
+export const noScreen = { ...notice, id: 32, kind: 'leave_decision', title: 'Your leave was approved', body: '', url: '/payroll/me/', actor: null }
+export const seen = { ...notice, id: 33, title: 'Old news', url: '/payroll/me/', read: true }
 export const notices = { results: [notice, noScreen, seen], unread: 12, count: 3, page: 1, pages: 1 }
 export const noNotices = { results: [], unread: 0, count: 0, page: 1, pages: 1 }
 

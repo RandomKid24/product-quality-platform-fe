@@ -87,7 +87,7 @@ export function Week({ week }: { week: HomeData['week'] }) {
 
 export function Leave({ data }: { data: HomeData }) {
   return (
-    <Card id="leave" title="Leave">
+    <Card id="leave" title="Leave" aside={<Link to="/leave" className={MORE}>My leave</Link>}>
       {data.leave_balances.length === 0 ? <Quiet>No leave policies are set up yet.</Quiet> : (
         <ul className="grid gap-3">
           {data.leave_balances.map((b, i) => (
