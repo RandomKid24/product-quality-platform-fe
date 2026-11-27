@@ -95,7 +95,7 @@ export function NewMember() {
           <Field label="Email" error={errors.email?.message}><Input {...register('email')} type="email" autoComplete="off" className="bg-card" /></Field>
         </div>
         <Field label="Password" error={errors.password?.message} hint="Note it down and give it to them yourself. It cannot be reset or changed here.">
-          <PasswordInput {...register('password')} autoComplete="new-password" className="bg-card" />
+          <PasswordInput {...register('password')} autoComplete="new-password" className="[&_input]:bg-card" />
         </Field>
         <SelectField control={control} name="role" label="Role" options={roles} error={errors.role?.message} />
         <div className="flex flex-wrap gap-2">

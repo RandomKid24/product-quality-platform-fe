@@ -23,6 +23,7 @@
   --input: #e2e8f0;
   --ring: #1c75bc;
   --destructive: #b8123a;
+  --on-destructive: #ffffff; /* text on a solid red button */
   --success: #036c4e;
   --warning: #c2410c;
   --info: #1d4ed8;
@@ -60,6 +61,7 @@
   --input: #272d3a;
   --ring: #3b82f6;
   --destructive: #f43f5e;
+  --on-destructive: #14040a; /* white on this red is only 3.7:1 */
   --success: #10b981;
   --warning: #fb923c;
   --info: #60a5fa;
@@ -90,6 +92,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
+  --color-on-destructive: var(--on-destructive);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-info: var(--info);
