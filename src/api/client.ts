@@ -1,5 +1,5 @@
 // The only file that calls fetch. Components use TanStack Query on top of typed functions built on `api`.
-const BASE = '/api/web/v1'
+export const BASE = '/api/web/v1'
 
 export class ApiError extends Error {
   status: number
