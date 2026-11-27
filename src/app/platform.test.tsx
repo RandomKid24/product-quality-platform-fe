@@ -26,6 +26,8 @@ describe('who may open them', () => {
       open(path)
       expect(await screen.findByText('Only owners and admins of the main company can open this.')).toBeInTheDocument()
       expect(api.sent().filter((s) => /app-users|settings/.test(s))).toEqual([])
+      // The group is closed on a page it does not hold, so open it before looking.
+      await click('System')
       expect(screen.queryByRole('link', { name: 'App users' })).not.toBeInTheDocument()
       expect(screen.queryByRole('link', { name: 'Email settings' })).not.toBeInTheDocument()
       expect(screen.getAllByRole('link', { name: 'Servers' }).length).toBeGreaterThan(0)

@@ -1,28 +1,43 @@
 'use client';
 
-// From befui's floating-shell. Changed for this app: menu items are router links (not buttons), the top row takes
-// our company switcher and user menu, the page scrolls inside the frame, and the search and top-bar layout are left out.
+// From befui's floating-shell. Changed for this app: menu items are router links (not buttons) in titled, foldable
+// groups, the top row takes our company switcher and user menu and sits straight on the page, there is no coloured
+// backdrop (the user's choice), the page scrolls inside the frame, and the search and top-bar layout are left out.
 import * as React from 'react';
 import { Link } from 'react-router';
 import { Button } from './button';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from './dialog';
-import { MenuIcon, PanelLeftIcon } from './icons';
+import { ChevronDownIcon, MenuIcon, PanelLeftIcon } from './icons';
 import { ThemeToggle } from './theme-toggle';
 import { cn } from '@/lib/utils';
 
 export interface FloatingNavItem { to: string; label: string; icon: React.ReactNode }
+export interface FloatingNavGroup { label: string; icon: React.ReactNode; items: FloatingNavItem[] }
+export interface FloatingNavSection { title: string; entries: (FloatingNavItem | FloatingNavGroup)[] }
 
-/** The see-through panel used by the shell; use it for the cards inside so they match. */
-export const glass = 'rounded-2xl border border-foreground/10 bg-card/55 shadow-lg backdrop-blur-2xl backdrop-saturate-150';
+/** The panel for the menu and for the cards inside, so they match. */
+export const glass = 'rounded-2xl border bg-card shadow-sm';
 
-// A narrow screen is covered by the glows, so they are weaker there to keep text readable.
-const BACKDROP = ([['38rem 30rem at 8% 4%', '--primary', 42], ['34rem 28rem at 78% 0%', '--info', 28], ['44rem 34rem at 100% 78%', '--primary', 34], ['32rem 26rem at 30% 100%', '--success', 20], ['26rem 22rem at 52% 46%', '--info', 14]] as const)
-  .map(([at, token, amount]) => `radial-gradient(${at}, color-mix(in srgb, var(${token}) calc(${amount}% * var(--glow, 1)), transparent), transparent 72%)`)
-  .join(', ');
+const ROW = 'relative flex h-10 w-full items-center gap-2.5 rounded-xl px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 [&_svg]:size-4 [&_svg]:shrink-0';
+const IDLE = 'text-muted-foreground hover:bg-foreground/5 hover:text-foreground';
+
+function Item({ item, current, collapsed, nested, onNavigate }: { item: FloatingNavItem; current?: string; collapsed?: boolean; nested?: boolean; onNavigate?: () => void }) {
+  return (
+    <li>
+      <Link to={item.to} onClick={onNavigate} title={collapsed ? item.label : undefined} aria-current={item.to === current ? 'page' : undefined} className={cn(ROW, nested && 'pl-9', collapsed && 'justify-center px-0', item.to === current ? 'text-primary-foreground' : IDLE)}>
+        {item.icon}
+        <span className={cn('truncate', collapsed && 'sr-only')}>{item.label}</span>
+      </Link>
+    </li>
+  );
+}
 
 /** Menu with one highlight that stretches up or down to the current page. */
-function SideMenu({ items, current, collapsed, onNavigate }: { items: FloatingNavItem[]; current?: string; collapsed?: boolean; onNavigate?: () => void }) {
+function SideMenu({ sections, current, collapsed, onNavigate }: { sections: FloatingNavSection[]; current?: string; collapsed?: boolean; onNavigate?: () => void }) {
   const box = React.useRef<HTMLDivElement>(null);
+  // What the person opened or closed. A group nobody touched is open while it holds the current page.
+  const [chosen, setChosen] = React.useState<Record<string, boolean>>({});
+  const id = React.useId();
   const [mark, setMark] = React.useState<{ top: number; bottom: number; down: boolean } | null>(null);
   React.useLayoutEffect(() => {
     const root = box.current;
@@ -40,27 +55,48 @@ function SideMenu({ items, current, collapsed, onNavigate }: { items: FloatingNa
     const ro = new ResizeObserver(measure);
     ro.observe(root);
     return () => ro.disconnect();
-  }, [current, items, collapsed]);
+  }, [current, sections, collapsed, chosen]);
   return (
     <div ref={box} className="relative">
       {mark && <span aria-hidden className="absolute inset-x-0 rounded-xl bg-primary shadow-sm motion-reduce:!transition-none" style={{ top: mark.top, bottom: mark.bottom, transition: `top ${mark.down ? 'var(--dur-medium)' : 'var(--dur-base)'} var(--ease-out), bottom ${mark.down ? 'var(--dur-base)' : 'var(--dur-medium)'} var(--ease-out)` }} />}
-      <ul className="grid gap-1">
-        {items.map((it) => (
-          <li key={it.to}>
-            <Link to={it.to} onClick={onNavigate} title={collapsed ? it.label : undefined} aria-current={it.to === current ? 'page' : undefined} className={cn('relative flex h-10 w-full items-center gap-2.5 rounded-xl px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 [&_svg]:size-4 [&_svg]:shrink-0', collapsed && 'justify-center px-0', it.to === current ? 'text-primary-foreground' : 'text-muted-foreground hover:bg-foreground/5 hover:text-foreground')}>
-              {it.icon}
-              <span className={cn('truncate', collapsed && 'sr-only')}>{it.label}</span>
-            </Link>
-          </li>
+      <div className="grid gap-4">
+        {sections.map((section) => (
+          <div key={section.title} className="grid gap-1">
+            <p className={cn('px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase', collapsed && 'sr-only')}>{section.title}</p>
+            <ul className="grid gap-1">
+              {section.entries.map((entry) => {
+                if (!('items' in entry)) return <Item key={entry.to} item={entry} current={current} collapsed={collapsed} onNavigate={onNavigate} />;
+                // Folded to icons there is no room for groups, so every page shows.
+                if (collapsed) return entry.items.map((item) => <Item key={item.to} item={item} current={current} collapsed onNavigate={onNavigate} />);
+                const holds = entry.items.some((item) => item.to === current);
+                const open = chosen[entry.label] ?? holds;
+                const list = `${id}-${entry.label.replaceAll(' ', '-')}`;
+                return (
+                  <li key={entry.label}>
+                    <button type="button" aria-expanded={open} aria-controls={open ? list : undefined} onClick={() => setChosen({ ...chosen, [entry.label]: !open })} className={cn(ROW, holds && !open ? 'bg-primary-soft text-primary' : IDLE)}>
+                      {entry.icon}
+                      <span className="truncate">{entry.label}</span>
+                      <ChevronDownIcon className={cn('ml-auto transition-transform motion-reduce:transition-none', open && 'rotate-180')} />
+                    </button>
+                    {open && (
+                      <ul id={list} className="mt-1 grid gap-1">
+                        {entry.items.map((item) => <Item key={item.to} item={item} current={current} nested onNavigate={onNavigate} />)}
+                      </ul>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         ))}
-      </ul>
+      </div>
     </div>
   );
 }
 
 export interface FloatingShellProps {
   brand: { name: string; mark: React.ReactNode };
-  items: FloatingNavItem[];
+  sections: FloatingNavSection[];
   /** `to` of the item for the page being shown. */
   current?: string;
   /** Left and right of the top row. The theme toggle sits before `actions`. */
@@ -69,8 +105,8 @@ export interface FloatingShellProps {
   children: React.ReactNode;
 }
 
-/** The menu floats over a soft coloured backdrop. The sidebar folds to icons, and becomes a drawer on phones. */
-export function FloatingShell({ brand, items, current, lead, actions, children }: FloatingShellProps) {
+/** The menu floats beside the page. The sidebar folds to icons, and becomes a drawer on phones. */
+export function FloatingShell({ brand, sections, current, lead, actions, children }: FloatingShellProps) {
   const [collapsed, setCollapsed] = React.useState(false);
   const [drawer, setDrawer] = React.useState(false);
   const brandBlock = (small?: boolean) => (
@@ -80,7 +116,7 @@ export function FloatingShell({ brand, items, current, lead, actions, children }
     </div>
   );
   return (
-    <div className="flex h-dvh gap-3 overflow-hidden bg-background p-2 text-foreground [--glow:0.18] nav:p-3 nav:[--glow:1]" style={{ backgroundImage: BACKDROP }}>
+    <div className="flex h-dvh gap-3 overflow-hidden bg-background p-2 text-foreground nav:p-3">
       <a href="#content" className="sr-only z-50 rounded-md bg-card p-3 text-sm font-medium focus:not-sr-only focus:absolute focus:top-2 focus:left-2">
         Skip to content
       </a>
@@ -90,18 +126,18 @@ export function FloatingShell({ brand, items, current, lead, actions, children }
           {brandBlock(collapsed)}
           <Button variant="ghost" size="icon-sm" aria-label={collapsed ? 'Expand menu' : 'Collapse menu'} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}><PanelLeftIcon /></Button>
         </div>
-        <nav aria-label="Main"><SideMenu items={items} current={current} collapsed={collapsed} /></nav>
+        <nav aria-label="Main"><SideMenu sections={sections} current={current} collapsed={collapsed} /></nav>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col gap-2 nav:gap-3">
-        <header className={cn(glass, 'z-10 flex min-h-14 shrink-0 items-center gap-2 px-3 pt-[env(safe-area-inset-top)] nav:px-4')}>
+        <header className="flex min-h-14 shrink-0 items-center gap-2 pt-[env(safe-area-inset-top)] nav:px-3 min-[1280px]:px-6">
           <Sheet open={drawer} onOpenChange={setDrawer}>
             <SheetTrigger asChild><Button variant="ghost" size="icon-sm" aria-label="Open menu" className="nav:hidden"><MenuIcon /></Button></SheetTrigger>
             <SheetContent side="left" className="max-w-72 overflow-y-auto p-4" aria-describedby={undefined}>
               <SheetTitle className="sr-only">{brand.name} menu</SheetTitle>
               <div className="grid content-start gap-4">
                 {brandBlock()}
-                <nav aria-label="Main"><SideMenu items={items} current={current} onNavigate={() => setDrawer(false)} /></nav>
+                <nav aria-label="Main"><SideMenu sections={sections} current={current} onNavigate={() => setDrawer(false)} /></nav>
               </div>
             </SheetContent>
           </Sheet>
