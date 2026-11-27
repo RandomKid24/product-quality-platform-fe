@@ -4,7 +4,7 @@ import { useForm, useWatch, type FieldValues, type UseFormSetError } from 'react
 import { Link, useNavigate, useParams } from 'react-router'
 import { z } from 'zod'
 import { isStatus } from '@/api/client'
-import { createProduct, saveProduct, useKeySuggestion, useProductChange, useProductSettings, type ProductEdit, type ProductSettings } from '@/api/products'
+import { createProduct, saveProduct, useKeySuggestion, useProduct, useProductChange, useProductSettings, type ProductEdit, type ProductSettings } from '@/api/products'
 import { useMeta, type Meta } from '@/api/tickets'
 import { SelectField } from '@/components/SelectField'
 import { TextArea } from '@/components/TextArea'
@@ -19,6 +19,7 @@ import { SkeletonText } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
 import { formProblem } from '@/lib/formErrors'
 import { cn } from '@/lib/utils'
+import { NoAccess } from '@/pages/NoAccess'
 import { Missing } from '@/products/ProductFrame'
 
 /** A select cannot hold a blank value, and a blank icon means the default one. */
@@ -125,7 +126,15 @@ export function NewProduct() {
   )
 }
 
+/** The settings are asked for only by a person who may change them. */
 function Edit({ id }: { id: number }) {
+  const product = useProduct(id)
+  if (isStatus(product.error, 404)) return <Missing />
+  if (!product.data) return product.error ? <Failed error={product.error} retry={() => void product.refetch()} /> : loading
+  return product.data.permissions.can_manage ? <EditSettings id={id} /> : <NoAccess message="Only people who manage this product can change it." />
+}
+
+function EditSettings({ id }: { id: number }) {
   const meta = useMeta()
   const settings = useProductSettings(id)
   if (isStatus(settings.error, 404)) return <Missing />

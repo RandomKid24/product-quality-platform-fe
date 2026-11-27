@@ -71,6 +71,13 @@ describe('products', () => {
     expect(count(api.sent(), 'POST milestones/8/toggle/')).toBe(1)
   })
 
+  test('a person who may not manage the product never asks for its settings', async () => {
+    const api = app({ 'GET products/3/': [[200, { ...b.product, permissions: { can_manage: false, can_manage_keys: true, can_work: true } }]] })
+    open('/products/3/edit')
+    expect(await screen.findByText('Only people who manage this product can change it.')).toBeInTheDocument()
+    expect(api.sent()).not.toContain('GET products/3/settings/')
+  })
+
   test('an edit sends only what changed', async () => {
     const api = app({ 'PATCH products/3/': [[200, b.settings]] })
     open('/products/3/edit')

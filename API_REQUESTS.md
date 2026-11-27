@@ -141,3 +141,6 @@ Only owners and admins may save a rule that covers every product, and `session/`
 ## 25. Automation: recent activity is not filtered by product
 `automation/rules/?product=<id>` filters the rules but `recent_logs` still covers every product, so the product tab hides it.
 - Filter `recent_logs` by the same product.
+
+## Role check against backend 1.100.0 (27 Nov 2026)
+Every screen was opened as owner, admin, developer, viewer and support, on a copy of the database. No menu link led to a refused or broken screen. No screen was found that needs an endpoint the API does not have; items 23 to 25 are the gaps found. Not covered: screens for records the copy did not hold, product screens for the viewer (no product on the copy), and what a project lead or leave approver sees. Answering a survey stays on the website's public page.

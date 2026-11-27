@@ -13,7 +13,7 @@ import { Pick } from '@/docs/Pick'
 import { ProductFrame } from '@/products/ProductFrame'
 import { cn } from '@/lib/utils'
 
-const PANEL = cn(glass, 'grid min-w-0 gap-3 p-4 nav:p-5')
+const PANEL = cn(glass, 'grid min-w-0 grid-cols-1 gap-3 p-4 nav:p-5')
 
 function Endpoint({ endpoint }: { endpoint: DocEndpoint }) {
   const languages = Object.keys(endpoint.snippets)
@@ -75,7 +75,7 @@ function Keys({ product }: { product: number }) {
 
 function Docs({ product, docs }: { product: number; docs: ApiDocs }) {
   return (
-    <div className="grid min-w-0 gap-3">
+    <div className="grid min-w-0 grid-cols-1 gap-3">
       <p className="text-sm [overflow-wrap:anywhere]">Send requests to <span className="font-mono">{docs.base_url}</span></p>
       {docs.can_manage_keys && <Keys product={product} />}
       {docs.endpoints.map((endpoint) => <Endpoint key={endpoint.key} endpoint={endpoint} />)}
