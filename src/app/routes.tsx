@@ -21,6 +21,8 @@ import { EditMember, NewMember } from '@/pages/MemberForm'
 import { Team } from '@/pages/Team'
 import { ReportPage } from '@/pages/ReportPage'
 import { Reports } from '@/pages/Reports'
+import { ProductDetail } from '@/pages/ProductDetail'
+import { Products } from '@/pages/Products'
 import { Home } from '@/pages/Home'
 import { Login } from '@/pages/Login'
 import { NotFound } from '@/pages/NotFound'
@@ -63,6 +65,8 @@ export const routes: RouteObject[] = [
                   { path: '/costing', element: <Costing /> },
                   { path: '/costing/new', element: <NewEstimate /> },
                   { path: '/costing/:id', element: <EditEstimate /> },
+                  { path: '/products', element: <Products /> },
+                  { path: '/products/:id', element: <ProductDetail /> },
                   { path: '/reports', element: <Reports /> },
                   { path: '/reports/:key', element: <ReportPage /> },
                   { path: '/team', element: <Team /> },

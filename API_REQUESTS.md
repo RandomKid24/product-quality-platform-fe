@@ -93,3 +93,8 @@ The website's quote page (`templates/costing/quote.html`) shows more than the AP
 - **Estimated timeline** (the "days told to the client"), for example `"timeline_days": 60`.
 - **Who the quote is from** (the company or brand name and its tagline).
 - **Quote validity** ("14 days") and the **two commercial notes**. These are fixed text on the website; sending them keeps one copy.
+
+## 14. Product stage has no label
+`GET products/<id>/` sends `stage` as a code such as `creation` or `fe`, and neither it nor `meta/` gives the words for it. The React product page leaves the stage out.
+- Add `product_stages` (value and label) to `meta/`, or send `stage_label`.
+- `ProductRow.icon` and `ProductDetail.icon` are names from the website's icon set. React shows one standard icon.
