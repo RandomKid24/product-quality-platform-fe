@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ERROR_FILTER_KEYS, ERROR_PARAMS, useErrors, type ErrorItem } from '@/api/errors'
 import { listQuery, useMeta, useTicketFilters, type Meta, type Option } from '@/api/tickets'
@@ -8,8 +9,9 @@ import { Sparkline } from '@/components/ui/charts'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { glass } from '@/components/ui/floating-shell'
-import { BugIcon } from '@/components/ui/icons'
+import { BugIcon, PlusIcon } from '@/components/ui/icons'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { AddError } from '@/errors/AddError'
 import { Flags } from '@/errors/flags'
 import { formatDateTime } from '@/lib/format'
 import { namedOptions } from '@/lib/options'
@@ -97,6 +99,7 @@ export function Errors() {
   const products = useTicketFilters().data?.products // the same list: every product this person can open
   const filtered = ERROR_FILTER_KEYS.some((key) => params.get(key))
   const data = errors.data
+  const [adding, setAdding] = useState(false)
 
   return (
     <>
@@ -105,6 +108,7 @@ export function Errors() {
         <p aria-live="polite" className="text-sm text-muted-foreground">
           {data && `${data.count} ${data.count === 1 ? 'error' : 'errors'}, ${data.open_count} open`}
         </p>
+        {meta && !!products?.length && <Button className="ml-auto pointer-coarse:h-11" onClick={() => setAdding(true)}><PlusIcon /> Add error</Button>}
       </div>
       <FilterBar
         params={params}
@@ -142,6 +146,7 @@ export function Errors() {
           <ListPager params={params} change={change} data={data} noun="Errors" />
         </>
       )}
+      {adding && meta && products && <AddError meta={meta} products={products} product={params.get('product') ?? ''} onClose={() => setAdding(false)} />}
     </>
   )
 }

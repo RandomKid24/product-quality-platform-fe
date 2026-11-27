@@ -16,6 +16,8 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       proxy: {
         '/api': backend,
+        // "Who is online". The same Host as the page, so Django's origin check passes.
+        '/ws/presence/': { ...backend, ws: true },
         // A survey's share link is made by the server from the address it was asked on, so it points here.
         // The answer page is Django's, with its own hashed files (name.0123456789.css; ours are name-hash.css).
         '/feedback/respond/': backend,

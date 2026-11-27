@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { useConnectedApps, useProfile, useSwitches } from '@/api/profile'
 import { Activity } from '@/profile/Activity'
 import { Apps } from '@/profile/Apps'
+import { BrowserPush } from '@/profile/BrowserPush'
 import { Details } from '@/profile/Details'
 import { Loaded, Panel } from '@/profile/Panel'
 import { Switches } from '@/profile/Switches'
@@ -22,6 +23,9 @@ export function Profile() {
           </Panel>
           <Panel id="notifications" title="Notifications" hint="These apply in all your companies.">
             <Loaded query={switches} what="notification settings">{(data) => <Switches kinds={data.kinds} />}</Loaded>
+          </Panel>
+          <Panel id="push" title="This browser" hint="Get notifications even when the app is closed.">
+            <BrowserPush />
           </Panel>
           <Panel id="apps" title="Connected apps" headingRef={appsHeading}>
             <Loaded query={apps} what="connected apps">

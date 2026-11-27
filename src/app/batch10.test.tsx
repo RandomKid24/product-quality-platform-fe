@@ -1,0 +1,221 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, test, vi } from 'vitest'
+import * as b from '@/test/batch10'
+import { pick } from '@/test/pick'
+import { open, server, type Answer } from '@/test/server'
+import { signedIn } from '@/test/session'
+import { meta } from '@/test/tickets'
+
+const csrf: Answer = [403, { code: 'csrf_failed', message: 'Try again.' }]
+const full = { ...meta, product_icons: ['package', 'chart-column'], product_environments: [{ value: 'production', label: 'Production' }], project_stages: [{ value: 'fe', label: 'FE' }] }
+const as = (role: string) => ({ ...signedIn, company: { ...signedIn.company, role } })
+const app = (more: Record<string, Answer[]> = {}) =>
+  server({
+    'GET session/': [[200, signedIn]], 'GET meta/': [[200, full]], 'GET products/3/': [[200, b.product]],
+    'GET products/3/api-keys/': [[200, { results: [b.apiKey] }]], 'GET products/3/lifecycle/': [[200, b.lifecycle]],
+    'GET products/3/project/': [[200, b.plan]], 'GET products/3/crunch/': [[200, { results: [], can_work: false }]],
+    'GET products/3/log/': [[200, b.noEntries]], 'GET products/3/settings/': [[200, b.settings]],
+    ...more,
+  })
+const button = (name: string | RegExp) => screen.findByRole('button', { name })
+const click = async (name: string | RegExp) => userEvent.click(await button(name))
+const count = (sent: string[], key: string) => sent.filter((s) => s === key).length
+
+describe('API keys', () => {
+  test('shows a new key once, and keeps it nowhere after the box closes', async () => {
+    const api = app({ 'POST products/3/api-keys/': [[201, { key: b.SECRET, api_key: b.apiKey }]] })
+    open('/products/3/keys')
+    await userEvent.type(await screen.findByLabelText('Name for a new key'), 'Live site')
+    await click('Create key')
+    expect(await screen.findByDisplayValue(b.SECRET)).toBeInTheDocument()
+    expect(api.bodyOf('POST products/3/api-keys/')).toEqual({ name: 'Live site' })
+    await click('I have saved it')
+    await waitFor(() => expect(screen.queryByDisplayValue(b.SECRET)).not.toBeInTheDocument())
+    expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain(b.SECRET)
+  })
+
+  test('never sends a create twice', async () => {
+    const api = app({ 'POST products/3/api-keys/': [csrf] })
+    open('/products/3/keys')
+    await click('Create key')
+    expect(await screen.findByText('Try again.')).toBeInTheDocument()
+    expect(count(api.sent(), 'POST products/3/api-keys/')).toBe(1)
+  })
+
+  test('says so when a key can no longer be rotated', async () => {
+    const api = app({ 'POST api-keys/5/rotate/': [[409, { code: 'conflict', message: 'Only a working key can be rotated.' }]] })
+    open('/products/3/keys')
+    await click('Rotate Live site')
+    await click('Rotate key')
+    expect(await screen.findByText('Only a working key can be rotated. Create a new key instead.')).toBeInTheDocument()
+    expect(api.bodyOf('POST api-keys/5/rotate/')).toEqual({ grace: '1d' })
+    expect(count(api.sent(), 'POST api-keys/5/rotate/')).toBe(1)
+  })
+
+  test('a viewer gets "No access" and the keys are not asked for', async () => {
+    const api = app({ 'GET session/': [[200, as('viewer')]] })
+    open('/products/3/keys')
+    expect(await screen.findByText('No access')).toBeInTheDocument()
+    expect(api.sent().filter((s) => s.includes('api-keys'))).toEqual([])
+  })
+})
+
+describe('products', () => {
+  test('a milestone step is sent once, even when the token is out of date', async () => {
+    const api = app({ 'POST milestones/8/toggle/': [csrf] })
+    open('/products/3')
+    await click('Change status of Beta')
+    expect(await screen.findByText('Try again.')).toBeInTheDocument()
+    expect(count(api.sent(), 'POST milestones/8/toggle/')).toBe(1)
+  })
+
+  test('an edit sends only what changed', async () => {
+    const api = app({ 'PATCH products/3/': [[200, b.settings]] })
+    open('/products/3/edit')
+    const name = await screen.findByLabelText('Name')
+    await userEvent.type(name, ' 2')
+    await click('Save changes')
+    await waitFor(() => expect(api.sent()).toContain('PATCH products/3/'))
+    expect(api.bodyOf('PATCH products/3/')).toEqual({ name: 'Aurora 2' })
+  })
+
+  test('puts the server’s field message on its field', async () => {
+    app({
+      'GET products/key-suggestion/': [[200, { key: 'BOR' }]],
+      'POST products/': [[400, { code: 'invalid', message: 'Check the highlighted fields.', fields: { key: ['That prefix is taken.'] } }]],
+    })
+    open('/products/new')
+    await userEvent.type(await screen.findByLabelText('Name'), 'Borealis')
+    expect(await screen.findByText(/such as BOR/)).toBeInTheDocument()
+    await click('Create product')
+    expect(await screen.findByText('That prefix is taken.')).toBeInTheDocument()
+  })
+
+  test('deleting asks first, then leaves without asking for the product again', async () => {
+    const api = app({
+      'DELETE products/3/': [[204]],
+      'GET products/': [[200, { results: [], summary: { products: 0, open_errors: 0, open_tickets: 0, attention: 0 }, count: 0, page: 1, pages: 1 }]],
+    })
+    const router = open('/products/3')
+    await click('Delete product')
+    expect(api.sent()).not.toContain('DELETE products/3/')
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete product' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/products'))
+    await screen.findByText('No products yet')
+    expect(count(api.sent(), 'GET products/3/')).toBe(1)
+  })
+
+  test('a developer sees no manage buttons', async () => {
+    app({ 'GET session/': [[200, as('developer')]] })
+    open('/products/3')
+    await button('Add release')
+    expect(screen.queryByRole('button', { name: 'Delete product' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Edit product' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Access and hosting' })).not.toBeInTheDocument()
+  })
+})
+
+describe('a project', () => {
+  test('shows no change controls when can_work is false', async () => {
+    app()
+    open('/products/3/project')
+    await screen.findByText('Nothing in the log yet.')
+    await screen.findByText('No Crunch items.')
+    await screen.findByText(/Tech stack: React/)
+    for (const name of ['Move to another phase', 'Add to log', 'Add Crunch item', 'Edit plan'])
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
+  })
+
+  test('a move sends the phase and the reason, and shows the server’s refusal', async () => {
+    const api = app({
+      'GET products/3/lifecycle/': [[200, { ...b.lifecycle, can_work: true }]],
+      'POST products/3/stage/': [[400, { code: 'invalid', message: 'Say why you are moving this project.' }]],
+    })
+    open('/products/3/project')
+    await click('Move to another phase')
+    await click('Move project')
+    expect(await screen.findByText('Say why you are moving this project.')).toBeInTheDocument()
+    expect(api.bodyOf('POST products/3/stage/')).toEqual({ to: 'live', reason: '' })
+  })
+
+  test('quick add sends a name alone and opens the project', async () => {
+    const api = app({
+      'GET projects/': [[200, { stages: [{ key: 'fe', label: 'FE' }], results: [], can_add: true }]],
+      'GET tickets/people/': [[200, { people: [] }]], 'POST projects/': [[201, b.card]],
+    })
+    const router = open('/projects')
+    await click('New project')
+    await userEvent.type(await screen.findByLabelText('Name'), 'Aurora')
+    await click('Create project')
+    await waitFor(() => expect(router.state.location.pathname).toBe('/products/3/project'))
+    expect(api.bodyOf('POST projects/')).toEqual({ name: 'Aurora' })
+  })
+})
+
+describe('setup and errors', () => {
+  test('a person with no company can create one and gets the new session', async () => {
+    const api = app({ 'GET session/': [[200, { ...signedIn, company: null, companies: [] }]], 'POST companies/': [[201, signedIn]] })
+    open('/products/3')
+    await userEvent.type(await screen.findByLabelText('Company name'), 'Acme Corp')
+    await click('Create company')
+    await screen.findByRole('heading', { name: 'Aurora' })
+    expect(api.bodyOf('POST companies/')).toEqual({ name: 'Acme Corp' })
+  })
+
+  test('adding an error that was there already says so', async () => {
+    const group = { id: 4, occurrence_count: 2 }
+    const api = app({
+      'GET errors/': [[200, { results: [], count: 0, open_count: 0, regressed_count: 0, page: 1, pages: 1 }]],
+      'GET tickets/filters/': [[200, { products: [{ id: 3, name: 'Aurora' }], assignees: [] }]],
+      'POST errors/': [[200, group]], 'GET errors/4/': [[404, { message: 'Not found.' }]], 'GET errors/4/occurrences/': [[404, { message: 'Not found.' }]],
+    })
+    open('/errors?product=3')
+    await click('Add error')
+    await userEvent.type(await screen.findByLabelText('Title'), 'Boom')
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Add error' }))
+    expect(await screen.findByText(/was there already/)).toBeInTheDocument()
+    expect(api.bodyOf('POST errors/')).toMatchObject({ product_id: 3, title: 'Boom', severity: 'medium', environment: 'production' })
+  })
+
+  test('the audit filters keep the server’s names', async () => {
+    const api = app({ 'GET audit/': [[200, { results: [], stats: { total: 0, today: 0, actors: 0, security: 0 }, members: [], event_types: [], count: 0, page: 1, pages: 1 }]] })
+    open('/audit')
+    await screen.findByText('Nothing in the log yet')
+    await pick('Category', 'Security')
+    await waitFor(() => expect(api.sent()).toContain('GET audit/?category=security'))
+  })
+})
+
+describe('presence', () => {
+  const socket = (code: number) => {
+    const sockets: { onclose?: (e: { code: number }) => void }[] = []
+    vi.stubGlobal('WebSocket', class {
+      static OPEN = 1
+      readyState = 3
+      onclose?: (e: { code: number }) => void
+      constructor() { sockets.push(this); setTimeout(() => this.onclose?.({ code })) }
+      send() {}
+      close() {}
+    })
+    return sockets
+  }
+
+  test('posts a beat only when the socket fails', async () => {
+    socket(1006)
+    const api = app({ 'POST presence/beat/': [[200, { users: [] }]] })
+    open('/products/3')
+    await waitFor(() => expect(api.sent()).toContain('POST presence/beat/'))
+    expect(api.bodyOf('POST presence/beat/')).toMatchObject({ path: '/products/3/', active: true })
+  })
+
+  test('does not carry on when the server refuses the person', async () => {
+    const sockets = socket(4401)
+    const api = app()
+    open('/products/3')
+    await screen.findByRole('heading', { name: 'Aurora' })
+    await waitFor(() => expect(sockets.length).toBeGreaterThan(0))
+    await new Promise((done) => setTimeout(done, 30))
+    expect(api.sent()).not.toContain('POST presence/beat/')
+  })
+})

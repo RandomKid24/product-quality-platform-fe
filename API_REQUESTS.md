@@ -94,10 +94,9 @@ The website's quote page (`templates/costing/quote.html`) shows more than the AP
 - **Who the quote is from** (the company or brand name and its tagline).
 - **Quote validity** ("14 days") and the **two commercial notes**. These are fixed text on the website; sending them keeps one copy.
 
-## 14. Product stage has no label
-`GET products/<id>/` sends `stage` as a code such as `creation` or `fe`, and neither it nor `meta/` gives the words for it. The React product page leaves the stage out.
-- Add `product_stages` (value and label) to `meta/`, or send `stage_label`.
-- `ProductRow.icon` and `ProductDetail.icon` are names from the website's icon set. React shows one standard icon.
+## 14. Product stage has no label (labels fixed in backend 1.99.0)
+`meta/` now has `project_stages`, and the product page shows the label.
+- Still open: `ProductRow.icon` and `ProductDetail.icon` are names from the website's icon set. React lets owners and admins pick one by name (`meta/` `product_icons`), but shows one standard icon.
 
 ## 15. DSR: an unreadable time gets a confusing message
 `POST dsr/` with `hours: "abc"` answers `“abc” value must be a decimal number.` The website's time parser has a clearer one (`Use a time like 1h 30m, 45m or 1.5`). React shows the server's message as it is.
@@ -122,3 +121,11 @@ Owners and admins can add to a colleague's sheet, but the server accepts only pr
 ## 20. App users: a permanent delete leaves no record of who did it
 `POST app-users/<id>/purge/` goes through `staff.act`, which returns right after `user.delete()`, before `log_event`. Revoke, restore, sign out and delete each add an event; purge adds none (checked on a copy of the database). The website shares the code.
 - Record who purged whom and when, somewhere that outlives the user row.
+
+## 21. Product dashboard: `uptime_percentage` is not uptime
+`dashboards/product/<id>/` works it out as (error occurrences minus the number of critical error groups) divided by occurrences. Nothing measures whether the product was up, so React does not show it.
+- Remove it, or rename it and say what it should mean.
+
+## 22. Push notifications link to the old website
+The push payload's `url` is `/notifications/<id>/open/`. The React service worker cannot mark that one read from there, so a click opens the notification list.
+- Send the notification's own target (as `notifications/` does in `url`) and its id.

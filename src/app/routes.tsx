@@ -23,6 +23,14 @@ import { ReportPage } from '@/pages/ReportPage'
 import { Reports } from '@/pages/Reports'
 import { ProductDetail } from '@/pages/ProductDetail'
 import { Products } from '@/pages/Products'
+import { Audit } from '@/pages/Audit'
+import { EditProduct, NewProduct } from '@/pages/ProductForm'
+import { ProductAccess } from '@/pages/ProductAccess'
+import { ProductDashboard } from '@/pages/ProductDashboard'
+import { ProductKeys } from '@/pages/ProductKeys'
+import { ProductProject } from '@/pages/ProductProject'
+import { Projects } from '@/pages/Projects'
+import { Summary } from '@/pages/Summary'
 import { ExpenseDetail } from '@/pages/ExpenseDetail'
 import { Expenses } from '@/pages/Expenses'
 import { NewExpense } from '@/pages/NewExpense'
@@ -127,7 +135,16 @@ export const routes: RouteObject[] = [
                   { path: '/costing/new', element: <NewEstimate /> },
                   { path: '/costing/:id', element: <EditEstimate /> },
                   { path: '/products', element: <Products /> },
+                  { path: '/products/new', element: <NewProduct /> },
                   { path: '/products/:id', element: <ProductDetail /> },
+                  { path: '/products/:id/edit', element: <EditProduct /> },
+                  { path: '/products/:id/project', element: <ProductProject /> },
+                  { path: '/products/:id/dashboard', element: <ProductDashboard /> },
+                  { path: '/products/:id/access', element: <ProductAccess /> },
+                  { path: '/products/:id/keys', element: <ProductKeys /> },
+                  { path: '/projects', element: <Projects /> },
+                  { path: '/summary', element: <Summary /> },
+                  { path: '/audit', element: <Audit /> },
                   { path: '/reports', element: <Reports /> },
                   { path: '/reports/:key', element: <ReportPage /> },
                   { path: '/team', element: <Team /> },

@@ -8,8 +8,9 @@ import { Sparkline } from '@/components/ui/charts'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { glass } from '@/components/ui/floating-shell'
-import { BoxIcon } from '@/components/ui/icons'
+import { BoxIcon, PlusIcon } from '@/components/ui/icons'
 import { useListFilters } from '@/lib/useListFilters'
+import { useRole } from '@/lib/useRole'
 import { cn } from '@/lib/utils'
 import { Counts } from '@/products/Counts'
 import { Health } from '@/products/Health'
@@ -45,11 +46,13 @@ export function Products() {
   const products = useProducts(listQuery(params, PRODUCT_PARAMS))
   const data = products.data
   const filtered = !!params.get('q')
+  const add = useRole().manager ? <Button asChild className="pointer-coarse:h-11"><Link to="/products/new"><PlusIcon /> New product</Link></Button> : undefined
   return (
     <div className="mx-auto max-w-5xl">
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Products</h1>
         <p aria-live="polite" className="text-sm text-muted-foreground">{data && `${data.count} ${data.count === 1 ? 'product' : 'products'}`}</p>
+        {add && <div className="ml-auto">{add}</div>}
       </div>
       {data && <Summary summary={data.summary} />}
       <FilterBar params={params} change={change} clear={clear} search={{ label: 'Search products', placeholder: 'Search name' }} picks={[]} sorts={SORTS} defaultSort="name" />
@@ -64,7 +67,7 @@ export function Products() {
           icon={<BoxIcon />}
           title={filtered ? 'No products match' : 'No products yet'}
           description={filtered ? 'Try a different search.' : 'Products you have access to will show here.'}
-          action={filtered ? <Button variant="outline" onClick={clear}>Clear search</Button> : undefined}
+          action={filtered ? <Button variant="outline" onClick={clear}>Clear search</Button> : add}
         />
       ) : (
         <>

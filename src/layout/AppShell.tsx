@@ -1,7 +1,7 @@
 import { useLayoutEffect, type ReactNode } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { FloatingShell } from '@/components/ui/floating-shell'
-import { ReceiptIcon, BoxIcon, CalendarDaysIcon, ClipboardListIcon, BugIcon, CalculatorIcon, FileTextIcon, HeartPulseIcon, HomeIcon, MessageSquareIcon, WorkflowIcon, UsersIcon, UserIcon, ShieldCheckIcon, TicketIcon, ClockIcon, IndianRupeeIcon, ServerIcon, PhoneIcon, MailIcon } from '@/components/ui/icons'
+import { ReceiptIcon, BoxIcon, CalendarDaysIcon, ClipboardListIcon, BugIcon, CalculatorIcon, FileTextIcon, HeartPulseIcon, HomeIcon, MessageSquareIcon, WorkflowIcon, UsersIcon, UserIcon, ShieldCheckIcon, TicketIcon, ClockIcon, IndianRupeeIcon, ServerIcon, KanbanIcon, BarChartIcon, HistoryIcon, PhoneIcon, MailIcon } from '@/components/ui/icons'
 
 // Add a link only when its screen is built.
 const LINKS = [
@@ -15,6 +15,8 @@ const LINKS = [
   { to: '/tickets', label: 'Tickets', icon: <TicketIcon /> },
   { to: '/errors', label: 'Errors', icon: <BugIcon /> },
   { to: '/products', label: 'Products', icon: <BoxIcon /> },
+  { to: '/projects', label: 'Projects', icon: <KanbanIcon /> },
+  { to: '/summary', label: 'Summary', icon: <BarChartIcon /> },
   { to: '/leads', label: 'Leads', icon: <UsersIcon />, managers: true },
   { to: '/costing', label: 'Cost estimates', icon: <CalculatorIcon />, managers: true },
   { to: '/expenses', label: 'Expenses', icon: <ReceiptIcon />, managers: true },
@@ -24,6 +26,7 @@ const LINKS = [
   { to: '/team', label: 'Team', icon: <UserIcon /> },
   { to: '/reports', label: 'Reports', icon: <FileTextIcon />, managers: true },
   { to: '/servers', label: 'Servers', icon: <ServerIcon />, managers: true },
+  { to: '/audit', label: 'Audit log', icon: <HistoryIcon />, managers: true },
   // The whole system's, not one company's: only when the session says platform_admin.
   { to: '/app-users', label: 'App users', icon: <PhoneIcon />, platform: true },
   { to: '/settings/email', label: 'Email settings', icon: <MailIcon />, platform: true },

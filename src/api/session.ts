@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, isStatus } from './client'
+import { stopPush } from './push'
 import { PRIVATE_KEY, SESSION_KEY } from './queryClient'
 
 // Shapes as returned by the backend: apps/webapi/session.py (GET /api/web/v1/schema/).
@@ -51,13 +52,21 @@ export function useEnterSession() {
   }
 }
 
+/** First-run setup, for a signed-in person with no company. The answer is the new session. */
+export function useCreateCompany() {
+  const enter = useEnterSession()
+  return useMutation({ mutationFn: (name: string) => api<Session>('POST', '/companies/', { name }), onSuccess: enter })
+}
+
 export function useLogout(onSignedOut: () => void) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: () =>
-      api<void>('POST', '/session/logout/').catch((error: unknown) => {
+    mutationFn: async () => {
+      await stopPush().catch(() => {}) // the next person on this browser must not get these notifications
+      await api<void>('POST', '/session/logout/').catch((error: unknown) => {
         if (!isStatus(error, 401)) throw error // 401: already signed out
-      }),
+      })
+    },
     onSuccess: () => {
       client.removeQueries() // nothing of this person stays in memory
       onSignedOut()

@@ -99,6 +99,16 @@ export function useConvertError(id: number, on: { made: (ticket: SavedTicket) =>
   return { running, start: () => { if (!client.isMutating({ mutationKey: key })) mutation.mutate() } }
 }
 
+export interface NewError { product_id: number; title: string; error_type: string; severity: string; environment: string; stacktrace: string; page: string }
+/** 201 is a new group (one occurrence); 200 joined one that was there. */
+export function useAddError() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: NewError) => api<ErrorItem>('POST', '/errors/', body),
+    onSuccess: () => void client.invalidateQueries({ queryKey: ['errors'] }),
+  })
+}
+
 export const useDeleteError = (id: number) => useMutation({ mutationFn: () => api<void>('DELETE', `/errors/${id}/`) })
 
 /** Forget a deleted error. Call after leaving its page, so it is not asked for again. */

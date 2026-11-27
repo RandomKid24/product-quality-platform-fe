@@ -21,3 +21,13 @@ afterEach(() => {
 
 // jsdom has no layout, so no scrolling. befui's select calls this when it opens.
 Element.prototype.scrollIntoView ??= () => {}
+
+// A socket that never connects or closes, so tests of other screens send no presence beats.
+Object.assign(globalThis, {
+  WebSocket: class {
+    static OPEN = 1
+    readyState = 0
+    send() {}
+    close() {}
+  },
+})

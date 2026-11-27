@@ -6,6 +6,7 @@ export interface Option { value: string; label: string }
 export interface Meta {
   ticket_statuses: Option[]; ticket_priorities: Option[]; ticket_types: Option[]; roles: Option[]
   error_statuses: Option[]; error_severities: Option[]; notification_kinds: Option[]
+  product_icons: string[]; product_environments: Option[]; project_stages: Option[]
   lead_statuses: Option[]; survey_types: Option[]; survey_statuses: Option[]; rule_triggers: Option[]; rule_actions: Option[]
   dsr_categories: Option[]; dsr_statuses: Option[]; leave_statuses: Option[]; expense_categories: Option[]; correction_statuses: Option[]
 }

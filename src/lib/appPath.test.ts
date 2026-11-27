@@ -15,8 +15,9 @@ test('turns old website paths into screens here, and gives null when there is no
     ['/dsr/', '/dsr/log'], ['/dsr/day/', '/dsr'],
     ['/expenses/', '/expenses'], ['/expenses/4/#discussion', '/expenses/4'],
     ['/leave/', '/leave'], ['/leave/approvals/', '/leave/approvals'], ['/leave/calendar/', '/leave/calendar'],
-    ['/products/projects/', null],
-    ['/products/3/lifecycle/', null], ['/dashboards/audit/', null], ['https://evil.example/tickets/1/', null], ['//evil.example', null], ['', null],
+    ['/products/projects/', '/projects'], ['/products/3/lifecycle/', '/products/3/project'], ['/products/3/project/', '/products/3/project'],
+    ['/dashboards/product/3/', '/products/3/dashboard'], ['/dashboards/audit/', '/audit'],
+    ['/products/3/delete/', null], ['https://evil.example/tickets/1/', null], ['//evil.example', null], ['', null],
   ]
   for (const [from, to] of cases) expect(appPath(from), from).toBe(to)
 })
