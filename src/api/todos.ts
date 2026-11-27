@@ -26,7 +26,14 @@ export const useTodos = () => useQuery({ queryKey: ['todos'], queryFn: () => api
 /** Every change reloads the list, also after a failure: the server owns the order and a missing item has to go. */
 function useTodoMutation<Send, Back>(send: (value: Send) => Promise<Back>, key?: unknown[]) {
   const client = useQueryClient()
-  return useMutation({ mutationKey: key, mutationFn: send, onSettled: () => client.invalidateQueries({ queryKey: ['todos'] }) })
+  return useMutation({
+    mutationKey: key,
+    mutationFn: send,
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: ['home'] }) // finishing one logs time on today's DSR
+      return client.invalidateQueries({ queryKey: ['todos'] })
+    },
+  })
 }
 
 export const useAddTodo = () => useTodoMutation((todo: NewTodo) => api<Todo>('POST', '/todos/', todo))

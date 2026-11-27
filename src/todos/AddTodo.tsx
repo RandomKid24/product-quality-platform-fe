@@ -32,25 +32,28 @@ export function AddTodo() {
   })
 
   return (
-    <form onSubmit={(e) => void submit(e)} noValidate className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_8rem_10rem_auto] sm:items-start">
-      <Field label="New to-do" error={errors.text?.message}>
-        <Input {...register('text')} maxLength={300} autoComplete="off" className="bg-card" />
-      </Field>
-      <Field label="Priority" error={errors.priority?.message}>
-        <Controller control={control} name="priority" render={({ field }) => (
-          <Select value={field.value} onValueChange={field.onChange}>
-            <SelectTrigger aria-label="Priority" className="bg-card"><SelectValue /></SelectTrigger>
-            <SelectContent>{PRIORITIES.map((p) => <SelectItem key={p.number} value={String(p.number)}>{p.label}</SelectItem>)}</SelectContent>
-          </Select>
-        )} />
-      </Field>
-      <Field label="Due" error={errors.due?.message}>
-        <Input type="date" {...register('due')} className="bg-card" />
-      </Field>
-      {/* The top margin lines the button up with the boxes, below their labels. */}
-      <Button type="submit" className="h-(--control-h) sm:mt-5" disabled={add.isPending} loading={add.isPending}>
-        {!add.isPending && <PlusIcon />} Add
-      </Button>
-    </form>
+    // The layout follows the card's width: on Home it can be narrow on a wide screen.
+    <div className="@container">
+      <form onSubmit={(e) => void submit(e)} noValidate className="grid items-start gap-3 @sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] @xl:grid-cols-[minmax(0,1fr)_8rem_10rem_auto]">
+        <Field label="New to-do" error={errors.text?.message} className="@sm:col-span-full @xl:col-span-1">
+          <Input {...register('text')} maxLength={300} autoComplete="off" className="bg-card" />
+        </Field>
+        <Field label="Priority" error={errors.priority?.message}>
+          <Controller control={control} name="priority" render={({ field }) => (
+            <Select value={field.value} onValueChange={field.onChange}>
+              <SelectTrigger aria-label="Priority" className="bg-card"><SelectValue /></SelectTrigger>
+              <SelectContent>{PRIORITIES.map((p) => <SelectItem key={p.number} value={String(p.number)}>{p.label}</SelectItem>)}</SelectContent>
+            </Select>
+          )} />
+        </Field>
+        <Field label="Due" error={errors.due?.message}>
+          <Input type="date" {...register('due')} className="bg-card" />
+        </Field>
+        {/* The top margin lines the button up with the boxes, below their labels. */}
+        <Button type="submit" className="h-(--control-h) @sm:mt-5" disabled={add.isPending} loading={add.isPending}>
+          {!add.isPending && <PlusIcon />} Add
+        </Button>
+      </form>
+    </div>
   )
 }

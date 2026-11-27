@@ -12,6 +12,7 @@ function read(iso: string) {
 }
 
 export const formatDate = (iso: string) => read(iso).date
+export const formatTime = (iso: string) => read(iso).time
 
 export function formatDateTime(iso: string) {
   const { date, time } = read(iso)
@@ -32,3 +33,6 @@ export const toIndiaInput = (iso: string) => new Date(Date.parse(iso) + 330 * 60
 /** The India dates of the last `n` days, oldest first, ending on the day of `now`. */
 export const lastDays = (n: number, now = Date.now()) =>
   Array.from({ length: n }, (_, i) => formatDate(new Date(now - (n - 1 - i) * 86_400_000).toISOString()))
+
+/** Whole minutes as "2h 15m". */
+export const formatMinutes = (minutes: number) => (minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes}m`)

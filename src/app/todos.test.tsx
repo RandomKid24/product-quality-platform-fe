@@ -39,7 +39,7 @@ describe('to-dos on home', () => {
     app({ 'GET todos/': [[429, { code: 'rate_limited', message: 'Too many requests.' }], [200, todos]] })
     open('/home')
     expect(await screen.findByText('Too many requests.')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: /Try again/ }))
+    await userEvent.click((await card()).getByRole('button', { name: /Try again/ })) // Home has its own
     expect(await rows()).toHaveLength(3)
   })
 
