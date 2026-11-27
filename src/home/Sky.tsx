@@ -3,7 +3,8 @@ import type { CSSProperties } from 'react'
 export const SKIES = ['morning', 'day', 'evening', 'night'] as const
 export type SkyName = (typeof SKIES)[number]
 
-export const skyAt = (hour: number): SkyName => (hour >= 5 && hour < 12 ? 'morning' : hour >= 12 && hour < 17 ? 'day' : hour >= 17 && hour < 20 ? 'evening' : 'night')
+/** `hour` is India's. Afternoon, evening and night start when the old website starts them: 12, 6 pm and 9 pm. */
+export const skyAt = (hour: number): SkyName => (hour >= 5 && hour < 12 ? 'morning' : hour >= 12 && hour < 18 ? 'day' : hour >= 18 && hour < 21 ? 'evening' : 'night')
 
 // A picture, so its colours are fixed and do not follow the theme.
 const RAINBOW = ['#ff5d73', '#ff9a56', '#ffe27a', '#6ee7a8', '#5cc8ff', '#818cf8', '#c084fc']
