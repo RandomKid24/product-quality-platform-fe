@@ -1,0 +1,75 @@
+/* Home greeting: a sky that follows the clock, with clouds by day and stars by night. Matches the old website's
+ * banner (templates/core/css/_ui.css, "hm-hero"). Illustration colours, so they live here and not in the app theme. */
+.hm-hero { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 12px; min-height: 150px; padding: 20px 24px; overflow: hidden; border-radius: 16px; color: #fff; }
+.hm-hero.is-morning { background: radial-gradient(60% 90% at 88% 112%, rgba(255,196,140,.55), transparent 70%), linear-gradient(165deg, #2b3865 0%, #59588f 55%, #b9738a 100%); --cl-top: #fff1e2; --cl-bot: #dcb7c8; }
+.hm-hero.is-afternoon { background: radial-gradient(55% 80% at 90% -10%, rgba(255,244,190,.45), transparent 70%), linear-gradient(165deg, #1d4a86 0%, #3b7fc0 60%, #78b4de 100%); --cl-top: #ffffff; --cl-bot: #c4d6ee; }
+.hm-hero.is-evening { background: radial-gradient(60% 90% at 88% 112%, rgba(255,170,100,.6), transparent 70%), linear-gradient(165deg, #2a2150 0%, #86406e 58%, #dc8450 100%); --cl-top: #ffe6d2; --cl-bot: #eaa58c; }
+.hm-hero.is-night { background: linear-gradient(165deg, #060c22 0%, #101c46 60%, #1e3066 100%); }
+
+.hm-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; container-type: size; }
+/* Keeps the text readable: a soft dark layer on the left, over the whole sky. */
+.hm-sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,14,36,.42) 0%, rgba(8,14,36,.18) 45%, rgba(8,14,36,0) 70%); }
+.hm-hero-main, .hm-hero-actions { position: relative; z-index: 1; min-width: 0; max-width: 100%; }
+
+.hm-orb { position: absolute; right: 11%; top: 46%; width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle, #fff6d8 0 38%, #ffd08f 62%, rgba(255,208,143,0) 72%); box-shadow: 0 0 50px 10px rgba(255,200,140,.35); }
+.hm-hero.is-afternoon .hm-orb { top: 12%; background: radial-gradient(circle, #fffbe6 0 40%, #fff1b0 66%, rgba(255,241,176,0) 74%); box-shadow: 0 0 60px 14px rgba(255,244,190,.4); }
+.hm-hero.is-evening .hm-orb { top: 52%; background: radial-gradient(circle, #ffe2b0 0 38%, #ff9f5a 64%, rgba(255,159,90,0) 74%); box-shadow: 0 0 60px 14px rgba(255,150,90,.4); }
+.hm-hero.is-night .hm-orb { top: 16%; background: #eef1ff; box-shadow: 0 0 36px 6px rgba(200,212,255,.4), inset -9px -2px 0 0 rgba(30,48,102,.35); }
+
+/* Clouds cross the right half on their own slow loops, fading at both ends, so they stay off the text. */
+.hm-cloud { position: absolute; left: 0; height: auto; opacity: 0; will-change: transform, opacity; transform: translate3d(44cqw,0,0); animation: hmDrift 120s linear infinite; filter: drop-shadow(0 6px 10px rgba(20,30,70,.12)); }
+.hm-cloud.c1 { top: 6%; width: 150px; animation-duration: 130s; animation-delay: -30s; }
+.hm-cloud.c2 { top: 38%; width: 230px; animation-duration: 170s; animation-delay: -110s; }
+.hm-cloud.c3 { top: 62%; width: 100px; animation-duration: 105s; animation-delay: -60s; }
+.hm-cloud.c4 { top: 22%; width: 120px; animation-duration: 150s; animation-delay: -5s; }
+.hm-hero.is-night .hm-cloud { display: none; }
+@keyframes hmDrift { 0% { transform: translate3d(44cqw,0,0); opacity: 0; } 12% { opacity: .95; } 88% { opacity: .95; } 100% { transform: translate3d(104cqw,0,0); opacity: 0; } }
+
+.hm-stars { display: none; position: absolute; inset: 0; }
+.hm-hero.is-night .hm-stars { display: block; }
+.hm-stars::before, .hm-stars::after { content: ""; position: absolute; left: 0; top: 0; width: 2px; height: 2px; border-radius: 50%; background: #fff; animation: hmTwinkle 4s ease-in-out infinite; }
+.hm-stars::before { box-shadow: 40px 22px #fff, 130px 70px #fff, 230px 18px #fff, 330px 96px #fff, 470px 30px #fff, 590px 80px #fff, 700px 14px #fff, 820px 60px #fff, 930px 104px #fff, 1040px 26px #fff, 1160px 74px #fff, 1290px 40px #fff; }
+.hm-stars::after { animation-delay: -2s; box-shadow: 80px 90px #fff, 180px 40px #fff, 290px 112px #fff, 400px 56px #fff, 520px 110px #fff, 640px 36px #fff, 760px 96px #fff, 880px 22px #fff, 990px 72px #fff, 1100px 110px #fff, 1220px 20px #fff, 1340px 88px #fff; }
+@keyframes hmTwinkle { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+
+.hm-shoot { display: none; position: absolute; width: 90px; height: 2px; border-radius: 2px; opacity: 0; background: linear-gradient(90deg, rgba(255,255,255,0), #fff); transform: rotate(26deg); will-change: transform, opacity; }
+.hm-hero.is-night .hm-shoot { display: block; animation: hmShoot 11s linear infinite; }
+.hm-hero.is-night .hm-shoot.s1 { left: 48%; top: 10%; animation-delay: -2s; }
+.hm-hero.is-night .hm-shoot.s2 { left: 70%; top: 26%; animation-duration: 15s; animation-delay: -9s; }
+.hm-hero.is-night .hm-shoot.s3 { left: 30%; top: 36%; animation-duration: 19s; animation-delay: -14s; }
+@keyframes hmShoot { 0% { opacity: 0; transform: translate3d(0,0,0) rotate(26deg); } 2% { opacity: 1; } 7% { opacity: 0; transform: translate3d(240px,117px,0) rotate(26deg); } 100% { opacity: 0; transform: translate3d(240px,117px,0) rotate(26deg); } }
+
+.hm-rainbow { display: none; position: absolute; right: -14%; top: -52px; width: 560px; height: 560px; border-radius: 50%; opacity: 0; background: radial-gradient(circle closest-side, transparent 0 57%, rgba(255,96,96,.5) 57% 59%, rgba(255,168,64,.5) 59% 61%, rgba(255,230,90,.45) 61% 63%, rgba(110,208,124,.45) 63% 65%, rgba(92,170,255,.5) 65% 67%, rgba(150,112,232,.5) 67% 69%, transparent 69%); animation: hmRainbow 60s ease-in-out infinite; }
+.hm-hero.is-afternoon .hm-rainbow { display: block; }
+@keyframes hmRainbow { 0%, 12% { opacity: 0; } 28%, 62% { opacity: .7; } 80%, 100% { opacity: 0; } }
+
+.hm-hero-date { font-size: 12px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: rgba(255,255,255,.82); overflow-wrap: anywhere; }
+.hm-hero h1 { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: 24px; font-weight: 650; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.hm-hero-badge { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.16); }
+.hm-hero-badge svg { width: 19px; height: 19px; }
+/* The typed line never changes the banner's height. */
+.hm-hero-line { min-height: 1.7em; margin-top: 4px; font-size: 16px; font-weight: 500; letter-spacing: .005em; color: rgba(255,255,255,.92); text-shadow: 0 1px 10px rgba(8,14,36,.45); overflow-wrap: anywhere; transition: opacity .6s ease; }
+.hm-hero-line.is-fading { opacity: 0; }
+.hm-caret { display: inline-block; width: 2px; height: 1em; margin-left: 3px; vertical-align: middle; border-radius: 1px; background: rgba(255,255,255,.85); animation: hmBlink 1s steps(2) infinite; }
+@keyframes hmBlink { 50% { opacity: 0; } }
+.hm-mile { display: grid; gap: 4px; margin-top: 8px; font-size: 13px; color: rgba(255,255,255,.86); }
+.hm-mile li { display: flex; align-items: center; gap: 7px; overflow-wrap: anywhere; }
+.hm-mile svg { flex: none; width: 15px; height: 15px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-cloud, .hm-stars::before, .hm-stars::after, .hm-rainbow { animation: none; }
+  .hm-cloud { opacity: .9; transform: translate3d(60cqw,0,0); }
+  .hm-rainbow { opacity: .5; }
+  .hm-hero.is-night .hm-shoot, .hm-caret { display: none; }
+}
+
+/* On a phone the text is as wide as the banner, so the sun, moon and clouds get a strip of their own above it.
+ * A long line takes two rows, so room is kept for two. */
+@media (max-width: 639px) {
+  .hm-hero { padding: 76px 16px 20px; }
+  .hm-hero[class] .hm-orb { top: 14px; right: 8%; width: 44px; height: 44px; }
+  .hm-cloud.c1 { top: 8px; width: 90px; }
+  .hm-cloud.c4 { top: 26px; width: 70px; }
+  .hm-cloud.c2, .hm-cloud.c3 { display: none; }
+  .hm-hero-line { min-height: 3.4em; }
+}

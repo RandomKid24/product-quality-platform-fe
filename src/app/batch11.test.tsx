@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
 import * as b from '@/test/batch10'
 import { sheet } from '@/test/dsr'
-import { home } from '@/test/home'
 import { noNotices } from '@/test/inbox'
 import { open, server, type Answer } from '@/test/server'
 import { permissionsFor, signedIn } from '@/test/session'
@@ -112,16 +111,7 @@ describe('product tabs', () => {
   })
 })
 
-describe('home and DSR', () => {
-  test('shows today’s line and asks for a different one', async () => {
-    const api = app({ 'GET home/': [[200, home]], 'GET todos/': [[200, { results: [] }]], 'GET home/quote/': [[200, { quote: 'Rest is part of the job.' }]] })
-    open('/home')
-    expect(await screen.findByText(home.quote)).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Show another line' }))
-    expect(await screen.findByText('Rest is part of the job.')).toBeInTheDocument()
-    expect(api.sent()).toContain(`GET home/quote/?current=${encodeURIComponent(home.quote)}`)
-  })
-
+describe('DSR', () => {
   test('copies the server’s summary exactly', async () => {
     const user = userEvent.setup()
     const write = vi.spyOn(navigator.clipboard, 'writeText')

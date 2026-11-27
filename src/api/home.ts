@@ -1,5 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
-import { api } from './client'
+import { useQuery } from '@tanstack/react-query'
 import { useThenRefreshBell } from './inbox'
 import type { Named, Ticket } from './tickets'
 
@@ -62,9 +61,6 @@ export interface HomeData {
   /** Owners and admins only. */
   admin: AdminHome | null
 }
-
-/** "Show another line": a different one from `current`. */
-export const useAnotherQuote = () => useMutation({ mutationFn: (current: string) => api<{ quote: string }>('GET', `/home/quote/?current=${encodeURIComponent(current)}`) })
 
 export function useHome() {
   return useQuery({ queryKey: ['home'], queryFn: useThenRefreshBell<HomeData>('/home/') })

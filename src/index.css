@@ -261,30 +261,6 @@ input:autofill:focus-visible, textarea:autofill:focus-visible, select:autofill:f
 
 @keyframes draw-x { from { clip-path: inset(-10% 100% -10% -10%) } to { clip-path: inset(-10% -10% -10% -10%) } }
 
-/* The home page's sky (src/home/Sky.tsx). A picture the user asked for: fixed colours in both themes. */
-.sky { background: linear-gradient(115deg, var(--sky-from), var(--sky-mid) 55%, var(--sky-to)); }
-.sky[data-sky='morning'] { --sky-from: #27346a; --sky-mid: #5b6fc0; --sky-to: #f4a6b8; }
-.sky[data-sky='day'] { --sky-from: #1b2f5c; --sky-mid: #33649f; --sky-to: #86bbe6; }
-.sky[data-sky='evening'] { --sky-from: #17123a; --sky-mid: #4c2a7a; --sky-to: #c2568f; }
-.sky[data-sky='night'] { --sky-from: #050816; --sky-mid: #0e1740; --sky-to: #232e6b; }
-.sky-sun { background: radial-gradient(circle, #fff 35%, #ffe9ee 70%, #ffd6e0); box-shadow: 0 0 40px 14px rgb(255 232 238 / 0.45); animation: sky-glow 6s ease-in-out infinite; }
-.sky-moon { box-shadow: inset -14px 8px 0 0 #eef2ff; filter: drop-shadow(0 0 14px rgb(199 210 254 / 0.7)); }
-.sky-cloud { animation: sky-drift 22s ease-in-out infinite alternate; filter: drop-shadow(0 6px 10px rgb(15 23 42 / 0.25)); }
-.sky-rainbow { opacity: 0.6; }
-.sky-rainbow path { stroke-dasharray: 1; animation: sky-arc 1.8s ease-out both; }
-.sky[data-sky='evening'] .sky-rainbow { opacity: 0.35; }
-.sky-star { animation: sky-twinkle 3.2s ease-in-out infinite; }
-.sky-shoot { width: 110px; height: 2px; border-radius: 2px; opacity: 0; background: linear-gradient(90deg, #fff, rgb(165 180 252 / 0.6) 30%, transparent); transform: rotate(-32deg); animation: sky-shoot linear infinite; }
-.sky-shoot::before { content: ''; position: absolute; left: 0; top: -1px; width: 4px; height: 4px; border-radius: 9999px; background: #fff; box-shadow: 0 0 10px 3px rgb(224 231 255 / 0.9); }
-@keyframes sky-drift { from { transform: translateX(-18px) } to { transform: translateX(18px) } }
-@keyframes sky-glow { 50% { box-shadow: 0 0 56px 22px rgb(255 232 238 / 0.55) } }
-@keyframes sky-arc { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
-@keyframes sky-twinkle { 50% { opacity: 0.2 } }
-@keyframes sky-shoot { 0% { opacity: 0; transform: rotate(-32deg) translateX(0) } 3% { opacity: 1 } 18% { opacity: 0; transform: rotate(-32deg) translateX(-340px) } 100% { opacity: 0; transform: rotate(-32deg) translateX(-340px) } }
-@media (prefers-reduced-motion: reduce) {
-  .sky-sun, .sky-cloud, .sky-rainbow path, .sky-star { animation: none; }
-  .sky-shoot { display: none; }
-}
 
 /* Paper is white whatever the theme (the client quote). */
 @media print {
