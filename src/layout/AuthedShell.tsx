@@ -25,6 +25,7 @@ export function AuthedShell() {
   return (
     <AppShell
       manager={company?.role === 'owner' || company?.role === 'admin'}
+      platformAdmin={session.platform_admin}
       company={
         company ? (
           <OrgSwitcher

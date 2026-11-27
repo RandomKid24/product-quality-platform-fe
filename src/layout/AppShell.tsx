@@ -1,7 +1,7 @@
 import { useLayoutEffect, type ReactNode } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { FloatingShell } from '@/components/ui/floating-shell'
-import { ReceiptIcon, BoxIcon, CalendarDaysIcon, ClipboardListIcon, BugIcon, CalculatorIcon, FileTextIcon, HeartPulseIcon, HomeIcon, MessageSquareIcon, WorkflowIcon, UsersIcon, UserIcon, ShieldCheckIcon, TicketIcon, ClockIcon, IndianRupeeIcon } from '@/components/ui/icons'
+import { ReceiptIcon, BoxIcon, CalendarDaysIcon, ClipboardListIcon, BugIcon, CalculatorIcon, FileTextIcon, HeartPulseIcon, HomeIcon, MessageSquareIcon, WorkflowIcon, UsersIcon, UserIcon, ShieldCheckIcon, TicketIcon, ClockIcon, IndianRupeeIcon, ServerIcon, PhoneIcon, MailIcon } from '@/components/ui/icons'
 
 // Add a link only when its screen is built.
 const LINKS = [
@@ -23,16 +23,22 @@ const LINKS = [
   { to: '/customer-success', label: 'Customer success', icon: <HeartPulseIcon /> },
   { to: '/team', label: 'Team', icon: <UserIcon /> },
   { to: '/reports', label: 'Reports', icon: <FileTextIcon />, managers: true },
+  { to: '/servers', label: 'Servers', icon: <ServerIcon />, managers: true },
+  // The whole system's, not one company's: only when the session says platform_admin.
+  { to: '/app-users', label: 'App users', icon: <PhoneIcon />, platform: true },
+  { to: '/settings/email', label: 'Email settings', icon: <MailIcon />, platform: true },
 ]
 
 /** `company` and `user` fill the top bar. `banner` shows above the page. `children` replaces the routed page. */
-export function AppShell({ company, user, banner, children, manager }: {
+export function AppShell({ company, user, banner, children, manager, platformAdmin }: {
   company?: ReactNode; user?: ReactNode; banner?: ReactNode; children?: ReactNode
   /** An owner or admin. Others do not see the pages only they may open; the server still answers 403. */
   manager?: boolean
+  /** May open the whole system's pages in this company. */
+  platformAdmin?: boolean
 }) {
   const { pathname } = useLocation()
-  const shown = LINKS.filter((link) => (manager ? !link.members : !link.managers))
+  const shown = LINKS.filter((link) => (manager ? !link.members : !link.managers) && (platformAdmin || !link.platform))
   const current = shown.find((link) => pathname === link.to || pathname.startsWith(`${link.to}/`))?.to
   // The page scrolls inside the shell, not the window, so a new page has to be sent to the top here.
   // Only the path counts: filtering or paging a list keeps its place.

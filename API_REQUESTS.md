@@ -118,3 +118,7 @@ Owners and admins can add to a colleague's sheet, but the server accepts only pr
 ## 19. Payslip explanation: late events are untyped and dated differently
 - The schema has `calc.events` as plain objects. React reads `date, day_label, check_in, shift_start, rule, late_minutes, band, amount, currency, reason`, as seen from the server, with each one optional. Please type them.
 - `reason` writes the date as `2026-10-02`. React builds its line from `check_in`, `shift_start` and `late_minutes` instead, and shows `reason` only when those are missing.
+
+## 20. App users: a permanent delete leaves no record of who did it
+`POST app-users/<id>/purge/` goes through `staff.act`, which returns right after `user.delete()`, before `log_event`. Revoke, restore, sign out and delete each add an event; purge adds none (checked on a copy of the database). The website shares the code.
+- Record who purged whom and when, somewhere that outlives the user row.

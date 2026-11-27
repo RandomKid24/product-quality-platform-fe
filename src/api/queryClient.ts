@@ -3,6 +3,8 @@ import { ApiError, isStatus } from './client'
 
 export const SESSION_KEY = ['session']
 export const NOTICE_KEY = ['notice']
+/** The first part of every key that holds app users, saved cards or email settings. */
+export const PRIVATE_KEY = 'private'
 
 export function createQueryClient() {
   // The server says "no_workspace" only once, so keep its message for the login page.

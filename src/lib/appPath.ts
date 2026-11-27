@@ -1,4 +1,5 @@
 const ID = '(\\d{1,15})'
+const UUID = '([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})'
 
 /** Old website path to a screen here. `$1` is the id (or report key) in the path. */
 const PATHS: [string, string][] = [
@@ -52,6 +53,13 @@ const PATHS: [string, string][] = [
   ['/dsr/', '/dsr/log'],
   ['/dsr/day/', '/dsr'],
   ['/notifications/', '/notifications'],
+  ['/app-users/', '/app-users'],
+  ['/app-users/cards/', '/app-users/cards'],
+  [`/app-users/cards/${UUID}/`, '/app-users/cards/$1'],
+  ['/app-users/scan-quality/', '/app-users/scan-quality'],
+  [`/app-users/${UUID}/`, '/app-users/$1'],
+  ['/settings/email/', '/settings/email'],
+  ['/servers/', '/servers'],
 ]
 const RULES = PATHS.map(([from, to]) => [new RegExp(`^${from}$`), to] as const)
 

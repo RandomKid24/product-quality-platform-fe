@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, isStatus } from './client'
-import { SESSION_KEY } from './queryClient'
+import { PRIVATE_KEY, SESSION_KEY } from './queryClient'
 
 // Shapes as returned by the backend: apps/webapi/session.py (GET /api/web/v1/schema/).
 export type Role = 'owner' | 'admin' | 'developer' | 'support' | 'viewer'
@@ -14,6 +14,8 @@ export interface Session {
   /** null for a staff user with no company. */
   company: Company | null
   companies: Company[]
+  /** May open app users, saved cards, scan quality and email settings in the active company. */
+  platform_admin: boolean
 }
 export interface LoginDetails {
   username: string
@@ -68,6 +70,8 @@ export function useSwitchCompany(onSwitched: () => void) {
   return useMutation({
     mutationFn: (companyId: number) => api<Session>('POST', '/session/company/', { company_id: companyId }),
     onSuccess: (session) => {
+      // Private data is dropped, not asked for again: opening saved cards is written to an access log.
+      client.removeQueries({ queryKey: [PRIVATE_KEY] })
       client.setQueryData(SESSION_KEY, session)
       // Everything else belongs to the old company.
       void client.resetQueries({ predicate: (query) => query.queryKey[0] !== SESSION_KEY[0] })

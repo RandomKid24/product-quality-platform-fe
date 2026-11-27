@@ -50,6 +50,13 @@ import { RouteError } from '@/pages/RouteError'
 import { TicketDetail } from '@/pages/TicketDetail'
 import { EditTicket, NewTicket } from '@/pages/TicketForm'
 import { Tickets } from '@/pages/Tickets'
+import { AppUsers } from '@/pages/AppUsers'
+import { AppUserDetail } from '@/pages/AppUserDetail'
+import { CardPage, Cards } from '@/pages/Cards'
+import { ScanQuality } from '@/pages/ScanQuality'
+import { EmailSettings } from '@/pages/EmailSettings'
+import { Servers } from '@/pages/Servers'
+import { PlatformOnly } from '@/platform/parts'
 import { RequireAuth } from './RequireAuth'
 
 export const routes: RouteObject[] = [
@@ -94,6 +101,18 @@ export const routes: RouteObject[] = [
                   { path: '/expenses', element: <Expenses /> },
                   { path: '/expenses/new', element: <NewExpense /> },
                   { path: '/expenses/:id', element: <ExpenseDetail /> },
+                  {
+                    element: <PlatformOnly />,
+                    children: [
+                      { path: '/app-users', element: <AppUsers /> },
+                      { path: '/app-users/cards', element: <Cards /> },
+                      { path: '/app-users/cards/:id', element: <CardPage /> },
+                      { path: '/app-users/scan-quality', element: <ScanQuality /> },
+                      { path: '/app-users/:id', element: <AppUserDetail /> },
+                      { path: '/settings/email', element: <EmailSettings /> },
+                    ],
+                  },
+                  { path: '/servers', element: <Servers /> },
                   { path: '/errors', element: <Errors /> },
                   { path: '/errors/:id', element: <ErrorDetail /> },
                   { path: '/tickets', element: <Tickets /> },
