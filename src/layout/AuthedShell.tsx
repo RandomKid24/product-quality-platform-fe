@@ -45,9 +45,9 @@ export function AuthedShell() {
             />
           ) : null
         }
+        search={company ? <Search /> : null}
         user={
           <>
-            {company && <Search />}
             {company && <Bell key={company.id} />}
             <UserMenu
               name={user.name}

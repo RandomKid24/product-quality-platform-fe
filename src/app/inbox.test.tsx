@@ -19,7 +19,7 @@ describe('search', () => {
   test('opens with Ctrl+K, asks the server and opens a result by kind and id', async () => {
     const api = app({ 'GET search/?q=': [[200, { groups: [] }]], 'GET search/?q=pay': [[200, found]] })
     const router = open('/profile')
-    await screen.findByRole('button', { name: 'Search' })
+    await screen.findByRole('button', { name: 'Search or jump to a page' })
     await userEvent.keyboard('{Control>}k{/Control}')
     const box = await screen.findByRole('dialog', { name: 'Search' })
     await userEvent.type(within(box).getByRole('combobox'), 'pay')
@@ -35,7 +35,7 @@ describe('search', () => {
   test('never makes a dead link', async () => {
     app({ 'GET search/?q=': [[200, found]] })
     open('/profile')
-    await userEvent.click(await screen.findByRole('button', { name: 'Search' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Search or jump to a page' }))
     const box = await screen.findByRole('dialog', { name: 'Search' })
     expect(await within(box).findByRole('option', { name: /Build box/ })).toHaveAttribute('aria-disabled', 'true')
     expect(within(box).getByRole('option', { name: /Dev One/ })).not.toHaveAttribute('aria-disabled', 'true')
@@ -49,7 +49,7 @@ describe('search', () => {
   test('says when nothing matches or the server refuses', async () => {
     app({ 'GET search/?q=': [[429, { message: 'Too many requests.' }]], 'GET search/?q=zz': [[200, { groups: [] }]] })
     open('/profile')
-    await userEvent.click(await screen.findByRole('button', { name: 'Search' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Search or jump to a page' }))
     expect(await screen.findByText('Too many requests.')).toBeInTheDocument()
     await userEvent.type(screen.getByRole('combobox'), 'zz')
     expect(await screen.findByText('Nothing found.')).toBeInTheDocument()

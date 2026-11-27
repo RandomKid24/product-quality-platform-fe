@@ -99,14 +99,15 @@ export interface FloatingShellProps {
   sections: FloatingNavSection[];
   /** `to` of the item for the page being shown. */
   current?: string;
-  /** Left and right of the top row. The theme toggle sits before `actions`. */
+  /** Left, middle and right of the top row. The theme toggle sits before `actions`. */
   lead?: React.ReactNode;
+  search?: React.ReactNode;
   actions?: React.ReactNode;
   children: React.ReactNode;
 }
 
 /** The menu floats beside the page. The sidebar folds to icons, and becomes a drawer on phones. */
-export function FloatingShell({ brand, sections, current, lead, actions, children }: FloatingShellProps) {
+export function FloatingShell({ brand, sections, current, lead, search, actions, children }: FloatingShellProps) {
   const [collapsed, setCollapsed] = React.useState(false);
   const [drawer, setDrawer] = React.useState(false);
   const brandBlock = (small?: boolean) => (
@@ -142,10 +143,13 @@ export function FloatingShell({ brand, sections, current, lead, actions, childre
             </SheetContent>
           </Sheet>
           <div className="min-w-0">{lead}</div>
-          <div className="ml-auto flex min-w-0 items-center gap-2"><ThemeToggle />{actions}</div>
+          {/* Beside the buttons on a narrow screen; in the middle of the row on a wide one. */}
+          <div className="ml-auto flex justify-end lg:min-w-0 lg:flex-1 lg:justify-center lg:px-3">{search}</div>
+          <div className="flex min-w-0 items-center gap-2"><ThemeToggle />{actions}</div>
         </header>
         <main id="content" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto rounded-2xl p-2 outline-none nav:p-3 min-[1280px]:p-6">
-          {children}
+          {/* Every page sits in the middle, however wide the screen is. */}
+          <div className="mx-auto w-full max-w-7xl">{children}</div>
         </main>
       </div>
     </div>

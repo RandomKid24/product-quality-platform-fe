@@ -39,7 +39,7 @@ function Results({ close }: { close: () => void }) {
   }
   return (
     <>
-      <CommandInput value={text} onValueChange={setText} maxLength={140} placeholder="Search errors, products and more" aria-label="Search" />
+      <CommandInput value={text} onValueChange={setText} maxLength={140} placeholder="Search or jump to a page" aria-label="Search" />
       <p aria-live="polite" className="px-4 text-xs text-muted-foreground empty:hidden">
         {waiting ? <span className="block py-2">Searching…</span> : !search.isError && groups.length === 0 ? <span className="block py-6 text-center text-sm">Nothing found.</span> : null}
       </p>
@@ -56,7 +56,7 @@ function Results({ close }: { close: () => void }) {
   )
 }
 
-/** The button in the top bar, and Ctrl+K or Cmd+K from anywhere. */
+/** The bar in the middle of the top row, and Ctrl+K or Cmd+K from anywhere. */
 export function Search() {
   const [open, setOpen] = useState(false)
   useEffect(() => {
@@ -70,8 +70,12 @@ export function Search() {
   }, [])
   return (
     <>
-      <Button variant="ghost" size="icon-sm" aria-label="Search" aria-keyshortcuts="Control+K Meta+K" title="Search (Ctrl+K)" className="pointer-coarse:size-11" onClick={() => setOpen(true)}>
+      {/* An icon on a narrow screen; from there up, the bar from befui's floating shell. */}
+      <Button variant="ghost" size="icon-sm" aria-label="Search or jump to a page" aria-keyshortcuts="Control+K Meta+K" onClick={() => setOpen(true)}
+        className="pointer-coarse:size-11 lg:w-full lg:max-w-md lg:justify-start lg:gap-2.5 lg:rounded-xl lg:border lg:bg-card lg:px-3 lg:font-normal lg:text-muted-foreground lg:shadow-sm">
         <SearchIcon />
+        <span aria-hidden className="mr-auto hidden truncate lg:inline">Search or jump to a page</span>
+        <kbd aria-hidden className="hidden rounded-md border px-1.5 font-mono text-[11px] lg:inline">⌘K</kbd>
       </Button>
       <CommandDialog open={open} onOpenChange={setOpen} label="Search" shouldFilter={false}>
         <Results close={() => setOpen(false)} />

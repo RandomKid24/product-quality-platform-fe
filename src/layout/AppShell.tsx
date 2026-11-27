@@ -76,8 +76,8 @@ function menu({ manager, platformAdmin }: Who): FloatingNavSection[] {
 }
 
 /** `company` and `user` fill the top bar. `banner` shows above the page. `children` replaces the routed page. */
-export function AppShell({ company, user, banner, children, manager, platformAdmin }: {
-  company?: ReactNode; user?: ReactNode; banner?: ReactNode; children?: ReactNode
+export function AppShell({ company, search, user, banner, children, manager, platformAdmin }: {
+  company?: ReactNode; search?: ReactNode; user?: ReactNode; banner?: ReactNode; children?: ReactNode
   /** An owner or admin. Others do not see the pages only they may open; the server still answers 403. */
   manager?: boolean
   /** May open the whole system's pages in this company. */
@@ -97,7 +97,7 @@ export function AppShell({ company, user, banner, children, manager, platformAdm
     if (main) main.scrollTop = 0
   }, [pathname])
   return (
-    <FloatingShell brand={{ name: 'PQ Platform', mark: <ShieldCheckIcon /> }} sections={sections} current={current} lead={company} actions={user}>
+    <FloatingShell brand={{ name: 'PQ Platform', mark: <ShieldCheckIcon /> }} sections={sections} current={current} lead={company} search={search} actions={user}>
       {banner}
       {children ?? <Outlet />}
     </FloatingShell>
