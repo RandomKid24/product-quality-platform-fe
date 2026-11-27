@@ -20,7 +20,7 @@ export const isStatus = (error: unknown, ...statuses: number[]) =>
 // Read on every call: Django changes the token at login.
 const csrfToken = () => document.cookie.match(/(?:^|;\s*)csrftoken=([^;]*)/)?.[1] ?? ''
 
-type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 export async function api<T>(method: Method, path: string, body?: unknown, { retry = true } = {}): Promise<T> {
   try {

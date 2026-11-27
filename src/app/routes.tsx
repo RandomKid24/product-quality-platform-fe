@@ -31,6 +31,15 @@ import { Leave } from '@/pages/Leave'
 import { LeaveApprovals } from '@/pages/LeaveApprovals'
 import { LeaveCalendar } from '@/pages/LeaveCalendar'
 import { LeavePolicies } from '@/pages/LeavePolicies'
+import { Attendance } from '@/pages/Attendance'
+import { AttendanceCorrections } from '@/pages/AttendanceCorrections'
+import { AttendanceTeam } from '@/pages/AttendanceTeam'
+import { Timesheet, TimesheetPerson } from '@/pages/Timesheet'
+import { PayRun, PayRuns } from '@/pages/PayRuns'
+import { PayPreview } from '@/pages/PayPreview'
+import { MyPayslips, PayslipPage } from '@/pages/Payslips'
+import { Holidays } from '@/pages/Holidays'
+import { Salaries } from '@/pages/Salaries'
 import { Dsr } from '@/pages/Dsr'
 import { DsrLog } from '@/pages/DsrLog'
 import { Login } from '@/pages/Login'
@@ -63,6 +72,19 @@ export const routes: RouteObject[] = [
                   { path: '/home', element: <Home /> },
                   { path: '/profile', element: <Profile /> },
                   { path: '/notifications', element: <Notifications /> },
+                  { path: '/attendance', element: <Attendance /> },
+                  { path: '/attendance/corrections', element: <AttendanceCorrections /> },
+                  { path: '/attendance/team', element: <AttendanceTeam /> },
+                  { path: '/attendance/timesheet', element: <Timesheet /> },
+                  { path: '/attendance/timesheet/:userId', element: <TimesheetPerson /> },
+                  { path: '/payroll', element: <PayRuns /> },
+                  { path: '/payroll/preview', element: <PayPreview /> },
+                  { path: '/payroll/runs/:id', element: <PayRun /> },
+                  { path: '/payroll/payslips/:id', element: <PayslipPage /> },
+                  { path: '/payroll/me', element: <MyPayslips /> },
+                  { path: '/payroll/me/:id', element: <PayslipPage own /> },
+                  { path: '/payroll/holidays', element: <Holidays /> },
+                  { path: '/payroll/profiles', element: <Salaries /> },
                   { path: '/dsr', element: <Dsr /> },
                   { path: '/dsr/log', element: <DsrLog /> },
                   { path: '/leave', element: <Leave /> },

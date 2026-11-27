@@ -37,11 +37,13 @@ describe('search', () => {
     open('/profile')
     await userEvent.click(await screen.findByRole('button', { name: 'Search' }))
     const box = await screen.findByRole('dialog', { name: 'Search' })
-    expect(await within(box).findByRole('option', { name: /Dev One/ })).toHaveAttribute('aria-disabled', 'true')
+    expect(await within(box).findByRole('option', { name: /Build box/ })).toHaveAttribute('aria-disabled', 'true')
+    expect(within(box).getByRole('option', { name: /Dev One/ })).not.toHaveAttribute('aria-disabled', 'true')
     expect(within(box).getByText('My leave', { selector: '[cmdk-group-heading]' })).toBeInTheDocument()
     expect(within(box).getByText('Team leave')).toBeInTheDocument()
     expect(within(box).getByRole('option', { name: /^Team\s*Page/ })).not.toHaveAttribute('aria-disabled', 'true')
-    expect(within(box).queryByRole('option', { name: /Payroll runs/ })).not.toBeInTheDocument()
+    expect(within(box).getByRole('option', { name: /Payroll runs/ })).not.toHaveAttribute('aria-disabled', 'true')
+    expect(within(box).queryByRole('option', { name: /Server list/ })).not.toBeInTheDocument()
   })
 
   test('says when nothing matches or the server refuses', async () => {

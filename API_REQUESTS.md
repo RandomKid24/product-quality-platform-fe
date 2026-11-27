@@ -109,3 +109,12 @@ The website's quote page (`templates/costing/quote.html`) shows more than the AP
 ## 17. DSR for a colleague: their product list is missing
 Owners and admins can add to a colleague's sheet, but the server accepts only products **that person** can open, and no endpoint lists them. React offers your own products; a refused one shows the server's field error.
 - For example `GET dsr/products/?user_id=`, or `products[]` on the day sheet.
+
+## 18. Payroll salaries: the "latest" rate may not be the current one
+`GET payroll/profiles/` sends `profile` as the latest rate even when it starts in the future (after adding a raise dated 1 Jan 2027, it is the 2027 rate today). `estimate` belongs to the running cycle and has no `currency`.
+- Send the rate in force now (for example `current_profile`) and `estimate.currency`.
+- Until then React says "starting <date>" for a future rate, and shows the estimate in that row's latest currency, which would be wrong if a future raise changed currency.
+
+## 19. Payslip explanation: late events are untyped and dated differently
+- The schema has `calc.events` as plain objects. React reads `date, day_label, check_in, shift_start, rule, late_minutes, band, amount, currency, reason`, as seen from the server, with each one optional. Please type them.
+- `reason` writes the date as `2026-10-02`. React builds its line from `check_in`, `shift_start` and `late_minutes` instead, and shows `reason` only when those are missing.

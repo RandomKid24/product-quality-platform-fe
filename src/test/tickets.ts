@@ -10,6 +10,7 @@ export const meta = {
   dsr_categories: [{ value: 'ticket', label: 'Ticket' }, { value: 'meeting', label: 'Meeting' }, { value: 'other', label: 'Other' }],
   dsr_statuses: [{ value: 'completed', label: 'Completed' }, { value: 'in_progress', label: 'In Progress' }, { value: 'blocked', label: 'Blocked' }],
   leave_statuses: [{ value: 'pending', label: 'Pending' }, { value: 'approved', label: 'Approved' }, { value: 'rejected', label: 'Rejected' }, { value: 'cancelled', label: 'Cancelled' }],
+  correction_statuses: [{ value: 'pending', label: 'Pending' }, { value: 'approved', label: 'Approved' }, { value: 'rejected', label: 'Rejected' }, { value: 'cancelled', label: 'Cancelled' }],
   expense_categories: [{ value: 'tea', label: 'Tea' }, { value: 'trip', label: 'Trip' }, { value: 'other', label: 'Other' }],
   lead_statuses: [['generated', 'Lead generated'], ['req_gathering', 'Requirement gathering'], ['estimation', 'Estimation'], ['quote_sent', 'Quotation sent'], ['won', 'Won'], ['lost', 'Lost']].map(([value, label]) => ({ value: value!, label: label! })),
   survey_types: [{ value: 'nps', label: 'Net Promoter Score' }, { value: 'csat', label: 'Customer Satisfaction' }, { value: 'ces', label: 'Customer Effort Score' }],

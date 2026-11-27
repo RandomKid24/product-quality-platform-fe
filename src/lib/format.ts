@@ -27,6 +27,9 @@ export function formatMoney(text: string) {
   return `${sign}₹${head && `${head},`}${whole.slice(-3)}${rest}`
 }
 
+/** Pay in its own currency. Rupees are grouped the Indian way; other currencies show their code and the text as sent. */
+export const formatPay = (text: string, currency = 'INR') => (currency === 'INR' ? formatMoney(text) : `${currency} ${text}`)
+
 /** The value a date and time field needs, in India time (always +5:30). The server reads it back as India time. */
 export const toIndiaInput = (iso: string) => new Date(Date.parse(iso) + 330 * 60_000).toISOString().slice(0, 16)
 

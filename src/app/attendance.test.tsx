@@ -1,0 +1,137 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, test } from 'vitest'
+import { corrections, dev, mine, record, teamDay } from '@/test/attendance'
+import { open, server, type Answer } from '@/test/server'
+import { signedIn } from '@/test/session'
+import { meta } from '@/test/tickets'
+
+const member = { ...signedIn, company: { id: 1, name: 'Acme Corp', role: 'developer' as const } }
+const app = (more: Record<string, Answer[]> = {}) =>
+  server({ 'GET session/': [[200, signedIn]], 'GET meta/': [[200, meta]], 'GET notifications/': [[404, {}]], 'GET attendance/me/': [[200, mine]], ...more })
+const nav = () => screen.getByRole('navigation', { name: 'Attendance pages' })
+
+describe('my attendance', () => {
+  test('punches with the note and shows what the server said', async () => {
+    const s = app({ 'POST attendance/punch/': [[200, { action: 'checked_in', message: 'Checked in at 10:02 am.', today: record }]] })
+    const user = userEvent.setup()
+    open('/attendance')
+    await user.type(await screen.findByLabelText('Note (optional)'), 'From home')
+    await user.click(screen.getByRole('button', { name: 'Check in' }))
+    expect(await screen.findByText('Checked in at 10:02 am.')).toBeInTheDocument()
+    expect(s.bodyOf('POST attendance/punch/')).toEqual({ notes: 'From home' })
+    expect(screen.getByRole('listitem', { name: '26 Nov 2026' })).toHaveTextContent('in 10:20 am, out 7:00 pm')
+  })
+
+  test('a punch that changed nothing still says why', async () => {
+    app({ 'POST attendance/punch/': [[200, { action: 'too_soon', message: 'You just checked in.', today: record }]] })
+    const user = userEvent.setup()
+    open('/attendance')
+    await user.click(await screen.findByRole('button', { name: 'Check in' }))
+    expect(await screen.findByText('You just checked in.')).toBeInTheDocument()
+  })
+
+  test("a colleague's page has no punch button, and an owner can edit it", async () => {
+    app({ 'GET attendance/me/': [[200, { ...mine, person: dev, can_punch: false, missing_checkouts: [] }]] })
+    open('/attendance?user_id=42')
+    await screen.findByRole('heading', { name: 'Dev Rao' })
+    expect(screen.queryByRole('button', { name: /Check (in|out)/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Edit 26 Nov 2026' })).toBeInTheDocument()
+  })
+
+  test('a member sees no team pages', async () => {
+    app({ 'GET session/': [[200, member]] })
+    open('/attendance')
+    await screen.findByRole('listitem', { name: '26 Nov 2026' })
+    expect(within(nav()).queryByRole('link', { name: 'Team' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Payslips' })).toHaveAttribute('href', '/payroll/me')
+    expect(screen.queryByRole('link', { name: 'Payroll' })).not.toBeInTheDocument()
+  })
+
+  test('a member who opens the team page sees why not', async () => {
+    app({ 'GET session/': [[200, member]], 'GET attendance/team/': [[403, { code: 'forbidden', message: 'Only owners and admins can do this.' }]] })
+    open('/attendance/team')
+    expect(await screen.findByText('Only owners and admins can do this.')).toBeInTheDocument()
+  })
+})
+
+describe('corrections', () => {
+  test('asks with plain times, and shows a refusal as written', async () => {
+    const s = app({ 'GET attendance/corrections/': [[200, { ...corrections, pending: [] }]], 'POST attendance/corrections/': [[400, { code: 'invalid', message: 'You already have a request for that day.' }]] })
+    const user = userEvent.setup()
+    open('/attendance/corrections')
+    await user.click(await screen.findByRole('button', { name: 'Ask for a correction' }))
+    const dialog = screen.getByRole('dialog')
+    await user.type(within(dialog).getByLabelText('Check-in'), '10:00')
+    await user.type(within(dialog).getByLabelText('Reason'), 'Forgot')
+    await user.click(within(dialog).getByRole('button', { name: 'Send request' }))
+    expect(await within(dialog).findByText('You already have a request for that day.')).toBeInTheDocument()
+    expect(s.bodyOf('POST attendance/corrections/')).toMatchObject({ check_in: '10:00', check_out: '', out_next_day: false, reason: 'Forgot' })
+  })
+
+  test('approving one already decided shows the message, closes and reloads', async () => {
+    const s = app({ 'GET attendance/corrections/': [[200, corrections], [200, { ...corrections, pending: [] }]], 'POST attendance/corrections/5/approve/': [[409, { code: 'conflict', message: 'That request has already been dealt with.' }]] })
+    const user = userEvent.setup()
+    open('/attendance/corrections')
+    expect(await screen.findByText('<b>forgot</b>')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Approve' }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Approve' }))
+    expect(await screen.findByText('That request has already been dealt with.')).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(await screen.findByText('Nothing is waiting')).toBeInTheDocument()
+    expect(s.sent().filter((call) => call === 'GET attendance/corrections/')).toHaveLength(2)
+  })
+
+  test('no decide buttons when the server says you cannot', async () => {
+    app({ 'GET attendance/corrections/': [[200, { ...corrections, pending: [{ ...corrections.pending[0], can_decide: false }] }]] })
+    open('/attendance/corrections')
+    expect(await screen.findByText('Another owner or admin has to decide this.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()
+  })
+})
+
+describe('editing a day', () => {
+  const edit = async () => {
+    const user = userEvent.setup()
+    open('/attendance/team?date=2026-11-26')
+    await user.click(await screen.findByRole('button', { name: "Edit Dev Rao's day" }))
+    const dialog = screen.getByRole('dialog')
+    await within(dialog).findByLabelText('Check-in')
+    return { user, dialog }
+  }
+  const answers = { 'GET attendance/team/': [[200, teamDay]] as Answer[], 'GET attendance/records/7/': [[200, record]] as Answer[], 'PATCH attendance/records/7/': [[200, record]] as Answer[] }
+
+  test('fills in office time and sends only what changed', async () => {
+    const s = app(answers)
+    const { user, dialog } = await edit()
+    expect(within(dialog).getByLabelText('Check-in')).toHaveValue('2026-11-26T10:20')
+    await user.type(within(dialog).getByLabelText('Notes'), 'Badge broke')
+    await user.click(within(dialog).getByRole('button', { name: 'Save changes' }))
+    await waitFor(() => expect(s.sent()).toContain('PATCH attendance/records/7/'))
+    expect(s.bodyOf('PATCH attendance/records/7/')).toEqual({ notes: 'Badge broke' })
+  })
+
+  test('asks before clearing a time', async () => {
+    const s = app(answers)
+    const { user, dialog } = await edit()
+    await user.clear(within(dialog).getByLabelText('Check-out'))
+    await user.click(within(dialog).getByRole('button', { name: 'Save changes' }))
+    expect(await within(dialog).findByText(/removes the check-out time/)).toBeInTheDocument()
+    expect(s.sent()).not.toContain('PATCH attendance/records/7/')
+    await user.click(within(dialog).getByRole('button', { name: 'Clear and save' }))
+    await waitFor(() => expect(s.sent()).toContain('PATCH attendance/records/7/'))
+    expect(s.bodyOf('PATCH attendance/records/7/')).toEqual({ check_out: '' })
+  })
+
+  test('adds a missing day, with the server message under its box', async () => {
+    const s = app({ 'GET attendance/team/': [[200, teamDay]], 'POST attendance/records/': [[400, { code: 'invalid', message: 'Say why you are adding this day.', fields: { notes: ['Say why you are adding this day.'] } }]] })
+    const user = userEvent.setup()
+    open('/attendance/team?date=2026-11-26')
+    await user.click(await screen.findByRole('button', { name: "Add owner's day" }))
+    const dialog = screen.getByRole('dialog')
+    await user.type(within(dialog).getByLabelText('Check-in'), '2026-11-26T10:00')
+    await user.click(within(dialog).getByRole('button', { name: 'Add day' }))
+    expect(await within(dialog).findByText('Say why you are adding this day.')).toBeInTheDocument()
+    expect(s.bodyOf('POST attendance/records/')).toEqual({ user_id: 1, date: '2026-11-26', check_in: '2026-11-26T10:00', notes: '' })
+  })
+})

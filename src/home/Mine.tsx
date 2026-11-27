@@ -30,6 +30,7 @@ export function Today({ data }: { data: HomeData }) {
         <p className="text-sm">{dsr.logged} of {dsr.basis} in your DSR</p>
         <Meter percent={dsr.percent} low={dsr.state === 'low'} />
       </div>
+      <p><Link to="/attendance" className={MORE}>{a.check_in && !a.check_out ? 'Check out' : 'My attendance'}</Link></p>
       <p className="text-xs text-muted-foreground">{a.month_label}: {a.present_days} days present, {formatMinutes(a.worked_minutes)} worked</p>
     </Card>
   )

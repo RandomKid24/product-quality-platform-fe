@@ -20,6 +20,8 @@ export function resultPath(kind: string, item: SearchItem): string | null {
   if (kind === 'notifications') return appPath(item.url) ?? '/notifications'
   // Your own leave and the team's share a kind: the link says which screen.
   if (kind === 'leave') return appPath(item.url)
+  // These link to a day, a person's month or the corrections list, so follow the link.
+  if (kind === 'corrections' || kind === 'people') return appPath(item.url) ?? null
   // A person's id is a user id; the team screens need a membership id.
   return item.id === null ? null : (BY_KIND[kind]?.(item.id) ?? null)
 }

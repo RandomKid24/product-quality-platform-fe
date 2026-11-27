@@ -36,15 +36,32 @@ const PATHS: [string, string][] = [
   ['/leave/approvals/', '/leave/approvals'],
   ['/leave/calendar/', '/leave/calendar'],
   ['/leave/policies/', '/leave/policies'],
+  ['/attendance/', '/attendance'],
+  ['/attendance/corrections/', '/attendance/corrections'],
+  ['/attendance/team/', '/attendance/team'],
+  ['/attendance/timesheet/', '/attendance/timesheet'],
+  [`/attendance/timesheet/${ID}/`, '/attendance/timesheet/$1'],
+  ['/payroll/', '/payroll'],
+  ['/payroll/preview/', '/payroll/preview'],
+  [`/payroll/runs/${ID}/`, '/payroll/runs/$1'],
+  [`/payroll/payslips/${ID}/`, '/payroll/payslips/$1'],
+  ['/payroll/me/', '/payroll/me'],
+  [`/payroll/me/${ID}/`, '/payroll/me/$1'],
+  ['/payroll/holidays/', '/payroll/holidays'],
+  ['/payroll/profiles/', '/payroll/profiles'],
   ['/dsr/', '/dsr/log'],
   ['/dsr/day/', '/dsr'],
   ['/notifications/', '/notifications'],
 ]
 const RULES = PATHS.map(([from, to]) => [new RegExp(`^${from}$`), to] as const)
 
-/** null when that screen is not built here, so no link is made. Query strings and anchors are dropped. */
+/** null when that screen is not built here, so no link is made. Query strings and anchors are dropped, except which month and person of attendance. */
 export function appPath(url: string): string | null {
-  const path = url.split(/[?#]/)[0] ?? ''
+  const [path = '', query = ''] = (url.split('#')[0] ?? '').split('?')
   const rule = RULES.find(([pattern]) => pattern.test(path))
-  return rule ? path.replace(rule[0], rule[1]) : null
+  if (!rule) return null
+  const to = path.replace(rule[0], rule[1])
+  if (to !== '/attendance') return to
+  const kept = [...new URLSearchParams(query)].filter(([key, value]) => (key === 'month' && /^\d{4}-\d\d$/.test(value)) || (key === 'user_id' && /^\d{1,15}$/.test(value)))
+  return kept.length ? `${to}?${new URLSearchParams(kept)}` : to
 }

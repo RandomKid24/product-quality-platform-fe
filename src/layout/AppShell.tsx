@@ -1,11 +1,15 @@
 import { useLayoutEffect, type ReactNode } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { FloatingShell } from '@/components/ui/floating-shell'
-import { ReceiptIcon, BoxIcon, CalendarDaysIcon, ClipboardListIcon, BugIcon, CalculatorIcon, FileTextIcon, HeartPulseIcon, HomeIcon, MessageSquareIcon, WorkflowIcon, UsersIcon, UserIcon, ShieldCheckIcon, TicketIcon } from '@/components/ui/icons'
+import { ReceiptIcon, BoxIcon, CalendarDaysIcon, ClipboardListIcon, BugIcon, CalculatorIcon, FileTextIcon, HeartPulseIcon, HomeIcon, MessageSquareIcon, WorkflowIcon, UsersIcon, UserIcon, ShieldCheckIcon, TicketIcon, ClockIcon, IndianRupeeIcon } from '@/components/ui/icons'
 
 // Add a link only when its screen is built.
 const LINKS = [
   { to: '/home', label: 'Home', icon: <HomeIcon /> },
+  { to: '/attendance', label: 'Attendance', icon: <ClockIcon /> },
+  // One area, two names: owners and admins run payroll, everyone else reads their own payslips.
+  { to: '/payroll', label: 'Payroll', icon: <IndianRupeeIcon />, managers: true },
+  { to: '/payroll/me', label: 'Payslips', icon: <IndianRupeeIcon />, members: true },
   { to: '/dsr', label: 'DSR', icon: <ClipboardListIcon /> },
   { to: '/leave', label: 'Leave', icon: <CalendarDaysIcon /> },
   { to: '/tickets', label: 'Tickets', icon: <TicketIcon /> },
@@ -28,7 +32,8 @@ export function AppShell({ company, user, banner, children, manager }: {
   manager?: boolean
 }) {
   const { pathname } = useLocation()
-  const current = LINKS.find((link) => pathname === link.to || pathname.startsWith(`${link.to}/`))?.to
+  const shown = LINKS.filter((link) => (manager ? !link.members : !link.managers))
+  const current = shown.find((link) => pathname === link.to || pathname.startsWith(`${link.to}/`))?.to
   // The page scrolls inside the shell, not the window, so a new page has to be sent to the top here.
   // Only the path counts: filtering or paging a list keeps its place.
   useLayoutEffect(() => {
@@ -36,7 +41,7 @@ export function AppShell({ company, user, banner, children, manager }: {
     if (main) main.scrollTop = 0
   }, [pathname])
   return (
-    <FloatingShell brand={{ name: 'PQ Platform', mark: <ShieldCheckIcon /> }} items={LINKS.filter((link) => manager || !link.managers)} current={current} lead={company} actions={user}>
+    <FloatingShell brand={{ name: 'PQ Platform', mark: <ShieldCheckIcon /> }} items={shown} current={current} lead={company} actions={user}>
       {banner}
       {children ?? <Outlet />}
     </FloatingShell>
