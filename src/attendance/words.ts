@@ -25,4 +25,3 @@ export const STATE_WORDS: Record<string, string> = {
 export const stateWord = (state: string) => STATE_WORDS[state] ?? state
 
 /** Owners and admins see the team. This only picks what to show; the server still answers 403. */
-export const isManager = (role: string | undefined) => role === 'owner' || role === 'admin'

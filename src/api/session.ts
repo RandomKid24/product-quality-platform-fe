@@ -10,6 +10,25 @@ export interface Company {
   name: string
   role: Role
 }
+/** What this person may do in the active company. Show and hide by these, never by role; the server still checks. */
+export interface Permissions {
+  manage_products: boolean
+  manage_api_keys: boolean
+  manage_team: boolean
+  delete_errors: boolean
+  view_audit_log: boolean
+  view_reports: boolean
+  manage_leads: boolean
+  manage_expenses: boolean
+  manage_costing: boolean
+  manage_payroll: boolean
+  manage_attendance: boolean
+  manage_leave_policies: boolean
+  approve_leave: boolean
+  manage_servers: boolean
+  see_all_dsr: boolean
+}
+export type Permission = keyof Permissions
 export interface Session {
   user: { id: number; name: string; email: string }
   /** null for a staff user with no company. */
@@ -17,6 +36,8 @@ export interface Session {
   companies: Company[]
   /** May open app users, saved cards, scan quality and email settings in the active company. */
   platform_admin: boolean
+  /** null when there is no company. */
+  permissions: Permissions | null
 }
 export interface LoginDetails {
   username: string
@@ -34,6 +55,9 @@ export function useSession() {
     staleTime: 60_000,
   })
 }
+
+/** One permission of the active company: false until the session says yes. */
+export const useCan = (permission: Permission) => useSession().data?.permissions?.[permission] === true
 
 export function useLogin() {
   return useMutation({
@@ -84,6 +108,8 @@ export function useSwitchCompany(onSwitched: () => void) {
       client.setQueryData(SESSION_KEY, session)
       // Everything else belongs to the old company.
       void client.resetQueries({ predicate: (query) => query.queryKey[0] !== SESSION_KEY[0] })
+      // Ask once more, so the permissions are surely the new company's.
+      void client.invalidateQueries({ queryKey: SESSION_KEY })
       onSwitched()
     },
     // 404: the list of companies is out of date.

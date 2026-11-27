@@ -65,6 +65,7 @@ import { ScanQuality } from '@/pages/ScanQuality'
 import { EmailSettings } from '@/pages/EmailSettings'
 import { Servers } from '@/pages/Servers'
 import { PlatformOnly } from '@/platform/parts'
+import { Allowed } from './Allowed'
 import { RequireAuth } from './RequireAuth'
 
 export const routes: RouteObject[] = [
@@ -75,7 +76,10 @@ export const routes: RouteObject[] = [
       {
         element: <RequireAuth />,
         children: [
-          { path: '/costing/:id/quote', element: <ClientQuote /> },
+          {
+            element: <Allowed need="manage_costing" message="Only people who manage cost estimates can open this." />,
+            children: [{ path: '/costing/:id/quote', element: <ClientQuote /> }],
+          },
           {
             element: <AuthedShell />,
             children: [
@@ -89,26 +93,51 @@ export const routes: RouteObject[] = [
                   { path: '/notifications', element: <Notifications /> },
                   { path: '/attendance', element: <Attendance /> },
                   { path: '/attendance/corrections', element: <AttendanceCorrections /> },
-                  { path: '/attendance/team', element: <AttendanceTeam /> },
-                  { path: '/attendance/timesheet', element: <Timesheet /> },
-                  { path: '/attendance/timesheet/:userId', element: <TimesheetPerson /> },
-                  { path: '/payroll', element: <PayRuns /> },
-                  { path: '/payroll/preview', element: <PayPreview /> },
-                  { path: '/payroll/runs/:id', element: <PayRun /> },
-                  { path: '/payroll/payslips/:id', element: <PayslipPage /> },
+                  {
+                    element: <Allowed need="manage_attendance" message="Only people who manage attendance can open this." />,
+                    children: [
+                      { path: '/attendance/team', element: <AttendanceTeam /> },
+                      { path: '/attendance/timesheet', element: <Timesheet /> },
+                      { path: '/attendance/timesheet/:userId', element: <TimesheetPerson /> },
+                    ],
+                  },
+                  {
+                    element: <Allowed need="manage_payroll" message="Only people who manage payroll can open this." />,
+                    children: [
+                      { path: '/payroll', element: <PayRuns /> },
+                      { path: '/payroll/preview', element: <PayPreview /> },
+                      { path: '/payroll/runs/:id', element: <PayRun /> },
+                      { path: '/payroll/payslips/:id', element: <PayslipPage /> },
+                      { path: '/payroll/holidays', element: <Holidays /> },
+                      { path: '/payroll/profiles', element: <Salaries /> },
+                    ],
+                  },
                   { path: '/payroll/me', element: <MyPayslips /> },
                   { path: '/payroll/me/:id', element: <PayslipPage own /> },
-                  { path: '/payroll/holidays', element: <Holidays /> },
-                  { path: '/payroll/profiles', element: <Salaries /> },
                   { path: '/dsr', element: <Dsr /> },
                   { path: '/dsr/log', element: <DsrLog /> },
                   { path: '/leave', element: <Leave /> },
-                  { path: '/leave/approvals', element: <LeaveApprovals /> },
+                  {
+                    element: <Allowed need="approve_leave" message="Only leave approvers can open this." />,
+                    children: [
+                      { path: '/leave/approvals', element: <LeaveApprovals /> },
+                    ],
+                  },
                   { path: '/leave/calendar', element: <LeaveCalendar /> },
-                  { path: '/leave/policies', element: <LeavePolicies /> },
-                  { path: '/expenses', element: <Expenses /> },
-                  { path: '/expenses/new', element: <NewExpense /> },
-                  { path: '/expenses/:id', element: <ExpenseDetail /> },
+                  {
+                    element: <Allowed need="manage_leave_policies" message="Only people who manage leave types can open this." />,
+                    children: [
+                      { path: '/leave/policies', element: <LeavePolicies /> },
+                    ],
+                  },
+                  {
+                    element: <Allowed need="manage_expenses" message="Only people who manage expenses can open this." />,
+                    children: [
+                      { path: '/expenses', element: <Expenses /> },
+                      { path: '/expenses/new', element: <NewExpense /> },
+                      { path: '/expenses/:id', element: <ExpenseDetail /> },
+                    ],
+                  },
                   {
                     element: <PlatformOnly />,
                     children: [
@@ -120,22 +149,42 @@ export const routes: RouteObject[] = [
                       { path: '/settings/email', element: <EmailSettings /> },
                     ],
                   },
-                  { path: '/servers', element: <Servers /> },
+                  {
+                    element: <Allowed need="manage_servers" message="Only people who manage servers can open this." />,
+                    children: [
+                      { path: '/servers', element: <Servers /> },
+                    ],
+                  },
                   { path: '/errors', element: <Errors /> },
                   { path: '/errors/:id', element: <ErrorDetail /> },
                   { path: '/tickets', element: <Tickets /> },
                   { path: '/automation', element: <Rules /> },
                   { path: '/automation/new', element: <NewRule /> },
                   { path: '/automation/:id/edit', element: <EditRule /> },
-                  { path: '/leads', element: <Leads /> },
-                  { path: '/leads/new', element: <NewLead /> },
-                  { path: '/leads/website', element: <WebsiteLeads /> },
-                  { path: '/leads/:id', element: <LeadDetail /> },
-                  { path: '/costing', element: <Costing /> },
-                  { path: '/costing/new', element: <NewEstimate /> },
-                  { path: '/costing/:id', element: <EditEstimate /> },
+                  {
+                    element: <Allowed need="manage_leads" message="Only people who manage leads can open this." />,
+                    children: [
+                      { path: '/leads', element: <Leads /> },
+                      { path: '/leads/new', element: <NewLead /> },
+                      { path: '/leads/website', element: <WebsiteLeads /> },
+                      { path: '/leads/:id', element: <LeadDetail /> },
+                    ],
+                  },
+                  {
+                    element: <Allowed need="manage_costing" message="Only people who manage cost estimates can open this." />,
+                    children: [
+                      { path: '/costing', element: <Costing /> },
+                      { path: '/costing/new', element: <NewEstimate /> },
+                      { path: '/costing/:id', element: <EditEstimate /> },
+                    ],
+                  },
                   { path: '/products', element: <Products /> },
-                  { path: '/products/new', element: <NewProduct /> },
+                  {
+                    element: <Allowed need="manage_products" message="Only people who manage products can add them." />,
+                    children: [
+                      { path: '/products/new', element: <NewProduct /> },
+                    ],
+                  },
                   { path: '/products/:id', element: <ProductDetail /> },
                   { path: '/products/:id/edit', element: <EditProduct /> },
                   { path: '/products/:id/project', element: <ProductProject /> },
@@ -144,11 +193,26 @@ export const routes: RouteObject[] = [
                   { path: '/products/:id/keys', element: <ProductKeys /> },
                   { path: '/projects', element: <Projects /> },
                   { path: '/summary', element: <Summary /> },
-                  { path: '/audit', element: <Audit /> },
-                  { path: '/reports', element: <Reports /> },
-                  { path: '/reports/:key', element: <ReportPage /> },
+                  {
+                    element: <Allowed need="view_audit_log" message="Only people who may view the audit log can open this." />,
+                    children: [
+                      { path: '/audit', element: <Audit /> },
+                    ],
+                  },
+                  {
+                    element: <Allowed need="view_reports" message="Only people who may view reports can open this." />,
+                    children: [
+                      { path: '/reports', element: <Reports /> },
+                      { path: '/reports/:key', element: <ReportPage /> },
+                    ],
+                  },
                   { path: '/team', element: <Team /> },
-                  { path: '/team/new', element: <NewMember /> },
+                  {
+                    element: <Allowed need="manage_team" message="Only people who manage the team can add members." />,
+                    children: [
+                      { path: '/team/new', element: <NewMember /> },
+                    ],
+                  },
                   { path: '/team/:id', element: <MemberDetail /> },
                   { path: '/team/:id/edit', element: <EditMember /> },
                   { path: '/surveys', element: <Surveys /> },

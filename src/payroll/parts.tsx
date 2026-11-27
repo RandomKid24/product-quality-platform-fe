@@ -1,10 +1,9 @@
-import { useSession } from '@/api/session'
-import { isManager } from '@/attendance/words'
+import { useCan } from '@/api/session'
 import { SubNav } from '@/components/SubNav'
 import { Badge } from '@/components/ui/badge'
 
 export function PayrollHeader() {
-  const manager = isManager(useSession().data?.company?.role)
+  const manager = useCan('manage_payroll')
   return (
     <>
       <h1 className="mb-3 text-2xl font-semibold tracking-tight">{manager ? 'Payroll' : 'Payslips'}</h1>

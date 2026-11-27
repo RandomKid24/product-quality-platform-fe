@@ -30,7 +30,7 @@ export function AuthedShell() {
   return (
     <>
       <AppShell
-        manager={company?.role === 'owner' || company?.role === 'admin'}
+        permissions={session.permissions}
         platformAdmin={session.platform_admin}
         company={
           company ? (

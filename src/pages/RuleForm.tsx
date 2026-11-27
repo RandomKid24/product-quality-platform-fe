@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { z } from 'zod'
 import { isStatus } from '@/api/client'
 import { useMemberChoices, useProductChoices, useRule, useSaveRule, type Rule, type RuleBody } from '@/api/rules'
-import { useSession } from '@/api/session'
+import { useCan } from '@/api/session'
 import { useMeta, type Named, type Option } from '@/api/tickets'
 import { SelectField } from '@/components/SelectField'
 import { Button } from '@/components/ui/button'
@@ -75,8 +75,8 @@ const keeping = (options: Option[], current?: Named | null) =>
 function Form({ rule, back }: { rule?: Rule; back: string }) {
   const navigate = useNavigate()
   const meta = useMeta().data
-  const role = useSession().data?.company?.role
-  const everything = role === 'owner' || role === 'admin'
+  // The server lets only owners and admins cover every product and has no flag for it (API_REQUESTS.md).
+  const everything = useCan('manage_products')
   const products = useProductChoices()
   const people = useMemberChoices()
   const save = useSaveRule(rule?.id)

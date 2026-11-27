@@ -18,9 +18,7 @@ import { Field } from '@/components/ui/label'
 import { SkeletonText } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
 import { formProblem } from '@/lib/formErrors'
-import { useRole } from '@/lib/useRole'
 import { cn } from '@/lib/utils'
-import { NoAccess } from '@/pages/NoAccess'
 import { Missing } from '@/products/ProductFrame'
 
 /** A select cannot hold a blank value, and a blank icon means the default one. */
@@ -120,8 +118,6 @@ function Failed({ error, retry }: { error: Error; retry: () => void }) {
 
 export function NewProduct() {
   const meta = useMeta()
-  const { manager } = useRole()
-  if (!manager) return <NoAccess message="Only owners and admins can add products." />
   return (
     <Page title="New product" back="/products">
       {meta.data ? <Form meta={meta.data} /> : meta.isError ? <Failed error={meta.error} retry={() => void meta.refetch()} /> : loading}

@@ -12,7 +12,6 @@ import { Input } from '@/components/ui/input'
 import { Field } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { formatDate, formatDateTime } from '@/lib/format'
-import { useRole } from '@/lib/useRole'
 import { NoAccess } from '@/pages/NoAccess'
 import { Loaded, Panel } from '@/profile/Panel'
 import { ProductFrame } from '@/products/ProductFrame'
@@ -134,7 +133,10 @@ function Keys({ id }: { id: number }) {
 }
 
 export function ProductKeys() {
-  const { role, manager } = useRole()
-  if (!manager && role !== 'developer') return <NoAccess message="Only owners, admins and developers can manage API keys." />
-  return <ProductFrame>{(product) => <Keys id={product.id} />}</ProductFrame>
+  return (
+    <ProductFrame>{(product) => product.permissions.can_manage_keys
+      ? <Keys id={product.id} />
+      : <NoAccess message="You cannot manage this product’s API keys." />}
+    </ProductFrame>
+  )
 }

@@ -4,10 +4,10 @@ import { describe, expect, test } from 'vitest'
 import { pick } from '@/test/pick'
 import { calendar, myLeave, policy, preview, queue, request } from '@/test/leave'
 import { open, server, type Answer } from '@/test/server'
-import { signedIn } from '@/test/session'
+import { permissionsFor, signedIn } from '@/test/session'
 import { meta } from '@/test/tickets'
 
-const member = { ...signedIn, company: { id: 1, name: 'Acme Corp', role: 'developer' as const } }
+const member = { ...signedIn, company: { id: 1, name: 'Acme Corp', role: 'developer' as const }, permissions: permissionsFor('developer') }
 const app = (more: Record<string, Answer[]> = {}) =>
   server({ 'GET session/': [[200, signedIn]], 'GET meta/': [[200, meta]], 'GET notifications/': [[404, {}]], 'GET leave/': [[200, myLeave]], ...more })
 const pages = () => screen.getByRole('navigation', { name: 'Leave pages' })

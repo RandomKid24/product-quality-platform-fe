@@ -3,10 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
 import { estimate, estimateList, quote, result } from '@/test/costing'
 import { open, server, type Answer } from '@/test/server'
-import { signedIn } from '@/test/session'
+import { permissionsFor, signedIn } from '@/test/session'
 import { meta } from '@/test/tickets'
 
-const as = (role: string) => ({ ...signedIn, company: { ...signedIn.company, role } })
+const as = (role: string) => ({ ...signedIn, company: { ...signedIn.company, role }, permissions: permissionsFor(role) })
 const app = (more: Record<string, Answer[]> = {}, role = 'owner') =>
   server({
     'GET session/': [[200, as(role)]], 'GET meta/': [[200, meta]], 'GET costing/': [[200, estimateList]],

@@ -1,13 +1,13 @@
 import { useMeta, labelOf } from '@/api/tickets'
 import type { AttendanceRecord, Correction } from '@/api/attendance'
-import { useSession } from '@/api/session'
+import { useCan } from '@/api/session'
 import { SubNav } from '@/components/SubNav'
 import { Badge } from '@/components/ui/badge'
 import { formatDate } from '@/lib/format'
-import { isManager, officeTimes } from './words'
+import { officeTimes } from './words'
 
 export function AttendanceHeader() {
-  const manager = isManager(useSession().data?.company?.role)
+  const manager = useCan('manage_attendance')
   return (
     <>
       <h1 className="mb-3 text-2xl font-semibold tracking-tight">Attendance</h1>

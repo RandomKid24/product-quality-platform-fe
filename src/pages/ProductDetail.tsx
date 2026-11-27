@@ -9,7 +9,6 @@ import { glass } from '@/components/ui/floating-shell'
 import { EditIcon, TrashIcon } from '@/components/ui/icons'
 import { toast } from '@/components/ui/toast'
 import { formatDate } from '@/lib/format'
-import { useRole } from '@/lib/useRole'
 import { cn } from '@/lib/utils'
 import { Counts } from '@/products/Counts'
 import { ProductFrame } from '@/products/ProductFrame'
@@ -60,7 +59,6 @@ function Manage({ product }: { product: Product }) {
 }
 
 function Overview({ product: p }: { product: Product }) {
-  const { manager } = useRole()
   const stages = useMeta().data?.project_stages
   const stage = stages?.find((s) => s.value === p.stage)?.label
   return (
@@ -78,7 +76,7 @@ function Overview({ product: p }: { product: Product }) {
           <Fact label="Surveys">{p.survey_count}</Fact>
           <Fact label="Automation rules">{p.rule_count}</Fact>
         </dl>
-        {manager && <Manage product={p} />}
+        {p.permissions.can_manage && <Manage product={p} />}
       </section>
       <div className="grid items-start gap-3 md:grid-cols-2">
         <Versions product={p} />

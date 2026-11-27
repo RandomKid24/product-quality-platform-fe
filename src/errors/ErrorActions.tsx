@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useChangeError, useConvertError, useDeleteError, useForgetError, type ErrorDetail } from '@/api/errors'
-import { useSession } from '@/api/session'
+import { useCan } from '@/api/session'
 import { labelOf, type Meta, type SavedTicket } from '@/api/tickets'
 import { AlertDialog } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
@@ -28,7 +28,7 @@ export function ErrorActions({ error, meta, back }: { error: ErrorDetail; meta?:
     failed: showError,
   })
   const busy = resolve.isPending || ignore.isPending || status.isPending
-  const role = useSession().data?.company?.role
+  const mayDelete = useCan('delete_errors')
 
   return (
     <div className="grid gap-3">
@@ -59,7 +59,7 @@ export function ErrorActions({ error, meta, back }: { error: ErrorDetail; meta?:
             onClick={(event) => { if (event.detail < 2) convert.start() }}>
             {!convert.running && <PlusIcon />} {made || error.linked_tickets.length ? 'Create another ticket' : 'Create ticket'}
           </Button>
-          {(role === 'owner' || role === 'admin') && <DeleteError id={error.id} back={back} />}
+          {mayDelete && <DeleteError id={error.id} back={back} />}
         </div>
       </div>
       {made && (

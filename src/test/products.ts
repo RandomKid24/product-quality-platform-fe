@@ -6,6 +6,7 @@ export const productList = {
 }
 export const product = {
   ...base, avg_score: 4.25, default_environment: 'production', stage: 'fe', start_date: '2026-03-01', end_date: null,
+  permissions: { can_manage: true, can_manage_keys: true, can_work: true },
   lead: { id: 7, name: 'Dev One' }, survey_count: 1, rule_count: 0,
   versions: [{ id: 1, version: '1.4.0', released_at: '2026-10-14T09:00:00+05:30', is_current: true }, { id: 2, version: '1.3.0', released_at: null, is_current: false }],
   milestones: [{ id: 1, name: 'Public <i>beta</i>', description: '', target_date: '2026-12-01', status: 'in_progress' }],

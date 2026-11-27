@@ -3,10 +3,10 @@ import { describe, expect, test } from 'vitest'
 import { pick } from '@/test/pick'
 import { filtered, report, reportList } from '@/test/reports'
 import { open, server, type Answer } from '@/test/server'
-import { signedIn } from '@/test/session'
+import { permissionsFor, signedIn } from '@/test/session'
 import { meta } from '@/test/tickets'
 
-const as = (role: string) => ({ ...signedIn, company: { ...signedIn.company, role } })
+const as = (role: string) => ({ ...signedIn, company: { ...signedIn.company, role }, permissions: permissionsFor(role) })
 const app = (more: Record<string, Answer[]> = {}, role = 'owner') =>
   server({ 'GET session/': [[200, as(role)]], 'GET meta/': [[200, meta]], 'GET reports/': [[200, reportList]], 'GET reports/hours/': [[200, report]], 'GET reports/tickets-open/': [[200, filtered]], ...more })
 

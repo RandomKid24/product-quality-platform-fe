@@ -3,10 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
 import { corrections, dev, mine, record, teamDay } from '@/test/attendance'
 import { open, server, type Answer } from '@/test/server'
-import { signedIn } from '@/test/session'
+import { permissionsFor, signedIn } from '@/test/session'
 import { meta } from '@/test/tickets'
 
-const member = { ...signedIn, company: { id: 1, name: 'Acme Corp', role: 'developer' as const } }
+const member = { ...signedIn, company: { id: 1, name: 'Acme Corp', role: 'developer' as const }, permissions: permissionsFor('developer') }
 const app = (more: Record<string, Answer[]> = {}) =>
   server({ 'GET session/': [[200, signedIn]], 'GET meta/': [[200, meta]], 'GET notifications/': [[404, {}]], 'GET attendance/me/': [[200, mine]], ...more })
 const nav = () => screen.getByRole('navigation', { name: 'Attendance pages' })
@@ -49,9 +49,10 @@ describe('my attendance', () => {
   })
 
   test('a member who opens the team page sees why not', async () => {
-    app({ 'GET session/': [[200, member]], 'GET attendance/team/': [[403, { code: 'forbidden', message: 'Only owners and admins can do this.' }]] })
+    const api = app({ 'GET session/': [[200, member]] })
     open('/attendance/team')
-    expect(await screen.findByText('Only owners and admins can do this.')).toBeInTheDocument()
+    expect(await screen.findByText('Only people who manage attendance can open this.')).toBeInTheDocument()
+    expect(api.sent()).not.toContain('GET attendance/team/')
   })
 })
 

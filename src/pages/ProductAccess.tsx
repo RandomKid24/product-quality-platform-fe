@@ -8,7 +8,6 @@ import { Input } from '@/components/ui/input'
 import { Field } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
-import { useRole } from '@/lib/useRole'
 import { Loaded, Panel } from '@/profile/Panel'
 import { NoAccess } from '@/pages/NoAccess'
 import { ProductFrame } from '@/products/ProductFrame'
@@ -103,7 +102,10 @@ function Page({ id }: { id: number }) {
 }
 
 export function ProductAccess() {
-  const { manager } = useRole()
-  if (!manager) return <NoAccess message="Only owners and admins can manage access and hosting." />
-  return <ProductFrame>{(product) => <Page id={product.id} />}</ProductFrame>
+  return (
+    <ProductFrame>{(product) => product.permissions.can_manage
+      ? <Page id={product.id} />
+      : <NoAccess message="Only people who manage this product can change access and hosting." />}
+    </ProductFrame>
+  )
 }

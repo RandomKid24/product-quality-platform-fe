@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { logCsvUrl, useLog, useSheet } from '@/api/dsr'
-import { useSession } from '@/api/session'
+import { useCan, useSession } from '@/api/session'
 import { listQuery, type Option } from '@/api/tickets'
 import { DateBox } from '@/components/DateBox'
 import { LoadingRows } from '@/components/list'
@@ -55,7 +55,7 @@ export function DsrLog() {
   const log = useLog(query)
   const data = log.data
   const everyone = params.get('user_id') === 'all'
-  const role = useSession().data?.company?.role
+  const seesAll = useCan('see_all_dsr')
 
   const pickRange = (range: string) => {
     if (range === 'custom') change({ range: '', date: '', from: data?.start ?? addDays(todayInIndia(), -6), to: data?.end ?? todayInIndia() })
@@ -75,7 +75,7 @@ export function DsrLog() {
             <DateBox label="To" value={params.get('to') ?? ''} onDone={(to) => change({ to })} />
           </>
         )}
-        {(role === 'owner' || role === 'admin') && <PersonPick value={params.get('user_id') ?? ''} onChange={(user_id) => change({ user_id })} />}
+        {seesAll && <PersonPick value={params.get('user_id') ?? ''} onChange={(user_id) => change({ user_id })} />}
         <Search value={params.get('q') ?? ''} onChange={(q) => change({ q }, { replace: true })} label="Search the log" placeholder="Search task or notes" />
       </div>
       {log.isError ? (

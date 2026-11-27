@@ -1,15 +1,49 @@
+import type { Permissions } from '@/api/session'
 import { useLayoutEffect, type ReactNode } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { FloatingShell, type FloatingNavItem, type FloatingNavSection } from '@/components/ui/floating-shell'
 import { ReceiptIcon, BoxIcon, CalendarDaysIcon, ClipboardListIcon, BugIcon, CalculatorIcon, FileTextIcon, HeartPulseIcon, HomeIcon, MessageSquareIcon, WorkflowIcon, UsersIcon, UserIcon, ShieldCheckIcon, TicketIcon, ClockIcon, IndianRupeeIcon, ServerIcon, KanbanIcon, BarChartIcon, HistoryIcon, PhoneIcon, MailIcon, BellIcon, BriefcaseIcon, CalendarIcon, SettingsIcon, EditIcon, TableIcon, UserCheckIcon, ListChecksIcon, SlidersIcon, GlobeIcon, WalletIcon } from '@/components/ui/icons'
 
-type Who = { manager?: boolean; platformAdmin?: boolean }
+type Who = { permissions?: Permissions | null; platformAdmin?: boolean }
 const item = (to: string, label: string, icon: ReactNode): FloatingNavItem => ({ to, label, icon })
 
 /** The menu, grouped as the old website groups it. Add a link only when its screen is built. */
-function menu({ manager, platformAdmin }: Who): FloatingNavSection[] {
+function menu({ permissions, platformAdmin }: Who): FloatingNavSection[] {
+  /** The link when the session allows it. */
+  const when = (allowed: boolean | undefined, ...args: Parameters<typeof item>) => (allowed ? [item(...args)] : [])
+  const can: Partial<Permissions> = permissions ?? {}
+  const group = (label: string, icon: ReactNode, items: FloatingNavItem[]) => (items.length ? [{ label, icon, items }] : [])
   const team = item('/team', 'Team', <UserIcon />)
   const automation = item('/automation', 'Automation', <WorkflowIcon />)
+
+  const people = [
+    ...when(can.manage_attendance, '/attendance/team', 'Team attendance', <UsersIcon />),
+    ...when(can.manage_attendance, '/attendance/timesheet', 'Timesheet', <TableIcon />),
+    ...when(can.manage_attendance, '/attendance/corrections', 'Corrections', <EditIcon />),
+    ...when(can.approve_leave, '/leave/approvals', 'Leave approvals', <UserCheckIcon />),
+    ...when(can.manage_leave_policies, '/leave/policies', 'Leave policies', <ListChecksIcon />),
+  ]
+  const money = [
+    ...when(can.manage_payroll, '/payroll', 'Payroll', <IndianRupeeIcon />),
+    ...when(can.manage_payroll, '/payroll/profiles', 'Payroll setup', <SlidersIcon />),
+    ...when(can.manage_expenses, '/expenses', 'Expenses', <ReceiptIcon />),
+    ...when(can.manage_costing, '/costing', 'Cost estimates', <CalculatorIcon />),
+  ]
+  const system = [
+    ...when(can.manage_leads, '/leads', 'Leads', <GlobeIcon />),
+    ...when(can.view_reports, '/reports', 'Reports', <FileTextIcon />),
+    ...when(can.manage_servers, '/servers', 'Servers', <ServerIcon />),
+    // The whole system's, not one company's: only when the session says platform_admin.
+    ...when(platformAdmin, '/app-users', 'App users', <PhoneIcon />),
+    ...when(platformAdmin, '/settings/email', 'Email settings', <MailIcon />),
+    ...when(can.view_audit_log, '/audit', 'Audit log', <HistoryIcon />),
+  ]
+  // Everyone may open Team and Automation. They sit under Admin for those who have that part of it.
+  const admin = [
+    ...group('People', <UsersIcon />, people.length && can.manage_team ? [...people, team] : people),
+    ...group('Money', <IndianRupeeIcon />, money),
+    ...group('System', <SettingsIcon />, system.length ? [...system, automation] : []),
+  ]
   const workspace: FloatingNavSection = {
     title: 'Workspace',
     entries: [
@@ -31,60 +65,23 @@ function menu({ manager, platformAdmin }: Who): FloatingNavSection[] {
         ],
       },
       item('/summary', 'Activity summary', <BarChartIcon />),
-      // Everyone may open these two; owners and admins find them under Admin.
-      ...(manager ? [] : [team, automation]),
+      ...(people.length && can.manage_team ? [] : [team]),
+      ...(system.length ? [] : [automation]),
     ],
   }
-  if (!manager) return [workspace]
-  return [workspace, {
-    title: 'Admin',
-    entries: [
-      {
-        label: 'People', icon: <UsersIcon />,
-        items: [
-          item('/attendance/team', 'Team attendance', <UsersIcon />),
-          item('/attendance/timesheet', 'Timesheet', <TableIcon />),
-          item('/attendance/corrections', 'Corrections', <EditIcon />),
-          item('/leave/approvals', 'Leave approvals', <UserCheckIcon />),
-          item('/leave/policies', 'Leave policies', <ListChecksIcon />),
-          team,
-        ],
-      },
-      {
-        label: 'Money', icon: <IndianRupeeIcon />,
-        items: [
-          item('/payroll', 'Payroll', <IndianRupeeIcon />),
-          item('/payroll/profiles', 'Payroll setup', <SlidersIcon />),
-          item('/expenses', 'Expenses', <ReceiptIcon />),
-          item('/costing', 'Cost estimates', <CalculatorIcon />),
-        ],
-      },
-      {
-        label: 'System', icon: <SettingsIcon />,
-        items: [
-          item('/leads', 'Leads', <GlobeIcon />),
-          item('/reports', 'Reports', <FileTextIcon />),
-          item('/servers', 'Servers', <ServerIcon />),
-          // The whole system's, not one company's: only when the session says platform_admin.
-          ...(platformAdmin ? [item('/app-users', 'App users', <PhoneIcon />), item('/settings/email', 'Email settings', <MailIcon />)] : []),
-          item('/audit', 'Audit log', <HistoryIcon />),
-          automation,
-        ],
-      },
-    ],
-  }]
+  return admin.length ? [workspace, { title: 'Admin', entries: admin }] : [workspace]
 }
 
 /** `company` and `user` fill the top bar. `banner` shows above the page. `children` replaces the routed page. */
-export function AppShell({ company, search, user, banner, children, manager, platformAdmin }: {
+export function AppShell({ company, search, user, banner, children, permissions, platformAdmin }: {
   company?: ReactNode; search?: ReactNode; user?: ReactNode; banner?: ReactNode; children?: ReactNode
-  /** An owner or admin. Others do not see the pages only they may open; the server still answers 403. */
-  manager?: boolean
+  /** What the session allows. Links the person may not use are not shown; the server still answers 403. */
+  permissions?: Permissions | null
   /** May open the whole system's pages in this company. */
   platformAdmin?: boolean
 }) {
   const { pathname } = useLocation()
-  const sections = menu({ manager, platformAdmin })
+  const sections = menu({ permissions, platformAdmin })
   // The most exact link wins: on /attendance/team it is "Team attendance", not "Attendance".
   const current = sections
     .flatMap((section) => section.entries.flatMap((entry) => ('items' in entry ? entry.items : [entry])))

@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { usePunch, useMyAttendance, type AttendanceRecord, type MyAttendance } from '@/api/attendance'
-import { useSession } from '@/api/session'
+import { useSession, useCan } from '@/api/session'
 import { listQuery } from '@/api/tickets'
 import { AttendanceHeader, CorrectionFacts, RecordBadges } from '@/attendance/parts'
 import { AskDialog } from '@/attendance/CorrectionDialogs'
 import { RecordDialog } from '@/attendance/RecordDialog'
-import { isManager, officeTime, officeTimes, stateWord, weekdayList, weekdayOf } from '@/attendance/words'
+import { officeTime, officeTimes, stateWord, weekdayList, weekdayOf } from '@/attendance/words'
 import { DateBox } from '@/components/DateBox'
 import { LoadingRows } from '@/components/list'
 import { Button } from '@/components/ui/button'
@@ -125,7 +125,8 @@ export function Attendance() {
   const [editing, setEditing] = useState<AttendanceRecord | null>(null)
   const data = mine.data
   const own = !!data && data.person.id === session?.user.id
-  const canEdit = !own && isManager(session?.company?.role)
+  const manages = useCan('manage_attendance')
+  const canEdit = !own && manages
   const setMonth = (month: string) => setParams((now) => { const next = new URLSearchParams(now); next.set('month', month); return next })
 
   return (

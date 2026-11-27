@@ -4,12 +4,13 @@ import { describe, expect, test, vi } from 'vitest'
 import * as b from '@/test/batch10'
 import { pick } from '@/test/pick'
 import { open, server, type Answer } from '@/test/server'
-import { signedIn } from '@/test/session'
+import { permissionsFor, signedIn } from '@/test/session'
 import { meta } from '@/test/tickets'
 
 const csrf: Answer = [403, { code: 'csrf_failed', message: 'Try again.' }]
 const full = { ...meta, product_icons: ['package', 'chart-column'], product_environments: [{ value: 'production', label: 'Production' }], project_stages: [{ value: 'fe', label: 'FE' }] }
-const as = (role: string) => ({ ...signedIn, company: { ...signedIn.company, role } })
+const as = (role: string) => ({ ...signedIn, company: { ...signedIn.company, role }, permissions: permissionsFor(role) })
+const readOnly = { ...b.product, permissions: { can_manage: false, can_manage_keys: false, can_work: false } }
 const app = (more: Record<string, Answer[]> = {}) =>
   server({
     'GET session/': [[200, signedIn]], 'GET meta/': [[200, full]], 'GET products/3/': [[200, b.product]],
@@ -54,7 +55,7 @@ describe('API keys', () => {
   })
 
   test('a viewer gets "No access" and the keys are not asked for', async () => {
-    const api = app({ 'GET session/': [[200, as('viewer')]] })
+    const api = app({ 'GET session/': [[200, as('viewer')]], 'GET products/3/': [[200, readOnly]] })
     open('/products/3/keys')
     expect(await screen.findByText('No access')).toBeInTheDocument()
     expect(api.sent().filter((s) => s.includes('api-keys'))).toEqual([])
@@ -107,7 +108,7 @@ describe('products', () => {
   })
 
   test('a developer sees no manage buttons', async () => {
-    app({ 'GET session/': [[200, as('developer')]] })
+    app({ 'GET session/': [[200, as('developer')]], 'GET products/3/': [[200, { ...readOnly, permissions: { ...readOnly.permissions, can_manage_keys: true } }]] })
     open('/products/3')
     await button('Add release')
     expect(screen.queryByRole('button', { name: 'Delete product' })).not.toBeInTheDocument()

@@ -131,12 +131,14 @@ describe('entry pass', () => {
 describe('signed in', () => {
   test('switches company', async () => {
     const beta = { ...signedIn, company: signedIn.companies[1] }
-    const api = server({ 'GET session/': [[200, signedIn]], 'POST session/company/': [[200, beta]] })
+    // The session is asked for again after the switch, so the permissions are the new company's.
+    const api = server({ 'GET session/': [[200, signedIn], [200, beta]], 'POST session/company/': [[200, beta]] })
     open('/tickets')
     await userEvent.click(await screen.findByRole('button', { name: 'Company: Acme Corp' }))
     await userEvent.click(screen.getByRole('menuitem', { name: /Beta Labs/ }))
     expect(await screen.findByRole('button', { name: 'Company: Beta Labs' })).toBeInTheDocument()
     expect(api.bodyOf('POST session/company/')).toEqual({ company_id: 2 })
+    await waitFor(() => expect(api.sent().filter((s) => s === 'GET session/')).toHaveLength(2))
   })
 
   test("a failed switch shows the server's message and keeps you in the app", async () => {

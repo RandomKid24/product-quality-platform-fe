@@ -1,5 +1,5 @@
-import { useMyLeave, type LeaveItem } from '@/api/leave'
-import { useSession } from '@/api/session'
+import type { LeaveItem } from '@/api/leave'
+import { useCan } from '@/api/session'
 import { labelOf, useMeta } from '@/api/tickets'
 import { SubNav } from '@/components/SubNav'
 import { Badge } from '@/components/ui/badge'
@@ -8,8 +8,8 @@ import { dateRange, days } from './words'
 
 /** The title and the links between the leave pages. Which ones show follows the server; it still answers 403. */
 export function LeaveHeader() {
-  const approver = useMyLeave().data?.can_approve
-  const role = useSession().data?.company?.role
+  const approver = useCan('approve_leave')
+  const policies = useCan('manage_leave_policies')
   return (
     <>
       <h1 className="mb-3 text-2xl font-semibold tracking-tight">Leave</h1>
@@ -17,7 +17,7 @@ export function LeaveHeader() {
         { to: '/leave', label: 'My leave' },
         { to: '/leave/calendar', label: 'Team calendar' },
         ...(approver ? [{ to: '/leave/approvals', label: 'Approvals' }] : []),
-        ...(role === 'owner' || role === 'admin' ? [{ to: '/leave/policies', label: 'Leave types' }] : []),
+        ...(policies ? [{ to: '/leave/policies', label: 'Leave types' }] : []),
       ]} />
     </>
   )

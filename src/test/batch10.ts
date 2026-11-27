@@ -2,6 +2,7 @@
 export const product = {
   id: 3, key: 'AUM', name: 'Aurora', icon: '', description: 'The shop app.', health: 'healthy', open_errors: 0, open_tickets: 0, stale_tickets: 0,
   avg_score: null, default_environment: 'production', stage: 'fe', start_date: null, end_date: null, lead: null, survey_count: 0, rule_count: 0,
+  permissions: { can_manage: true, can_manage_keys: true, can_work: true },
   versions: [], milestones: [{ id: 8, name: 'Beta', description: '', target_date: '2026-12-01', status: 'upcoming' }],
 }
 export const settings = { id: 3, name: 'Aurora', key: 'AUM', icon: '', description: 'The shop app.', default_environment: 'production', discord_webhook_url: '' }

@@ -8,14 +8,12 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { BoxIcon, ChevronLeftIcon } from '@/components/ui/icons'
 import { SkeletonText } from '@/components/ui/skeleton'
-import { useRole } from '@/lib/useRole'
 import { Health } from './Health'
 
 export const Missing = () => <EmptyState icon={<BoxIcon />} title="Product not found" description="It does not exist, or you do not have access to it." />
 
 function Loaded({ id, children }: { id: number; children: (product: ProductDetail) => ReactNode }) {
   const product = useProduct(id)
-  const { role, manager } = useRole()
   if (isStatus(product.error, 404)) return <Missing />
   const p = product.data
   if (!p) {
@@ -30,8 +28,11 @@ function Loaded({ id, children }: { id: number; children: (product: ProductDetai
     { to: at, label: 'Overview' },
     { to: `${at}/project`, label: 'Project' },
     { to: `${at}/dashboard`, label: 'Dashboard' },
-    ...(manager ? [{ to: `${at}/access`, label: 'Access and hosting' }] : []),
-    ...(manager || role === 'developer' ? [{ to: `${at}/keys`, label: 'API keys' }] : []),
+    { to: `${at}/surveys`, label: 'Surveys' },
+    { to: `${at}/automation`, label: 'Automation' },
+    { to: `${at}/api-docs`, label: 'API help' },
+    ...(p.permissions.can_manage ? [{ to: `${at}/access`, label: 'Access and hosting' }] : []),
+    ...(p.permissions.can_manage_keys ? [{ to: `${at}/keys`, label: 'API keys' }] : []),
   ]
   return (
     <>

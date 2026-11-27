@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
 import { detail, emptyLedger, expense, frozen, ledger } from '@/test/expenses'
 import { open, server, type Answer } from '@/test/server'
-import { signedIn } from '@/test/session'
+import { permissionsFor, signedIn } from '@/test/session'
 import { meta } from '@/test/tickets'
 
 const app = (more: Record<string, Answer[]> = {}) =>
@@ -42,13 +42,14 @@ describe('expense list', () => {
     expect(await screen.findByText('No expenses in this period')).toBeInTheDocument()
   })
 
-  test('a normal member has no menu link and sees the server message', async () => {
-    app({
-      'GET session/': [[200, { ...signedIn, company: { id: 1, name: 'Acme Corp', role: 'developer' as const } }]],
+  test('someone without the permission has no menu link, and the expenses are never asked for', async () => {
+    const api = app({
+      'GET session/': [[200, { ...signedIn, company: { id: 1, name: 'Acme Corp', role: 'developer' as const }, permissions: permissionsFor('developer') }]],
       'GET expenses/': [[403, { code: 'forbidden', message: 'Only owners and admins can do this.' }]],
     })
     open('/expenses')
-    expect(await screen.findByText('Only owners and admins can do this.')).toBeInTheDocument()
+    expect(await screen.findByText('Only people who manage expenses can open this.')).toBeInTheDocument()
+    expect(api.sent().filter((s) => s.startsWith('GET expenses/'))).toEqual([])
     expect(screen.queryByRole('link', { name: 'Expenses' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Add expense' })).not.toBeInTheDocument()
   })

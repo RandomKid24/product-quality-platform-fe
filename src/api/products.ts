@@ -26,6 +26,8 @@ export interface ProductList {
   pages: number
 }
 export interface ProductDetail extends ProductItem {
+  /** What this person may do with this product. Anyone who can open it may also change its releases and milestones. */
+  permissions: { can_manage: boolean; can_manage_keys: boolean; can_work: boolean }
   default_environment: string
   /** A code; its label is in meta project_stages. */
   stage: string
