@@ -26,6 +26,7 @@ import { Products } from '@/pages/Products'
 import { Home } from '@/pages/Home'
 import { Login } from '@/pages/Login'
 import { NotFound } from '@/pages/NotFound'
+import { Notifications } from '@/pages/Notifications'
 import { Profile } from '@/pages/Profile'
 import { RouteError } from '@/pages/RouteError'
 import { TicketDetail } from '@/pages/TicketDetail'
@@ -52,6 +53,7 @@ export const routes: RouteObject[] = [
                   { path: '/', element: <Navigate to="/tickets" replace /> },
                   { path: '/home', element: <Home /> },
                   { path: '/profile', element: <Profile /> },
+                  { path: '/notifications', element: <Notifications /> },
                   { path: '/errors', element: <Errors /> },
                   { path: '/errors/:id', element: <ErrorDetail /> },
                   { path: '/tickets', element: <Tickets /> },

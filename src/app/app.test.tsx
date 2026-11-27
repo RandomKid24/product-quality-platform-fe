@@ -13,7 +13,8 @@ const open = (path: string) => {
 }
 const sessionAnswers = (...statuses: number[]) => {
   let call = 0
-  const f = vi.fn(async () => {
+  const f = vi.fn(async (url: string) => {
+    if (!url.endsWith('/session/')) return new Response('{}', { status: 404 }) // the shell and page ask for more
     const status = statuses[Math.min(call++, statuses.length - 1)]!
     return new Response(status < 400 ? JSON.stringify(signedIn) : JSON.stringify({ code: 'x', message: `Server says ${status}` }), { status })
   })

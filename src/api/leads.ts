@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useThenRefreshBell } from './inbox'
 import { api, isStatus } from './client'
 import type { Named, Option } from './tickets'
 
@@ -40,15 +41,18 @@ export interface Submissions { results: Lead[]; /** Secret: never store or log i
 export interface NewLead { full_name: string; details: string; company_name: string; industry: string; email: string; phone: string }
 export interface Move { status: string; reason: string; amount?: string }
 
-// There is no notification count on screen yet. When there is, refresh it after these two reads: they mark lead notices read.
-export const useLeadBoard = () => useQuery({ queryKey: ['leads', 'board'], queryFn: () => api<LeadBoard>('GET', '/leads/') })
+// The two list reads mark lead notifications read on the server.
+export function useLeadBoard() {
+  return useQuery({ queryKey: ['leads', 'board'], queryFn: useThenRefreshBell<LeadBoard>('/leads/') })
+}
 
-export const useSubmissions = (query: string) =>
-  useQuery({
+export function useSubmissions(query: string) {
+  return useQuery({
     queryKey: ['leads', 'website', query],
-    queryFn: () => api<Submissions>('GET', `/leads/website/${query}`),
+    queryFn: useThenRefreshBell<Submissions>(`/leads/website/${query}`),
     gcTime: 0, // holds the secret address: dropped as soon as the screen is left
   })
+}
 
 export const useLead = (id: number) =>
   useQuery({

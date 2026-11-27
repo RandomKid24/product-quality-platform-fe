@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { api } from './client'
+import { useThenRefreshBell } from './inbox'
 import type { Named, Ticket } from './tickets'
 
 export interface Attendance {
@@ -58,4 +58,6 @@ export interface HomeData {
   admin: AdminHome | null
 }
 
-export const useHome = () => useQuery({ queryKey: ['home'], queryFn: () => api<HomeData>('GET', '/home/') })
+export function useHome() {
+  return useQuery({ queryKey: ['home'], queryFn: useThenRefreshBell<HomeData>('/home/') })
+}

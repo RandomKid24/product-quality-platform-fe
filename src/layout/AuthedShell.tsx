@@ -5,6 +5,8 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { BuildingIcon, UserIcon } from '@/components/ui/icons'
 import { OrgSwitcher } from '@/components/ui/org-switcher'
 import { UserMenu } from '@/components/ui/user-menu'
+import { Bell } from '@/notifications/Bell'
+import { Search } from '@/search/Search'
 import { AppShell } from './AppShell'
 
 const ROLES: Record<Role, string> = { owner: 'Owner', admin: 'Admin', developer: 'Developer', support: 'Support', viewer: 'Viewer' }
@@ -26,7 +28,8 @@ export function AuthedShell() {
       company={
         company ? (
           <OrgSwitcher
-            className="w-auto max-w-64 border-0 bg-transparent p-1 pointer-coarse:min-h-11"
+            // On a phone only the badge shows, so search and the bell fit. Its label still names the company.
+            className="w-auto max-w-64 border-0 bg-transparent p-1 pointer-coarse:min-h-11 max-sm:gap-1 max-sm:[&>span:nth-child(2)]:sr-only"
             orgs={companies.map((c) => ({ id: String(c.id), name: c.name, plan: ROLES[c.role] }))}
             value={String(company.id)}
             onChange={(id) => {
@@ -36,12 +39,16 @@ export function AuthedShell() {
         ) : null
       }
       user={
-        <UserMenu
-          name={user.name}
-          email={user.email}
-          items={company ? [{ label: 'Your profile', icon: <UserIcon />, onSelect: () => void navigate('/profile') }] : []}
-          onSignOut={() => logout.mutate()}
-        />
+        <>
+          {company && <Search />}
+          {company && <Bell key={company.id} />}
+          <UserMenu
+            name={user.name}
+            email={user.email}
+            items={company ? [{ label: 'Your profile', icon: <UserIcon />, onSelect: () => void navigate('/profile') }] : []}
+            onSignOut={() => logout.mutate()}
+          />
+        </>
       }
       banner={problem ? <Alert variant="danger" className="mb-4">{problem.message}</Alert> : null}
     >
