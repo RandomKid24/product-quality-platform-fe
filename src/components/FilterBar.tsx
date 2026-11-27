@@ -24,7 +24,7 @@ function Pick({ label, all, value, options, onChange }: { label: string; all?: s
   )
 }
 
-function Search({ value, onChange, label, placeholder }: { value: string; onChange: (q: string) => void; label: string; placeholder: string }) {
+export function Search({ value, onChange, label, placeholder }: { value: string; onChange: (q: string) => void; label: string; placeholder: string }) {
   const [text, setText] = useState(value)
   const [shown, setShown] = useState(value)
   // The address changed underneath (back button, clear filters): show what it says.
@@ -57,8 +57,9 @@ export function FilterBar({ params, change, clear, search, picks, toggle, sorts,
   picks: FilterPick[]
   /** A yes/no filter, sent as 1. */
   toggle?: { key: string; label: string }
-  sorts: Option[]
-  defaultSort: string
+  /** Leave both out for a list the server does not sort. */
+  sorts?: Option[]
+  defaultSort?: string
 }) {
   const [open, setOpen] = useState(false)
   const get = (key: string) => params.get(key) ?? ''
@@ -87,9 +88,11 @@ export function FilterBar({ params, change, clear, search, picks, toggle, sorts,
         )}
         <div className="col-span-2 flex flex-wrap items-center gap-2 md:ml-auto">
           {(active > 0 || get('q')) && <Button variant="ghost" onClick={clear}>Clear filters</Button>}
-          <div className="min-w-0 flex-1 md:flex-none">
-            <Pick label="Sort by" value={get('sort') || defaultSort} options={withCurrent(sorts, get('sort'))} onChange={(sort) => change({ sort: sort === defaultSort ? '' : sort })} />
-          </div>
+          {sorts && (
+            <div className="min-w-0 flex-1 md:flex-none">
+              <Pick label="Sort by" value={get('sort') || (defaultSort ?? '')} options={withCurrent(sorts, get('sort'))} onChange={(sort) => change({ sort: sort === defaultSort ? '' : sort })} />
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -36,3 +36,9 @@ export const lastDays = (n: number, now = Date.now()) =>
 
 /** Whole minutes as "2h 15m". */
 export const formatMinutes = (minutes: number) => (minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes}m`)
+
+/** Today in India as "2026-11-27". */
+export const todayInIndia = (now = Date.now()) => toIndiaInput(new Date(now).toISOString()).slice(0, 10)
+
+/** A calendar date moved by whole days, such as "2026-12-01" back one. */
+export const addDays = (day: string, n: number) => new Date(Date.parse(day) + n * 86_400_000).toISOString().slice(0, 10)

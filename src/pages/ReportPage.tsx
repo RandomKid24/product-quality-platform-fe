@@ -1,14 +1,13 @@
-import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { isStatus } from '@/api/client'
 import { downloadUrl, REPORT_PARAMS, useReport, useReports, type Report } from '@/api/reports'
 import { listQuery, type Option } from '@/api/tickets'
+import { DateBox } from '@/components/DateBox'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { glass } from '@/components/ui/floating-shell'
 import { ChevronLeftIcon, DownloadIcon, FileTextIcon } from '@/components/ui/icons'
-import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { SkeletonText } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -29,28 +28,6 @@ function Pick({ label, value, options, onChange }: { label: string; value: strin
         <SelectContent>{options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
       </Select>
     </div>
-  )
-}
-
-/** Keeps what is being typed, and passes it on only once it is a whole date with a four-digit year. */
-function DateBox({ label, value, onDone }: { label: string; value: string; onDone: (value: string) => void }) {
-  const [typed, setTyped] = useState(value)
-  const [shown, setShown] = useState(value)
-  // The address changed underneath (back button): show what it says.
-  if (value !== shown) {
-    setShown(value)
-    setTyped(value)
-  }
-  return (
-    <label className="grid gap-1">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <Input type="date" className="w-44 bg-card pointer-coarse:h-11" value={typed}
-        onChange={(e) => {
-          setTyped(e.target.value)
-          if (/^(19|20)\d\d-/.test(e.target.value)) onDone(e.target.value)
-        }}
-        onBlur={() => !typed && setTyped(value)} />
-    </label>
   )
 }
 
