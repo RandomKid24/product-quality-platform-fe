@@ -129,3 +129,15 @@ Owners and admins can add to a colleague's sheet, but the server accepts only pr
 ## 22. Push notifications link to the old website
 The push payload's `url` is `/notifications/<id>/open/`. The React service worker cannot mark that one read from there, so a click opens the notification list.
 - Send the notification's own target (as `notifications/` does in `url`) and its id.
+
+## 23. Project board: cards do not say who may move them
+`projects/` rows have no `can_work`, so every card offers "Move to". React asks `products/<id>/lifecycle/` when a move starts and tells a person who may not.
+- Add `can_work` to each row, so those cards can be shown as fixed.
+
+## 24. Automation: no flag for "All products"
+Only owners and admins may save a rule that covers every product, and `session/` has no flag for exactly that. React uses `manage_products`.
+- Add one (for example `manage_global_rules`), or confirm that `manage_products` will always mean the same people.
+
+## 25. Automation: recent activity is not filtered by product
+`automation/rules/?product=<id>` filters the rules but `recent_logs` still covers every product, so the product tab hides it.
+- Filter `recent_logs` by the same product.

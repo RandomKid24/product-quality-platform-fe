@@ -1,10 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useForm, type FieldValues, type UseFormSetError } from 'react-hook-form'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { z } from 'zod'
 import { useProductChange } from '@/api/products'
-import { BOARD_FILTER_KEYS, createProject, useBoard, type ProjectCard } from '@/api/projects'
+import { BOARD_FILTER_KEYS, createProject, useBoard, type ProjectCard as Project } from '@/api/projects'
 import { listQuery, usePeople } from '@/api/tickets'
 import { FilterBar } from '@/components/FilterBar'
 import { LoadingRows } from '@/components/list'
@@ -17,20 +17,24 @@ import { ErrorState } from '@/components/ui/error-state'
 import { glass } from '@/components/ui/floating-shell'
 import { KanbanIcon, PlusIcon, XIcon } from '@/components/ui/icons'
 import { Input } from '@/components/ui/input'
+import { OrderlaneKanban } from '@/components/ui/orderlane-kanban'
+import { toast } from '@/components/ui/toast'
+import { kanbanGroups, type GroupRule } from '@/lib/kanbanGroups'
 import { Field } from '@/components/ui/label'
 import { formProblem } from '@/lib/formErrors'
 import { useListFilters } from '@/lib/useListFilters'
 import { cn } from '@/lib/utils'
-import { CrunchLine, ProjectFlags } from '@/projects/parts'
+import { BoardMove } from '@/projects/BoardMove'
+import { ProjectCard } from '@/projects/ProjectCard'
 
 const FIRST = 'first'
 const schema = z.object({ name: z.string().trim().min(1, 'This is required.').max(255, 'Use 255 characters or fewer.'), stage: z.string() })
 
-function AddDialog({ stages, onClose }: { stages: { key: string; label: string }[]; onClose: () => void }) {
+function AddDialog({ stages, stage, onClose }: { stages: { key: string; label: string }[]; stage: string; onClose: () => void }) {
   const add = useProductChange(createProject)
   const navigate = useNavigate()
   const [problem, setProblem] = useState<string | null>(null)
-  const { register, control, handleSubmit, setError, formState: { errors } } = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { name: '', stage: FIRST } })
+  const { register, control, handleSubmit, setError, formState: { errors } } = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { name: '', stage } })
   const submit = handleSubmit(async ({ name, stage }) => {
     setProblem(null)
     try {
@@ -56,25 +60,28 @@ function AddDialog({ stages, onClose }: { stages: { key: string; label: string }
   )
 }
 
-function Card({ project: p }: { project: ProjectCard }) {
-  return (
-    <li className="grid gap-1.5 rounded-md border bg-card p-3">
-      <Link to={`/products/${p.id}/project`} className="text-sm font-semibold [overflow-wrap:anywhere] hover:underline pointer-coarse:py-2">{p.name}</Link>
-      <p className="text-xs text-muted-foreground">{p.lead ? `Lead: ${p.lead.name}` : 'No lead yet'}</p>
-      <ProjectFlags project={p} />
-      {p.next_crunch && <CrunchLine item={p.next_crunch} more={p.crunch_open - 1} />}
-    </li>
-  )
-}
+const GROUPS: GroupRule[] = [['Build', ['creation', 'fe', 'be', 'connection']], ['Release', ['deploy', 'testing', 'uat']], ['Running', ['live', 'close']]]
+const DOTS: Record<string, string> = { creation: 'bg-muted-foreground', fe: 'bg-info', be: 'bg-info', connection: 'bg-info', deploy: 'bg-purple', testing: 'bg-purple', uat: 'bg-purple', live: 'bg-success', close: 'bg-muted-foreground' }
 
 export function Projects() {
   const { params, change, clear } = useListFilters(BOARD_FILTER_KEYS)
   const board = useBoard(listQuery(params, BOARD_FILTER_KEYS))
   const people = usePeople(null)
-  const [adding, setAdding] = useState(false)
+  /** The new project's phase, or null while the box is closed. */
+  const [adding, setAdding] = useState<string | null>(null)
+  const [pending, setPending] = useState<{ project: Project; to: string } | null>(null)
+  const [lastMoved, setLastMoved] = useState<number | null>(null)
+  const forget = useCallback(() => setLastMoved(null), [])
+  const navigate = useNavigate()
   const data = board.data
+  const ask = (project: Project, to: string) => {
+    if (to === project.stage) return
+    const label = data?.stages.find((s) => s.key === to)?.label ?? to
+    if (!project.phases.includes(to)) return void toast.error(`${project.name} does not use the ${label} phase.`)
+    setPending({ project, to })
+  }
   const filtered = BOARD_FILTER_KEYS.some((key) => params.get(key))
-  const add = data?.can_add ? <Button className="pointer-coarse:h-11" onClick={() => setAdding(true)}><PlusIcon /> New project</Button> : undefined
+  const add = data?.can_add ? <Button className="pointer-coarse:h-11" onClick={() => setAdding(FIRST)}><PlusIcon /> New project</Button> : undefined
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -94,21 +101,24 @@ export function Projects() {
           description={filtered ? 'Try different filters.' : 'Projects you can open will show here, in the phase they are in.'}
           action={filtered ? <Button variant="outline" onClick={clear}>Clear filters</Button> : add} />
       ) : (
-        // A row of columns on a wide screen; on a phone one list, without the empty phases.
-        <div role="region" aria-label="Project board" tabIndex={0} aria-busy={board.isPlaceholderData}
-          className={cn('grid gap-3 md:flex md:items-start md:overflow-x-auto md:pb-2', board.isPlaceholderData && 'opacity-60')}>
-          {data.stages.map((stage) => {
-            const cards = data.results.filter((p) => p.stage === stage.key)
-            return (
-              <section key={stage.key} aria-label={stage.label} className={cn(glass, 'content-start gap-2 p-2 md:grid md:w-60 md:shrink-0', cards.length ? 'grid' : 'hidden')}>
-                <h2 className="px-1 text-sm font-semibold">{stage.label} <span className="font-normal text-muted-foreground">{cards.length}</span></h2>
-                {cards.length > 0 && <ul className="grid gap-2">{cards.map((p) => <Card key={p.id} project={p} />)}</ul>}
-              </section>
-            )
-          })}
-        </div>
+        <OrderlaneKanban
+          label="Project board"
+          unit={['project', 'projects']}
+          emptyText="No projects"
+          className={cn(board.isPlaceholderData && 'opacity-60')}
+          groups={kanbanGroups(data.stages.map((s) => ({ key: s.key, label: s.label, dot: DOTS[s.key] })), GROUPS)}
+          value={Object.fromEntries(data.stages.map((s) => [s.key, data.results.filter((p) => p.stage === s.key)]))}
+          onMove={ask}
+          onAdd={data.can_add ? (stage) => setAdding(stage) : undefined}
+          onCardClick={(project) => void navigate(`/products/${project.id}/project`)}
+          renderCard={(project) => (
+            <ProjectCard project={project} stages={data.stages} onMove={(stage) => ask(project, stage)}
+              refocus={lastMoved === project.id} onRefocused={forget} />
+          )}
+        />
       )}
-      {adding && data && <AddDialog stages={data.stages} onClose={() => setAdding(false)} />}
+      {adding !== null && data && <AddDialog stages={data.stages} stage={adding} onClose={() => setAdding(null)} />}
+      {pending && <BoardMove project={pending.project} to={pending.to} onClose={() => { setPending(null); setLastMoved(pending.project.id) }} />}
     </div>
   )
 }

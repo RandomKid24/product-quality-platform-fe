@@ -10,9 +10,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from '@/components/ui/toast'
 import { TextArea } from '@/components/TextArea'
 
-export function MoveDialog({ project, onClose }: { project: Lifecycle; onClose: () => void }) {
+/** `to` is the phase already chosen, when the person dragged the card there. */
+export function MoveDialog({ project, to: chosen, onClose }: { project: Lifecycle; to?: string; onClose: () => void }) {
   const choices = project.nodes.filter((n) => n.state !== 'off' && n.key !== project.stage)
-  const [to, setTo] = useState(project.next_stage ?? choices[0]?.key ?? '')
+  const [to, setTo] = useState(choices.find((n) => n.key === chosen)?.key ?? project.next_stage ?? choices[0]?.key ?? '')
   const [reason, setReason] = useState('')
   const move = useProductChange((body: { to: string; reason: string }) => moveStage(project.id, body))
   const submit = () =>
