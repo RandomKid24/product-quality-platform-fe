@@ -1,43 +1,34 @@
-import { act, render, screen } from '@testing-library/react'
-import { afterEach, expect, test, vi } from 'vitest'
+import { expect, test } from 'vitest'
+import type { HomeData } from '@/api/home'
 import { periodAt } from './period'
-import { TypingLine } from './TypingLine'
-
-afterEach(() => void vi.useRealTimers())
+import { home } from '@/test/home'
+import { dayLines, heroLines } from './lines'
 
 test('the sky follows the old website’s hours', () => {
   expect([0, 11, 12, 17, 18, 20, 21, 23].map(periodAt)).toEqual(['morning', 'morning', 'afternoon', 'afternoon', 'evening', 'evening', 'night', 'night'])
 })
 
-const typed = () => document.querySelector('[aria-hidden="true"]')?.textContent ?? ''
-const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
+const data = home as unknown as HomeData
 
-test('types a line, holds it, fades it, then types the next', async () => {
-  vi.useFakeTimers()
-  vi.spyOn(Math, 'random').mockReturnValueOnce(0)
-  const view = render(<TypingLine lines={['Hello', '', 'Bye']} />)
-  await wait(55 * 2)
-  expect(typed()).toBe('He')
-  expect(screen.getByText('Hello')).toHaveClass('sr-only') // the whole line, with nothing announcing letters
-  await wait(55 * 3)
-  expect(typed()).toBe('Hello')
-  await wait(6500)
-  expect(view.container.firstChild).toHaveClass('is-fading')
-  await wait(600 + 350 + 55)
-  expect(typed()).toBe('Bye'.slice(0, 2))
-  view.unmount()
-  expect(vi.getTimerCount()).toBe(0)
+test('writes lines from the server’s own figures, in the right number', () => {
+  const lines = dayLines(data)
+  expect(lines).toContain('1 ticket is past the due date. Start there.')
+  expect(lines).toContain('9 open tickets have your name on them.')
+  expect(lines).toContain('4 days on time in a row. Keep it going.')
+  expect(lines).toContain('Your DSR today: 2h 30m of 8h.')
+  expect(lines).toContain('1 leave request of yours is waiting for an answer.')
+  expect(lines).toContain('1 person is working right now.')
 })
 
-test('with reduced motion one whole line stays', () => {
-  vi.useFakeTimers()
-  vi.stubGlobal('matchMedia', () => ({ matches: true }))
-  render(<TypingLine lines={['Only this']} />)
-  expect(typed()).toBe('Only this')
-  expect(vi.getTimerCount()).toBe(0)
+test('a day off says so and leaves the DSR out; a member gets no company lines', () => {
+  const lines = dayLines({ ...data, admin: null, due_soon: [], my_ticket_count: 0, pending_leave: 0, attendance: { ...data.attendance, is_weekly_off: true } })
+  expect(lines[0]).toMatch(/weekly off/)
+  expect(lines.join(' ')).not.toMatch(/DSR|waiting for your|working right now|due/)
+  expect(lines).toContain('No open tickets for you. Enjoy the quiet.')
 })
 
-test('shows nothing when there are no lines', () => {
-  const view = render(<TypingLine lines={[]} />)
-  expect(view.container).toHaveTextContent('')
+test('facts and greetings take turns, and the roll picks the first greeting', () => {
+  const two = { ...data, greetings: { ...data.greetings, evening: ['First', '', 'Second'] } }
+  expect(heroLines(two, 'evening', 0).slice(0, 4)).toEqual([dayLines(data)[0], 'First', dayLines(data)[1], 'Second'])
+  expect(heroLines(two, 'evening', 0.9)[1]).toBe('Second')
 })

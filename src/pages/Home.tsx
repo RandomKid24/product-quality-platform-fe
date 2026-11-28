@@ -20,7 +20,7 @@ export function Home() {
   const admin = data?.admin
   return (
     <div className="grid grid-cols-1 gap-4">
-      <Hero greetings={data?.greetings} milestones={data?.milestones} />
+      <Hero data={data} />
       {data?.dsr_nudge && <Alert variant="warning">You have nothing on your DSR for today.</Alert>}
       {data && <Stats data={data} />}
       {/* One grid, so cards in a row are the same height and no row has a hole. */}

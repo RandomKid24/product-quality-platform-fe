@@ -48,10 +48,7 @@
 .hm-hero-badge { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.16); }
 .hm-hero-badge svg { width: 19px; height: 19px; }
 /* The typed line never changes the banner's height. */
-.hm-hero-line { min-height: 1.7em; margin-top: 4px; font-size: 16px; font-weight: 500; letter-spacing: .005em; color: rgba(255,255,255,.92); text-shadow: 0 1px 10px rgba(8,14,36,.45); overflow-wrap: anywhere; transition: opacity .6s ease; }
-.hm-hero-line.is-fading { opacity: 0; }
-.hm-caret { display: inline-block; width: 2px; height: 1em; margin-left: 3px; vertical-align: middle; border-radius: 1px; background: rgba(255,255,255,.85); animation: hmBlink 1s steps(2) infinite; }
-@keyframes hmBlink { 50% { opacity: 0; } }
+.hm-hero-line { min-height: 1.7em; margin-top: 4px; font-size: 16px; font-weight: 500; letter-spacing: .005em; color: rgba(255,255,255,.92); text-shadow: 0 1px 10px rgba(8,14,36,.45); overflow-wrap: anywhere; }
 .hm-mile { display: grid; gap: 4px; margin-top: 8px; font-size: 13px; color: rgba(255,255,255,.86); }
 .hm-mile li { display: flex; align-items: center; gap: 7px; overflow-wrap: anywhere; }
 .hm-mile svg { flex: none; width: 15px; height: 15px; }
@@ -60,7 +57,21 @@
   .hm-cloud, .hm-stars::before, .hm-stars::after, .hm-rainbow { animation: none; }
   .hm-cloud { opacity: .9; transform: translate3d(60cqw,0,0); }
   .hm-rainbow { opacity: .5; }
-  .hm-hero.is-night .hm-shoot, .hm-caret { display: none; }
+  .hm-hero.is-night .hm-shoot { display: none; }
+}
+
+/* Wide screens have the room for a bigger greeting. */
+@media (min-width: 640px) {
+  .hm-hero { min-height: 190px; padding: 24px 28px; }
+  .hm-hero h1 { font-size: 32px; }
+  .hm-hero-badge { width: 44px; height: 44px; }
+  .hm-hero-badge svg { width: 22px; height: 22px; }
+  .hm-hero-line { font-size: 18px; }
+}
+
+/* On a narrower banner the words reach further across, so the clouds start further right. */
+@media (min-width: 640px) and (max-width: 1279px) {
+  .hm-cloud { margin-left: 26cqw; }
 }
 
 /* On a phone the text is as wide as the banner, so the sun, moon and clouds get a strip of their own above it.
