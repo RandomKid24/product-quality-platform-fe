@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { CheckIcon, CopyIcon } from './icons';
+import { Tooltip } from './tooltip';
 import { cn } from '@/lib/utils';
 
 /** Icon button that copies `value` and morphs to a check for two seconds. */
@@ -13,6 +14,7 @@ export function CopyButton({ value, className, onFail, ...props }: { value: stri
     return () => clearTimeout(t);
   }, [done]);
   return (
+    <Tooltip content={done ? 'Copied' : 'Copy'}>
     <button
       type="button"
       aria-label={done ? 'Copied' : 'Copy'}
@@ -24,5 +26,6 @@ export function CopyButton({ value, className, onFail, ...props }: { value: stri
       <CopyIcon className={cn('absolute size-4 transition-[color,background-color,border-color,box-shadow,transform,opacity] duration-(--dur-base)', done ? 'scale-50 opacity-0' : 'scale-100 opacity-100')} />
       <CheckIcon className={cn('absolute size-4 transition-[color,background-color,border-color,box-shadow,transform,opacity] duration-(--dur-base)', done ? 'scale-100 opacity-100' : 'scale-50 opacity-0')} />
     </button>
+    </Tooltip>
   );
 }

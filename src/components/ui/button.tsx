@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { LoaderIcon } from './icons';
+import { Tooltip } from './tooltip';
 import { cn } from '@/lib/utils';
 
 export const buttonVariants = cva(
@@ -49,7 +50,7 @@ export interface ButtonProps
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, shape, asChild, loading, children, disabled, ...props }, ref) => {
     const Comp = asChild ? Slot : 'button';
-    return (
+    const button = (
       <Comp
         ref={ref}
         className={cn(buttonVariants({ variant, size, shape }), className)}
@@ -66,6 +67,9 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         )}
       </Comp>
     );
+    // An icon alone does not say what it does, so an icon button shows its name on hover and keyboard focus.
+    const name = props['aria-label'];
+    return name && String(size).startsWith('icon') ? <Tooltip content={name}>{button}</Tooltip> : button;
   },
 );
 Button.displayName = 'Button';

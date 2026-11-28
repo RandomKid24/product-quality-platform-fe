@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from './icons';
+import { Tooltip } from './tooltip';
 import { useDragLift } from './motion-hooks';
 import { cn } from '@/lib/utils';
 
@@ -101,9 +102,11 @@ export function OrderlaneKanban<T extends { id: string | number }>({
             <h3 className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">{s.label}</h3>
             <span className="ml-auto text-sm text-muted-foreground tabular-nums">{s.state ? '' : countOf(s)}</span>
             {onAdd && (
+              <Tooltip content={`Add to ${s.label}`}>
               <button type="button" aria-label={`Add to ${s.label}`} onClick={() => onAdd(s.key)} className="-mr-1 grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-card hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11">
                 <PlusIcon className="size-4" />
               </button>
+              </Tooltip>
             )}
           </div>
           {s.note && <p className="text-xs text-muted-foreground tabular-nums">{s.note}</p>}

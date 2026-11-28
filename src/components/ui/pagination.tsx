@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { ChevronLeftIcon, ChevronRightIcon } from './icons';
+import { Tooltip } from './tooltip';
 import { useStretch } from './motion-hooks';
 import { cn } from '@/lib/utils';
 
@@ -34,9 +35,11 @@ export function Pagination({
   return (
     <nav ref={nav} aria-label="Pagination" className={cn('relative flex items-center gap-1', className)}>
       {edge && <span aria-hidden className="pointer-events-none absolute motion-reduce:!transition-none rounded-md bg-primary" style={{ ...style, top: edge.top, height: edge.height }} />}
+      <Tooltip content="Previous page">
       <button className={btn} disabled={page <= 1} onClick={() => onPageChange(page - 1)} aria-label="Previous page">
         <ChevronLeftIcon className="size-4" />
       </button>
+      </Tooltip>
       {pages(page, pageCount).map((p, i) =>
         p === '…' ? (
           <span key={`gap-${i}`} className="px-1 text-muted-foreground">
@@ -53,9 +56,11 @@ export function Pagination({
           </button>
         ),
       )}
+      <Tooltip content="Next page">
       <button className={btn} disabled={page >= pageCount} onClick={() => onPageChange(page + 1)} aria-label="Next page">
         <ChevronRightIcon className="size-4" />
       </button>
+      </Tooltip>
     </nav>
   );
 }

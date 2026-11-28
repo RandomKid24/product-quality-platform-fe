@@ -8,6 +8,7 @@ import { Link } from 'react-router';
 import { Button } from './button';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from './dialog';
 import { ChevronDownIcon, MenuIcon, PanelLeftIcon } from './icons';
+import { Tooltip } from './tooltip';
 import { ThemeToggle } from './theme-toggle';
 import { cn } from '@/lib/utils';
 
@@ -35,15 +36,15 @@ function Count({ badge, collapsed, current }: { badge?: FloatingNavBadge; collap
 }
 
 function Item({ item, current, collapsed, nested, onNavigate }: { item: FloatingNavItem; current?: string; collapsed?: boolean; nested?: boolean; onNavigate?: () => void }) {
-  return (
-    <li>
-      <Link to={item.to} onClick={onNavigate} title={collapsed ? item.label : undefined} aria-current={item.to === current ? 'page' : undefined} className={cn(ROW, nested && 'pl-9', collapsed && 'justify-center px-0', item.to === current ? 'text-primary-foreground' : IDLE)}>
+  const link = (
+      <Link to={item.to} onClick={onNavigate} aria-current={item.to === current ? 'page' : undefined} className={cn(ROW, nested && 'pl-9', collapsed && 'justify-center px-0', item.to === current ? 'text-primary-foreground' : IDLE)}>
         {item.icon}
         <span className={cn('truncate', collapsed && 'sr-only')}>{item.label}</span>
         <Count badge={item.badge} collapsed={collapsed} current={item.to === current} />
       </Link>
-    </li>
   );
+  // Folded, only the icon shows, so the name comes up beside it.
+  return <li>{collapsed ? <Tooltip content={item.label} side="right">{link}</Tooltip> : link}</li>;
 }
 
 /** Menu with one highlight that stretches up or down to the current page. */

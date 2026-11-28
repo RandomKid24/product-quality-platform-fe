@@ -9,7 +9,7 @@ export function VersionButton({ small, onOpen }: { small: boolean; onOpen: () =>
   const label = version ? `Version ${version}` : "What's new"
   return (
     <Button variant="ghost" size={small ? 'icon-sm' : 'sm'} onClick={onOpen}
-      aria-label={version ? `Version ${version}, what's new` : "What's new"} title={small ? label : undefined}
+      aria-label={version ? `Version ${version}, what's new` : "What's new"}
       className={cn('text-muted-foreground pointer-coarse:min-h-11', !small && 'w-full justify-start')}>
       <SparkleIcon />{!small && <span className="truncate">{label}</span>}
     </Button>

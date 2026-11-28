@@ -100,6 +100,16 @@ list scrolls inside its card.
 befui's set only (`@/components/ui/icons`). 16px in buttons and card titles. Every text button
 starts with an icon; every icon-only button has an `aria-label`. No emoji.
 
+## Tooltips
+
+befui's `tooltip`: a small dark label (`bg-foreground text-background`), 6px from the button.
+
+- `Button` with an icon size adds it by itself from `aria-label`. Write a good label and nothing else.
+- A plain `<button>` with only an icon is wrapped by hand: `<Tooltip content="Copy">`.
+- The folded sidebar shows each name to the right.
+- No `title=` on controls: it is slow and the keyboard never sees it.
+- Touch screens show no tooltips, so nothing a person must know lives only in one.
+
 ## States
 
 Every list has loading (a skeleton shaped like the content), empty (`empty-state` with the next
