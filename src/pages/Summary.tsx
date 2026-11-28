@@ -1,4 +1,4 @@
-import { PageHeader } from '@/components/PageHeader'
+import { PageHeader } from '@/components/ui/app-shell'
 import { useSummary, type Summary as Data } from '@/api/dashboards'
 import { listQuery } from '@/api/tickets'
 import { DateBox } from '@/components/DateBox'

@@ -1,4 +1,4 @@
-import { PageHeader } from '@/components/PageHeader'
+import { PageHeader } from '@/components/ui/app-shell'
 import { Link } from 'react-router'
 import { logCsvUrl, useLog, useSheet } from '@/api/dsr'
 import { useCan, useSession } from '@/api/session'
@@ -67,7 +67,7 @@ export function DsrLog() {
 
   return (
     <div>
-      <PageHeader title="Daily status report" className="mb-2" />
+      <PageHeader title="Daily status report" className="mb-3" />
       <SubNav label="DSR pages" links={DSR_LINKS} />
       <div className="mb-4 flex flex-wrap items-end gap-2">
         <Pick label="Dates" value={range} options={range === 'day' ? [...RANGES, { value: 'day', label: 'One day' }] : RANGES} onChange={pickRange} />

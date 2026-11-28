@@ -1,4 +1,4 @@
-import { PageHeader } from '@/components/PageHeader'
+import { PageHeader } from '@/components/ui/app-shell'
 import { NOTIFICATION_PARAMS, useMarkRead, useNotifications } from '@/api/inbox'
 import { listQuery, useMeta } from '@/api/tickets'
 import { ListPager, LoadingRows } from '@/components/list'
@@ -6,8 +6,8 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { glass } from '@/components/ui/floating-shell'
-import { BellIcon, CheckIcon, XIcon } from '@/components/ui/icons'
-import { FilterBar } from '@/components/ui/filter-bar'
+import { BellIcon, CheckIcon } from '@/components/ui/icons'
+import { FilterChips } from '@/components/FilterChips'
 import { useListFilters } from '@/lib/useListFilters'
 import { cn } from '@/lib/utils'
 import { NoticeList } from '@/notifications/NoticeList'
@@ -26,23 +26,24 @@ export function Notifications() {
 
   return (
     <div>
-      <PageHeader title="Notifications" note={data && `${data.unread} unread`}>
+      <PageHeader title="Notifications" description={data && `${data.unread} unread`}
+        actions={<>
         {!!data?.unread && (
           <Button variant="outline" size="sm" className="bg-card pointer-coarse:h-11" loading={all.isPending} onClick={() => all.mutate(undefined, { onError: showError })}>
             {!all.isPending && <CheckIcon />} Mark all read
           </Button>
         )}
-      </PageHeader>
+      
+        </>} />
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <FilterBar
+        <FilterChips
           fields={[
             { key: 'filter', label: 'Show', options: [{ value: 'unread', label: 'Unread only' }] },
             { key: 'kind', label: 'Type', options: kinds },
           ]}
           value={{ filter: params.get('filter') ?? '', kind: params.get('kind') ?? '' }}
-          onChange={(key, value) => change({ [key]: value })}
+          onChange={change}
         />
-        {filtered && <Button variant="ghost" size="sm" className="ml-auto pointer-coarse:h-11" onClick={clear}><XIcon /> Clear filters</Button>}
       </div>
       {notices.isError ? (
         <ErrorState title="Could not load notifications" description={notices.error.message}>

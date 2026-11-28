@@ -1,4 +1,4 @@
-import { PageHeader } from '@/components/PageHeader'
+import { PageHeader } from '@/components/ui/app-shell'
 import { Link } from 'react-router'
 import { useReports } from '@/api/reports'
 import { LoadingRows } from '@/components/list'

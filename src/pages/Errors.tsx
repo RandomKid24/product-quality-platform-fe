@@ -1,4 +1,4 @@
-import { PageHeader } from '@/components/PageHeader'
+import { PageHeader } from '@/components/ui/app-shell'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ERROR_FILTER_KEYS, ERROR_PARAMS, useErrors, type ErrorItem } from '@/api/errors'
@@ -121,9 +121,8 @@ export function Errors() {
 
   return (
     <>
-      <PageHeader title="Errors" note={data && `${data.count} ${data.count === 1 ? 'error' : 'errors'}, ${data.open_count} open`}>
-        {meta && !!products?.length && <Button className="pointer-coarse:h-11" onClick={() => setAdding(true)}><PlusIcon /> Add error</Button>}
-      </PageHeader>
+      <PageHeader title="Errors" description={data && `${data.count} ${data.count === 1 ? 'error' : 'errors'}, ${data.open_count} open`}
+        actions={<>{meta && !!products?.length && <Button className="pointer-coarse:h-11" onClick={() => setAdding(true)}><PlusIcon /> Add error</Button>}</>} />
       <FilterBar
         params={params}
         change={change}

@@ -1,4 +1,5 @@
-import { PageHeader } from '@/components/PageHeader'
+import { KpiStrip } from '@/components/ui/kpi-strip'
+import { PageHeader } from '@/components/ui/app-shell'
 import { Link } from 'react-router'
 import { PRODUCT_FILTER_KEYS, PRODUCT_PARAMS, useProducts, type ProductList } from '@/api/products'
 import { listQuery, type Option } from '@/api/tickets'
@@ -26,19 +27,11 @@ const SORTS: Option[] = [
 ]
 
 function Summary({ summary }: { summary: ProductList['summary'] }) {
-  const tiles = [
-    ['Products', summary.products], ['Open errors', summary.open_errors],
-    ['Open tickets', summary.open_tickets], ['Need attention', summary.attention],
-  ] as const
   return (
-    <dl className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-      {tiles.map(([label, value]) => (
-        <div key={label} className="rounded-lg border bg-card p-3">
-          <dt className="text-xs text-muted-foreground">{label}</dt>
-          <dd className="text-2xl font-semibold">{value}</dd>
-        </div>
-      ))}
-    </dl>
+    <KpiStrip className="mb-4" items={[
+      { label: 'Products', value: summary.products }, { label: 'Open errors', value: summary.open_errors },
+      { label: 'Open tickets', value: summary.open_tickets }, { label: 'Need attention', value: summary.attention },
+    ]} />
   )
 }
 
@@ -50,9 +43,8 @@ export function Products() {
   const add = useCan('manage_products') ? <Button asChild className="pointer-coarse:h-11"><Link to="/products/new"><PlusIcon /> New product</Link></Button> : undefined
   return (
     <div>
-      <PageHeader title="Products" note={data && `${data.count} ${data.count === 1 ? 'product' : 'products'}`}>
-        {add}
-      </PageHeader>
+      <PageHeader title="Products" description={data && `${data.count} ${data.count === 1 ? 'product' : 'products'}`}
+        actions={add} />
       {data && <Summary summary={data.summary} />}
       <FilterBar params={params} change={change} clear={clear} search={{ label: 'Search products', placeholder: 'Search name' }} picks={[]} sorts={SORTS} defaultSort="name" />
       {products.isError ? (

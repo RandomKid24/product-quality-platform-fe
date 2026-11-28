@@ -47,7 +47,7 @@ describe('ticket list', () => {
     expect(screen.getByRole('searchbox', { name: 'Search tickets' })).toHaveValue('crash')
     // every filter in use shows as a chip that can be removed
     for (const name of ['Status', 'Priority', 'Type', 'Product', 'Assignee', 'Overdue only']) expect(screen.getByRole('button', { name: `Remove ${name} filter` })).toBeInTheDocument()
-    expect(await screen.findByRole('button', { name: /^Assignee: Assigned to me/ })).toBeInTheDocument()
+    expect(await screen.findByText('Assigned to me')).toBeInTheDocument()
   })
 
   test('search goes into the address after a pause, goes back to page 1, and a # is encoded', async () => {

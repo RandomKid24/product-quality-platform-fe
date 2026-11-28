@@ -1,4 +1,4 @@
-import { PageHeader } from '@/components/PageHeader'
+import { PageHeader } from '@/components/ui/app-shell'
 import { Link } from 'react-router'
 import { SURVEY_FILTER_KEYS, SURVEY_PARAMS, useSurveys, type Survey } from '@/api/surveys'
 import { labelOf, listQuery, useMeta, type Meta, type Option } from '@/api/tickets'
@@ -56,9 +56,14 @@ export function SurveyList({ product }: { product?: number }) {
 
   return (
     <>
-      <PageHeader title="Surveys" inside={product !== undefined} note={data && `${data.count} ${data.count === 1 ? 'survey' : 'surveys'}`}>
-        {add}
-      </PageHeader>
+      {product === undefined ? (
+        <PageHeader title="Surveys" description={data && `${data.count} ${data.count === 1 ? 'survey' : 'surveys'}`} actions={add} />
+      ) : (
+        <div className="mb-3 flex flex-wrap items-center gap-3">
+          <h2 className="mr-auto text-lg font-semibold outline-none">Surveys</h2>
+          {add}
+        </div>
+      )}
       <FilterBar
         params={params}
         change={change}

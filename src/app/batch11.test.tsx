@@ -103,7 +103,7 @@ describe('product tabs', () => {
     const api = app({ 'GET products/3/': [[200, b.product]], 'GET feedback/': [[200, empty]], 'GET automation/rules/': [[200, empty]] })
     open('/products/3/surveys')
     expect(await screen.findByText('No surveys yet')).toBeInTheDocument()
-    await userEvent.click(within(screen.getByRole('navigation', { name: 'Product pages' })).getByRole('link', { name: 'Automation' }))
+    await userEvent.click(within(screen.getByRole('navigation', { name: 'Product pages' })).getByRole('button', { name: 'Automation' }))
     expect(await screen.findByText('No rules yet')).toBeInTheDocument()
     expect(api.sent()).toContain('GET feedback/?product=3')
     expect(api.sent()).toContain('GET automation/rules/?product=3')

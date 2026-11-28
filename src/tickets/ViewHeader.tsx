@@ -1,4 +1,4 @@
-import { PageHeader } from '@/components/PageHeader'
+import { PageHeader } from '@/components/ui/app-shell'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { PlusIcon } from '@/components/ui/icons'
@@ -15,7 +15,8 @@ export function ViewHeader({ view, counts, params }: { view: 'list' | 'board'; c
     { id: 'board', label: 'Board', to: `/tickets/board${query}` },
   ]
   return (
-    <PageHeader title="Tickets" note={counts && `${counts.count} ${counts.count === 1 ? 'ticket' : 'tickets'}, ${counts.open_count} open`}>
+    <PageHeader title="Tickets" description={counts && `${counts.count} ${counts.count === 1 ? 'ticket' : 'tickets'}, ${counts.open_count} open`}
+      actions={<>
       <nav aria-label="View" className="flex rounded-md border bg-card p-1">
         {views.map((v) => (
           <Link
@@ -34,6 +35,7 @@ export function ViewHeader({ view, counts, params }: { view: 'list' | 'board'; c
       <Button asChild size="sm" className="pointer-coarse:h-11">
         <Link to="/tickets/new"><PlusIcon /> New ticket</Link>
       </Button>
-    </PageHeader>
+    
+      </>} />
   )
 }

@@ -1,4 +1,4 @@
-import { PageHeader } from '@/components/PageHeader'
+import { PageHeader } from '@/components/ui/app-shell'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -83,9 +83,8 @@ export function Servers() {
   }
   return (
     <div>
-      <PageHeader title="Servers" note={list && `${list.length} ${list.length === 1 ? 'server' : 'servers'}`}>
-        {!!list?.length && addButton}
-      </PageHeader>
+      <PageHeader title="Servers" description={list && `${list.length} ${list.length === 1 ? 'server' : 'servers'}`}
+        actions={<>{!!list?.length && addButton}</>} />
       {servers.isError ? (
         <ErrorState title="Could not load servers" description={servers.error.message}><Button onClick={() => void servers.refetch()}>Try again</Button></ErrorState>
       ) : !list ? (

@@ -1,4 +1,4 @@
-import { PageHeader } from '@/components/PageHeader'
+import { PageHeader } from '@/components/ui/app-shell'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAddEntry, useDeleteEntry, useEditEntry, useSheet, type Entry, type Sheet, type Who } from '@/api/dsr'
@@ -136,7 +136,7 @@ export function Dsr() {
 
   return (
     <div>
-      <PageHeader title="Daily status report" className="mb-2" />
+      <PageHeader title="Daily status report" className="mb-3" />
       <SubNav label="DSR pages" links={DSR_LINKS} />
       <div className="mb-3 flex flex-wrap items-end gap-2">
         <Button variant="outline" size="icon" className={cn(ACTION, 'pointer-coarse:w-11')} aria-label="Previous day" onClick={() => goTo(addDays(day, -1))}><ChevronLeftIcon /></Button>

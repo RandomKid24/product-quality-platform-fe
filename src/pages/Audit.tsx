@@ -1,4 +1,4 @@
-import { PageHeader } from '@/components/PageHeader'
+import { PageHeader } from '@/components/ui/app-shell'
 import { AUDIT_FILTER_KEYS, AUDIT_PARAMS, useAudit } from '@/api/dashboards'
 import { listQuery } from '@/api/tickets'
 import { DateBox } from '@/components/DateBox'
@@ -26,7 +26,7 @@ export function Audit() {
   const preset = params.get('preset')
   return (
     <div>
-      <PageHeader title="Audit log" note={data && `${data.count} ${data.count === 1 ? 'entry' : 'entries'}`} />
+      <PageHeader title="Audit log" description={data && `${data.count} ${data.count === 1 ? 'entry' : 'entries'}`} />
       {data && (
         <div className="mb-4">
           <KpiStrip items={[

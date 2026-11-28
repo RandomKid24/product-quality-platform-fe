@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { PageHeader } from '@/components/PageHeader'
+import { PageHeader } from '@/components/ui/app-shell'
 import type { LeaveItem } from '@/api/leave'
 import { useCan } from '@/api/session'
 import { labelOf, useMeta } from '@/api/tickets'
@@ -14,7 +14,8 @@ export function LeaveHeader({ children }: { children?: ReactNode }) {
   const policies = useCan('manage_leave_policies')
   return (
     <>
-      <PageHeader title="Leave" className="mb-2">{children}</PageHeader>
+      <PageHeader title="Leave" className="mb-3"
+        actions={children} />
       <SubNav label="Leave pages" links={[
         { to: '/leave', label: 'My leave' },
         { to: '/leave/calendar', label: 'Team calendar' },

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Option } from '@/api/tickets'
 import { Button } from '@/components/ui/button'
-import { FilterBar as Chips } from '@/components/ui/filter-bar'
+import { FilterChips } from '@/components/FilterChips'
 import { ArrowUpDownIcon, XIcon } from '@/components/ui/icons'
 import { SearchInput } from '@/components/ui/search-input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -52,7 +52,6 @@ export function FilterBar({ params, change, clear, search, picks, toggle, sorts,
   const get = (key: string) => params.get(key) ?? ''
   const fields = [...picks, ...[toggle ?? []].flat()]
   const value = Object.fromEntries(fields.map((f) => [f.key, get(f.key)]))
-  const filtered = fields.some((f) => get(f.key)) || !!get('q')
   const sort = get('sort') || (defaultSort ?? '')
   // An address can hold a sort that is not in the list (an old link). Keep it visible so it can be changed.
   const orders = !sorts || !sort || sorts.some((o) => o.value === sort) ? sorts : [...sorts, { value: sort, label: sort }]
@@ -60,9 +59,10 @@ export function FilterBar({ params, change, clear, search, picks, toggle, sorts,
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2">
       <Search value={get('q')} onChange={(q) => change({ q }, { replace: true })} {...search} />
-      {fields.length > 0 && <Chips fields={fields} value={value} onChange={(key, next) => change({ [key]: next })} />}
+      {fields.length > 0 && <FilterChips fields={fields} value={value} onChange={change} />}
       <div className="ml-auto flex min-w-0 items-center gap-2 max-md:w-full">
-        {filtered && <Button variant="ghost" size="sm" className="pointer-coarse:h-11" onClick={clear}><XIcon /> Clear filters</Button>}
+        {/* befui's bar clears its own chips; this one also empties the search. */}
+        {!!get('q') && <Button variant="ghost" size="sm" className="pointer-coarse:h-11" onClick={clear}><XIcon /> Clear filters</Button>}
         {orders && (
           <Select value={sort} onValueChange={(next) => change({ sort: next === defaultSort ? '' : next })}>
             <SelectTrigger aria-label="Sort by" className="ml-auto w-auto min-w-0 gap-2 rounded-xl bg-card shadow-sm">

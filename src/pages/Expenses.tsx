@@ -1,4 +1,4 @@
-import { PageHeader } from '@/components/PageHeader'
+import { PageHeader } from '@/components/ui/app-shell'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { EXPENSE_FILTER_KEYS, EXPENSE_PARAMS, expensesCsvUrl, useLedger, useSalaryAll, type Ledger, type SalaryAll } from '@/api/expenses'
@@ -118,7 +118,8 @@ export function Expenses() {
 
   return (
     <div>
-      <PageHeader title="Expenses">
+      <PageHeader title="Expenses"
+        actions={<>
           {month && (
             <Select value={month} onValueChange={(next) => change({ month: next })}>
               <SelectTrigger aria-label="Pay cycle" className={cn(SMALL, 'w-48')}><SelectValue /></SelectTrigger>
@@ -131,7 +132,8 @@ export function Expenses() {
               <Button asChild className="pointer-coarse:h-11"><Link to="/expenses/new"><PlusIcon /> Add expense</Link></Button>
             </>
           )}
-      </PageHeader>
+      
+        </>} />
       <FilterBar
         params={params}
         change={change}

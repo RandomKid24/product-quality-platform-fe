@@ -1,4 +1,4 @@
-import { PageHeader } from '@/components/PageHeader'
+import { PageHeader } from '@/components/ui/app-shell'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { RULE_FILTER_KEYS, RULE_PARAMS, useDeleteRule, useRules, useToggleRule, type Rule, type RuleLog } from '@/api/rules'
@@ -99,7 +99,7 @@ export function RuleList({ product }: { product?: number }) {
   const meta = useMeta().data
   const remove = useDeleteRule()
   const [asking, setAsking] = useState<Rule | null>(null)
-  const heading = useRef<HTMLHeadingElement>(null)
+  const heading = useRef<HTMLHeadingElement & HTMLDivElement>(null)
   const filtered = RULE_FILTER_KEYS.some((key) => params.get(key))
   const data = rules.data
   const add = <Button asChild><Link to="/automation/new"><PlusIcon /> New rule</Link></Button>
@@ -118,10 +118,16 @@ export function RuleList({ product }: { product?: number }) {
 
   return (
     <div>
-      <PageHeader title="Automation rules" inside={product !== undefined} headingRef={heading} className="mb-2"
-        note={data && `${data.count} ${data.count === 1 ? 'rule' : 'rules'}`}>
-        {add}
-      </PageHeader>
+      {product === undefined ? (
+        <div ref={heading} tabIndex={-1} className="outline-none">
+            <PageHeader title="Automation rules" className="mb-2" description={data && `${data.count} ${data.count === 1 ? 'rule' : 'rules'}`} actions={add} />
+          </div>
+      ) : (
+        <div className="mb-3 flex flex-wrap items-center gap-3">
+          <h2 className="mr-auto text-lg font-semibold outline-none" ref={heading} tabIndex={-1}>Automation rules</h2>
+          {add}
+        </div>
+      )}
       <p className="mb-4 text-sm text-muted-foreground">Rules are checked on a schedule by the server, not at the moment you save them.</p>
       <FilterBar
         params={params}

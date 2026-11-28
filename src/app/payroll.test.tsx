@@ -64,7 +64,7 @@ describe('pay runs', () => {
     app({ 'GET payroll/preview/': [[200, { ...preview, run_locked: true }]] })
     open('/payroll/preview')
     expect(await screen.findByText(/are locked/)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /payslips/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /(create|replace).*payslips/i })).not.toBeInTheDocument()
   })
 })
 

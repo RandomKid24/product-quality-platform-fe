@@ -1,4 +1,4 @@
-import { PageHeader } from '@/components/PageHeader'
+import { PageHeader } from '@/components/ui/app-shell'
 import { Link } from 'react-router'
 import { TEAM_FILTER_KEYS, TEAM_PARAMS, useTeam } from '@/api/team'
 import { listQuery, useMeta, type Option } from '@/api/tickets'
@@ -34,9 +34,8 @@ export function Team() {
 
   return (
     <div>
-      <PageHeader title="Team" note={data && `${data.count} ${data.count === 1 ? 'person' : 'people'}`}>
-        {add}
-      </PageHeader>
+      <PageHeader title="Team" description={data && `${data.count} ${data.count === 1 ? 'person' : 'people'}`}
+        actions={add} />
       <FilterBar
         params={params}
         change={change}

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { PageHeader } from '@/components/PageHeader'
+import { PageHeader } from '@/components/ui/app-shell'
 import { useMeta, labelOf } from '@/api/tickets'
 import type { AttendanceRecord, Correction } from '@/api/attendance'
 import { useCan } from '@/api/session'
@@ -12,7 +12,8 @@ export function AttendanceHeader({ children }: { children?: ReactNode }) {
   const manager = useCan('manage_attendance')
   return (
     <>
-      <PageHeader title="Attendance" className="mb-2">{children}</PageHeader>
+      <PageHeader title="Attendance" className="mb-3"
+        actions={children} />
       <SubNav label="Attendance pages" links={[
         { to: '/attendance', label: 'My attendance' },
         { to: '/attendance/corrections', label: 'Corrections' },

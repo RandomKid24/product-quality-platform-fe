@@ -1,4 +1,4 @@
-import { PageHeader } from '@/components/PageHeader'
+import { PageHeader } from '@/components/ui/app-shell'
 import { Outlet } from 'react-router'
 import type { AppUserStatus } from '@/api/platform'
 import { useSession } from '@/api/session'
@@ -19,7 +19,8 @@ export function PlatformOnly() {
 export function AppUsersHeader({ action }: { action?: React.ReactNode }) {
   return (
     <>
-      <PageHeader title="App users" className="mb-2">{action}</PageHeader>
+      <PageHeader title="App users" className="mb-3"
+        actions={action} />
       <SubNav label="App user pages" links={[
         { to: '/app-users', label: 'Users' },
         { to: '/app-users/cards', label: 'Saved cards' },
