@@ -58,7 +58,7 @@ export function AppUsers() {
   const filtered = USER_FILTER_KEYS.some((key) => params.get(key))
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <AppUsersHeader action={<ExportButton href={userExportUrl(listQuery(params, [...USER_FILTER_KEYS, 'sort']))} />} />
       {data && <Figures stats={data.stats} />}
       <FilterBar

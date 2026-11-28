@@ -168,7 +168,7 @@ export function AppUserDetail() {
   const { id = '' } = useParams()
   const user = useAppUser(id)
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2 pointer-coarse:h-11"><Link to="/app-users"><ChevronLeftIcon /> Back to app users</Link></Button>
       {isStatus(user.error, 404) ? (
         <EmptyState icon={<PhoneIcon />} title="User not found" description="They may have been permanently deleted." />

@@ -48,7 +48,7 @@ export function Products() {
   const filtered = !!params.get('q')
   const add = useCan('manage_products') ? <Button asChild className="pointer-coarse:h-11"><Link to="/products/new"><PlusIcon /> New product</Link></Button> : undefined
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Products</h1>
         <p aria-live="polite" className="text-sm text-muted-foreground">{data && `${data.count} ${data.count === 1 ? 'product' : 'products'}`}</p>

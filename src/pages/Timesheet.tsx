@@ -33,7 +33,7 @@ export function Timesheet() {
   const data = sheet.data
   const { month, setMonth } = useMonthParam(data?.month)
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <AttendanceHeader />
       {!data ? (
         sheet.isError
@@ -84,7 +84,7 @@ export function TimesheetPerson() {
   const { month, setMonth } = useMonthParam(data?.month)
   const [target, setTarget] = useState<DayTarget | null>(null)
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <AttendanceHeader />
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2"><Link to={`/attendance/timesheet?month=${month}`}><ChevronLeftIcon /> Timesheet</Link></Button>
       {!data ? (

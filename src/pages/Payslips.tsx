@@ -20,7 +20,7 @@ export function MyPayslips() {
   const mine = useMyPayslips()
   const data = mine.data
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <PayrollHeader />
       {!data ? (
         mine.isError
@@ -61,7 +61,7 @@ export function PayslipPage({ own = false }: { own?: boolean }) {
   const slip = found.data?.id === id ? found.data : undefined
   const back = own ? { to: '/payroll/me', label: 'My payslips' } : slip ? { to: `/payroll/runs/${slip.run.id}`, label: slip.run.label } : { to: '/payroll', label: 'Pay runs' }
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2"><Link to={back.to}><ChevronLeftIcon /> {back.label}</Link></Button>
       <h1 className="mb-3 text-2xl font-semibold tracking-tight">Payslip</h1>
       {isStatus(found.error, 404) ? (

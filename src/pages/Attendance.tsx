@@ -130,7 +130,7 @@ export function Attendance() {
   const setMonth = (month: string) => setParams((now) => { const next = new URLSearchParams(now); next.set('month', month); return next })
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div>
       <AttendanceHeader />
       {!data ? (
         mine.isError

@@ -158,7 +158,7 @@ export function ScanQuality() {
   const clear = () => change(Object.fromEntries(FILTER_KEYS.map((key) => [key, ''])))
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <AppUsersHeader action={<ExportButton href={qualityExportUrl(query)} />} />
       <div role="group" aria-label="Show" className="mb-3 flex flex-wrap gap-2">
         <Button variant={comparing ? 'ghost' : 'secondary'} aria-pressed={!comparing} className="pointer-coarse:h-11" onClick={() => change({ view: '', a: '', b: '' })}><GaugeIcon /> One version</Button>

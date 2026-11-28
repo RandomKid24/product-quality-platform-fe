@@ -51,7 +51,7 @@ function Loaded({ id, children }: { id: number; children: (product: ProductDetai
 export function ProductFrame({ children }: { children: (product: ProductDetail) => ReactNode }) {
   const { id = '' } = useParams()
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2"><Link to="/products"><ChevronLeftIcon /> Back to products</Link></Button>
       {/^\d{1,15}$/.test(id) ? <Loaded key={id} id={Number(id)}>{children}</Loaded> : <Missing />}
     </div>

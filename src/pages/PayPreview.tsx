@@ -32,7 +32,7 @@ export function PayPreview() {
   const label = data?.cycles.find((c) => c.month === data.month)?.label ?? data?.month ?? ''
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <PayrollHeader />
       {!data ? (
         preview.isError

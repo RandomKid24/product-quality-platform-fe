@@ -1,0 +1,112 @@
+# Design
+
+How this app looks and why. Read it before building or changing a screen. Components and their
+rules are in `AGENTS.md`; this file says how they are put together here.
+
+Not to be confused with the backend's `design.md` (PDF documents). The backend's
+`design-system.md` describes the old website: take roles, product access and ticket keys from it,
+not the layout.
+
+## What it is
+
+A work tool a team keeps open all day. Calm, dense enough to scan, one accent colour. The content
+is the loudest thing on a screen.
+
+## Colour
+
+Tokens live in `src/index.css`. Light values come from the CRM, dark from befui. Never type a
+colour into a component.
+
+| Token | Means |
+|---|---|
+| `primary`, `primary-soft` | the one accent: main action, links, focus, the current item |
+| `success` | done, met, paid, working |
+| `warning` (orange) | due soon, low, needs a look |
+| `destructive` | overdue, failed, delete |
+| `info` | neutral news |
+| `muted`, `secondary` | quiet fills, tracks, hover |
+
+- No yellow or amber. No gradients.
+- Colour never carries a fact alone: put words beside it.
+- Text must reach 4.5:1 in light and dark. Small text on `bg-primary-soft` uses `text-foreground`.
+- One exception: the greeting banner on Home (`src/home/hero.css`), which copies the old website
+  because the user asked for it.
+
+## Type
+
+- **Onest** (`@fontsource-variable/onest`) for text and headings. It has the rupee sign.
+- **JetBrains Mono** for ticket keys, API keys and code.
+- Both are bundled with the app, so no font is fetched from another site.
+
+| Use | Classes |
+|---|---|
+| Page title | `text-2xl font-semibold tracking-tight` |
+| Card title | `text-base font-semibold` |
+| Body | `text-sm` |
+| Second line, hints | `text-sm` or `text-xs text-muted-foreground` |
+| Big figure | `text-2xl font-semibold` |
+
+Weights are 400, 500 and 600. Sentence case everywhere. Numbers in lists and tables use
+`tabular-nums`. A figure standing alone does not: Onest's equal-width 1 leaves a gap in "11".
+
+## Layout
+
+- The shell is befui's floating shell: sidebar, top bar with search in the middle, then the page.
+- **Pages start at the left and use the whole width.** Do not wrap a page in `mx-auto max-w-*`.
+- A form or a page of one column of settings keeps a readable width (`max-w-xl` to `max-w-2xl`),
+  still on the left.
+- Only the sign-in screen, "create a company" and the client quote (it is a sheet of paper) are
+  centred.
+- A wide table or board scrolls inside its own box. The page never scrolls sideways.
+- 4px spacing grid. `gap-4` between cards, `p-4` inside, `p-5` from the `nav` width up.
+- Grids use `grid-cols-1` as the base so long content cannot widen a column.
+
+Check every screen at 360, 768, 1440 and 1920px, in light and dark, and with the keyboard.
+
+## Surfaces and shape
+
+- Page `bg-background`; content sits on `glass` panels (solid) or `card`.
+- Lists inside a panel sit on `rounded-lg border bg-card`.
+- Radius: controls 8px, panels and cards 12 to 16px. Hairline borders, small shadows.
+- Do not put a card in a card in a card.
+
+## Home
+
+In reading order:
+
+1. Greeting banner with the main actions.
+2. Four figures (`stat-card`): worked today, DSR today, my open tickets, errors this week. Each
+   opens the page behind it. Two across on a phone, four on a wide screen.
+3. My work: tickets, the week, error pulse and leave. To-dos beside them.
+4. Company (owners and admins): totals, approvals, the team, activity. A third column from
+   1536px, rows under the rest below that.
+
+## Cards, rows and figures
+
+- A dashboard card has an icon in a soft tile, a title, and one link or fact on the right
+  (`Card` in `src/home/parts.tsx`).
+- A figure gets context: what it is out of, how it changed, or a small ring or line. No flat
+  chart when every value is zero.
+- A row about a person starts with an `avatar`. A ticket row shows key, priority, title and
+  status or due date.
+- Show only what the server sends. Never work out pay, lateness or money here.
+
+## Icons
+
+befui's set only (`@/components/ui/icons`). 16px in buttons and card titles. Every text button
+starts with an icon; every icon-only button has an `aria-label`. No emoji.
+
+## States
+
+Every list has loading (a skeleton shaped like the content), empty (`empty-state` with the next
+action) and error (`error-state` with "Try again"). A button that is saving is off and shows a
+spinner.
+
+## Words
+
+Plain and short. Dates like `14 Oct 2026`. Money exactly as the server sends it. Say "1 day",
+not "1 days". Show the server's `message` when it refuses something.
+
+## Motion
+
+Only to show cause and effect. Everything stops with reduced motion.

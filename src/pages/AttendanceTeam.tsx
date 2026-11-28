@@ -115,7 +115,7 @@ export function AttendanceTeam() {
   const error = shown.error
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <AttendanceHeader />
       {error && !shown.data ? (
         <ErrorState title="Could not load the team" description={error.message}><Button onClick={() => void shown.refetch()}>Try again</Button></ErrorState>

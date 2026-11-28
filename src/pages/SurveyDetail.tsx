@@ -158,7 +158,7 @@ export function SurveyDetail() {
   const { id = '' } = useParams()
   const back = (useLocation().state as { back?: string } | null)?.back ?? '/surveys'
   return (
-    <div className="mx-auto max-w-4xl">
+    <div>
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2"><Link to={back}><ChevronLeftIcon /> Back to surveys</Link></Button>
       {/^\d{1,15}$/.test(id) ? <One key={id} id={Number(id)} back={back} /> : <Missing />}
     </div>

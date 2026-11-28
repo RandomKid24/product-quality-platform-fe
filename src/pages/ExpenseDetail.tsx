@@ -127,7 +127,7 @@ export function ExpenseDetail() {
   const detail = useExpense(id)
   const data = detail.data
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2"><Link to="/expenses"><ChevronLeftIcon /> Expenses</Link></Button>
       {isStatus(detail.error, 404) ? (
         <EmptyState icon={<ReceiptIcon />} title="Expense not found" description="It may have been deleted." />

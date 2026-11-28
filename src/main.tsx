@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter } from 'react-router'
-import '@fontsource-variable/inter'
+import '@fontsource-variable/onest'
 import '@fontsource-variable/jetbrains-mono'
 import { App } from '@/app/App'
 import { routes } from '@/app/routes'

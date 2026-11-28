@@ -134,7 +134,7 @@ export function Dsr() {
   const goTo = (date: string) => change({ date: date === todayInIndia() ? '' : date })
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div>
       <h1 className="mb-3 text-2xl font-semibold tracking-tight">Daily status report</h1>
       <SubNav label="DSR pages" links={DSR_LINKS} />
       <div className="mb-3 flex flex-wrap items-end gap-2">

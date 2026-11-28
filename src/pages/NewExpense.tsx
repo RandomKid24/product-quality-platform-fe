@@ -19,7 +19,7 @@ export function NewExpense() {
   const people = ledger.data?.people
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl">
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2"><Link to="/expenses"><ChevronLeftIcon /> Expenses</Link></Button>
       <h1 className="mb-6 text-2xl font-semibold tracking-tight">Add expense</h1>
       {ledger.isError ? (

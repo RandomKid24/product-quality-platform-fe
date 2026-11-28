@@ -45,7 +45,7 @@ export function NewLead() {
     </Field>
   )
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl">
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2"><Link to="/leads"><ChevronLeftIcon /> Back to leads</Link></Button>
       <h1 className="mb-4 text-2xl font-semibold tracking-tight">Add lead</h1>
       <form noValidate onSubmit={(e) => void submit(e)} className={cn(glass, 'grid gap-4 p-4 sm:p-6')}>

@@ -15,7 +15,7 @@ export function Profile() {
   const appsHeading = useRef<HTMLHeadingElement>(null)
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div>
       <ProfileHeader />
       <div className="grid items-start gap-3 min-[1100px]:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="grid min-w-0 gap-3">

@@ -81,7 +81,7 @@ export function Servers() {
     remove.mutate(asking.id, { onSuccess: () => toast.success('Server deleted.'), onError: showError })
   }
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Servers</h1>
         <p aria-live="polite" className="text-sm text-muted-foreground">{list && `${list.length} ${list.length === 1 ? 'server' : 'servers'}`}</p>

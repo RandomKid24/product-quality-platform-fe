@@ -25,7 +25,7 @@ export function PayRuns() {
   const [picked, setPicked] = useState('')
   const month = picked || data?.cycles[0]?.month || ''
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <PayrollHeader />
       {!data ? (
         runs.isError
@@ -76,7 +76,7 @@ export function PayRun() {
   const lock = useLockRun(id)
   const data = found.data?.run.id === id ? found.data : undefined
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <PayrollHeader />
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2"><Link to="/payroll"><ChevronLeftIcon /> Pay runs</Link></Button>
       {isStatus(found.error, 404) ? (

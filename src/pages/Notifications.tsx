@@ -34,7 +34,7 @@ export function Notifications() {
   )
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Notifications</h1>
         <p aria-live="polite" className="text-sm text-muted-foreground">{data && `${data.unread} unread`}</p>

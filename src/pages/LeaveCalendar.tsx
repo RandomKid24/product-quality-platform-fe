@@ -48,7 +48,7 @@ export function LeaveCalendar() {
   const days = data?.weeks.flat() ?? []
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div>
       <LeaveHeader />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Button variant="outline" size="icon" className="bg-card pointer-coarse:size-11" aria-label="Previous month" onClick={() => goTo(shiftMonth(data?.month ?? month, -1))}><ChevronLeftIcon /></Button>

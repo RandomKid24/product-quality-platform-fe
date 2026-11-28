@@ -42,7 +42,7 @@ export function Holidays() {
   const [asked, setAsked] = useState<Holiday | null>(null)
   const data = holidays.data
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <PayrollHeader />
       {!data ? (
         holidays.isError

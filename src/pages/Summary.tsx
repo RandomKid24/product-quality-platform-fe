@@ -86,7 +86,7 @@ export function Summary() {
   const start = summary.data?.start_date ?? params.get('start_date') ?? ''
   const end = summary.data?.end_date ?? params.get('end_date') ?? ''
   return (
-    <div className="mx-auto max-w-6xl">
+    <div>
       <h1 className="mb-3 text-2xl font-semibold tracking-tight">Summary</h1>
       <div className="mb-4 flex flex-wrap items-end gap-2">
         <DateBox label="From" value={start} onDone={(value) => set({ start_date: value, end_date: end })} />

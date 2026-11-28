@@ -72,7 +72,7 @@ export function WebsiteLeads() {
   const meta = useMeta().data
   const data = submissions.data
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <LeadsHeader />
       {submissions.isError && !data ? (
         <ErrorState title="Could not load submissions" description={submissions.error.message}>

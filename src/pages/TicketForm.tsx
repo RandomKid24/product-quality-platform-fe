@@ -49,7 +49,7 @@ function Choice<T extends FieldValues>({ control, name, options, onPicked, ...tr
 
 function Page({ title, back, backLabel, children }: { title: string; back: string; backLabel: string; children: ReactNode }) {
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl">
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2">
         <Link to={back}><ChevronLeftIcon /> {backLabel}</Link>
       </Button>

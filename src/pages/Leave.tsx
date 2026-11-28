@@ -28,7 +28,7 @@ export function Leave() {
   const years = [...new Set([thisYear + 1, thisYear, thisYear - 1, thisYear - 2, data?.year ?? thisYear])].sort((a, b) => b - a)
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div>
       <LeaveHeader />
       {mine.isError ? (
         <ErrorState title="Could not load your leave" description={mine.error.message}><Button onClick={() => void mine.refetch()}>Try again</Button></ErrorState>

@@ -205,7 +205,7 @@ function One({ id }: { id: number }) {
 export function LeadDetail() {
   const { id = '' } = useParams()
   return (
-    <div className="mx-auto max-w-4xl">
+    <div>
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2"><Link to="/leads"><ChevronLeftIcon /> Back to leads</Link></Button>
       {/^\d{1,15}$/.test(id) ? <One key={id} id={Number(id)} /> : <Missing />}
     </div>

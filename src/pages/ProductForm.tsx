@@ -103,7 +103,7 @@ function Form({ meta, saved }: { meta: Meta; saved?: ProductSettings }) {
 
 function Page({ title, back, children }: { title: string; back: string; children: React.ReactNode }) {
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl">
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2"><Link to={back}><ChevronLeftIcon /> Back</Link></Button>
       <h1 className="mb-4 text-2xl font-semibold tracking-tight">{title}</h1>
       {children}

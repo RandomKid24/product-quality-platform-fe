@@ -23,7 +23,7 @@ export function Costing() {
   const rows = list.data?.results
   const add = <Button asChild><Link to="/costing/new"><PlusIcon /> New estimate</Link></Button>
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">Cost estimates</h1>
         <div className="ml-auto">{add}</div>

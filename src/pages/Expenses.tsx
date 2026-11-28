@@ -116,7 +116,7 @@ export function Expenses() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">Expenses</h1>
         <div className="ml-auto flex flex-wrap items-center gap-2">

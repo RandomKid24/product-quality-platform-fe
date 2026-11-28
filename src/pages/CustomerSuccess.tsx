@@ -105,7 +105,7 @@ function Content({ data }: { data: Hub }) {
 export function CustomerSuccess() {
   const hub = useHub()
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <h1 className="mb-4 text-2xl font-semibold tracking-tight">Customer success</h1>
       {hub.isError ? (
         <ErrorState title="Could not load customer success" description={hub.error.message}>

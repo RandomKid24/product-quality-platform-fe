@@ -12,7 +12,7 @@ export function Reports() {
   const list = useReports()
   const data = list.data
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <h1 className="mb-4 text-2xl font-semibold tracking-tight">Reports</h1>
       {list.isError && !data ? (
         <ErrorState title="Could not load reports" description={list.error.message}>

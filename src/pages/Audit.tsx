@@ -24,7 +24,7 @@ export function Audit() {
   const filtered = AUDIT_FILTER_KEYS.some((key) => params.get(key))
   const preset = params.get('preset')
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Audit log</h1>
         <p aria-live="polite" className="text-sm text-muted-foreground">{data && `${data.count} ${data.count === 1 ? 'entry' : 'entries'}`}</p>

@@ -91,7 +91,7 @@ export function LeavePolicies() {
   const add = <Button onClick={() => setEditing('new')}><PlusIcon /> Add leave type</Button>
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div>
       <LeaveHeader />
       {policies.isError ? (
         <ErrorState title="Could not load leave types" description={policies.error.message}><Button onClick={() => void policies.refetch()}>Try again</Button></ErrorState>

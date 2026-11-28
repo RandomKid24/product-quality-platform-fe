@@ -30,7 +30,7 @@ export function LeaveApprovals() {
   const status = params.get('status') ?? 'pending'
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div>
       <LeaveHeader />
       <div role="group" aria-label="Status" className="mb-3 flex flex-wrap gap-2">
         {statuses.map((s) => (

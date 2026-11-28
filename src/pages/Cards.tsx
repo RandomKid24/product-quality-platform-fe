@@ -100,7 +100,7 @@ export function Cards() {
   const rows = data ? (view === 'cards' ? data.cards : data.users) : []
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <AppUsersHeader action={<ExportButton href={cardExportUrl(listQuery(params, ['view', ...CARD_FILTER_KEYS, 'sort']))} />} />
       <LoggedNote />
       {data && (
@@ -174,7 +174,7 @@ export function CardPage() {
   const c = card.data
   const text = (value: string) => <span className="whitespace-pre-wrap [overflow-wrap:anywhere]">{value || 'None'}</span>
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2 pointer-coarse:h-11"><Link to={`/app-users/cards${state?.from ?? ''}`}><ChevronLeftIcon /> Back to saved cards</Link></Button>
       {isStatus(card.error, 404) ? (
         <EmptyState icon={<IdCardIcon />} title="Card not found" description="It may have been deleted." />

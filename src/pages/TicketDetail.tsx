@@ -175,7 +175,7 @@ export function TicketDetail() {
   // The list or board the person came from, with its filters.
   const back = (useLocation().state as { back?: string } | null)?.back ?? '/tickets'
   return (
-    <div className="mx-auto max-w-6xl">
+    <div>
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2">
         <Link to={back}><ChevronLeftIcon /> Back to tickets</Link>
       </Button>

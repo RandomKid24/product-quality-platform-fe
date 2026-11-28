@@ -8,7 +8,7 @@ import { ProfileHeader } from '@/profile/ProfileHeader'
 export function SdkGuide() {
   const guide = useSdkGuide()
   return (
-    <div className="mx-auto max-w-4xl">
+    <div>
       <ProfileHeader />
       {guide.data ? <Guide guide={guide.data} />
         : guide.isError ? <ErrorState title="Could not load the guide" description={guide.error.message}><Button onClick={() => void guide.refetch()}>Try again</Button></ErrorState>

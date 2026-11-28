@@ -137,7 +137,7 @@ function One({ id }: { id: number }) {
 export function MemberDetail() {
   const { id = '' } = useParams()
   return (
-    <div className="mx-auto max-w-4xl">
+    <div>
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2"><Link to="/team"><ChevronLeftIcon /> Back to the team</Link></Button>
       {/^\d{1,15}$/.test(id) ? <One key={id} id={Number(id)} /> : <MissingMember />}
     </div>

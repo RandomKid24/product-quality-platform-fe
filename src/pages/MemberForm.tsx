@@ -45,7 +45,7 @@ const useRoles = () => (useMeta().data?.roles ?? []).filter((r) => r.value !== '
 
 function Page({ title, back, backLabel, children }: { title: string; back: string; backLabel: string; children: ReactNode }) {
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl">
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2"><Link to={back}><ChevronLeftIcon /> {backLabel}</Link></Button>
       <h1 className="mb-6 text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{title}</h1>
       {children}

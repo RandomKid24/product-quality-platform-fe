@@ -21,7 +21,7 @@ export function Salaries() {
   const [open, setOpen] = useState<SalaryRow | null>(null)
   const data = salaries.data
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <PayrollHeader />
       {!data ? (
         salaries.isError

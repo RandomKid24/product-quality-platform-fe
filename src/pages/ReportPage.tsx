@@ -149,7 +149,7 @@ function One({ id }: { id: string }) {
 export function ReportPage() {
   const { key = '' } = useParams()
   return (
-    <div className="mx-auto max-w-6xl">
+    <div>
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2"><Link to="/reports"><ChevronLeftIcon /> All reports</Link></Button>
       <One key={key} id={key} />
     </div>

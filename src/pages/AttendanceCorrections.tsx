@@ -42,7 +42,7 @@ export function AttendanceCorrections() {
   const [deciding, setDeciding] = useState<Deciding | null>(null)
   const data = list.data
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <AttendanceHeader />
       {!data ? (
         list.isError

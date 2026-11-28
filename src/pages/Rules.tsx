@@ -117,7 +117,7 @@ export function RuleList({ product }: { product?: number }) {
   }
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-2">
         <Title ref={heading} tabIndex={-1} className={cn('font-semibold outline-none', product === undefined ? 'text-2xl tracking-tight' : 'text-lg')}>Automation rules</Title>
         <p aria-live="polite" className="text-sm text-muted-foreground">{data && `${data.count} ${data.count === 1 ? 'rule' : 'rules'}`}</p>

@@ -165,7 +165,7 @@ export function FloatingShell({ brand, sections, current, lead, search, actions,
         </header>
         <main id="content" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto rounded-2xl p-2 outline-none nav:p-3 min-[1280px]:p-6">
           {/* Every page sits in the middle, however wide the screen is. */}
-          <div className="mx-auto w-full max-w-7xl">{children}</div>
+          <div className="w-full">{children}</div>
         </main>
       </div>
     </div>

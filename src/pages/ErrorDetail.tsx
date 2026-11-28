@@ -147,7 +147,7 @@ export function ErrorDetail() {
   // The list the person came from, with its filters.
   const back = (useLocation().state as { back?: string } | null)?.back ?? '/errors'
   return (
-    <div className="mx-auto max-w-6xl">
+    <div>
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2">
         <Link to={back}><ChevronLeftIcon /> Back to errors</Link>
       </Button>

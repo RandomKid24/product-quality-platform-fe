@@ -204,7 +204,7 @@ function Form({ saved }: { saved?: Estimate }) {
 
 function Page({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="mx-auto max-w-6xl">
+    <div>
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2"><Link to="/costing"><ChevronLeftIcon /> Back to estimates</Link></Button>
       <h1 className="mb-4 text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{title}</h1>
       {children}

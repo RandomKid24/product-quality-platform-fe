@@ -161,7 +161,7 @@ export function EmailSettings() {
   const settings = useEmailSettings()
   const data = settings.data
   return (
-    <div className="mx-auto grid max-w-3xl gap-3">
+    <div className="grid max-w-3xlgap-3">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Email settings</h1>
         <p className="text-sm text-muted-foreground">How the whole system sends email, for every company.</p>
