@@ -121,7 +121,7 @@ export function Errors() {
 
   return (
     <>
-      <PageHeader icon={<BugIcon />} title="Errors" note={data && `${data.count} ${data.count === 1 ? 'error' : 'errors'}, ${data.open_count} open`}>
+      <PageHeader title="Errors" note={data && `${data.count} ${data.count === 1 ? 'error' : 'errors'}, ${data.open_count} open`}>
         {meta && !!products?.length && <Button className="pointer-coarse:h-11" onClick={() => setAdding(true)}><PlusIcon /> Add error</Button>}
       </PageHeader>
       <FilterBar

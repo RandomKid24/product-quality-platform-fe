@@ -50,7 +50,7 @@ export function Products() {
   const add = useCan('manage_products') ? <Button asChild className="pointer-coarse:h-11"><Link to="/products/new"><PlusIcon /> New product</Link></Button> : undefined
   return (
     <div>
-      <PageHeader icon={<BoxIcon />} title="Products" note={data && `${data.count} ${data.count === 1 ? 'product' : 'products'}`}>
+      <PageHeader title="Products" note={data && `${data.count} ${data.count === 1 ? 'product' : 'products'}`}>
         {add}
       </PageHeader>
       {data && <Summary summary={data.summary} />}

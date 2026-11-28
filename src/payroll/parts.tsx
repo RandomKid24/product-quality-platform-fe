@@ -1,14 +1,14 @@
+import type { ReactNode } from 'react'
 import { PageHeader } from '@/components/PageHeader'
-import { WalletIcon } from '@/components/ui/icons'
 import { useCan } from '@/api/session'
 import { SubNav } from '@/components/SubNav'
 import { Badge } from '@/components/ui/badge'
 
-export function PayrollHeader() {
+export function PayrollHeader({ children }: { children?: ReactNode }) {
   const manager = useCan('manage_payroll')
   return (
     <>
-      <PageHeader icon={<WalletIcon />} title={manager ? 'Payroll' : 'Payslips'} className="mb-3" />
+      <PageHeader title={manager ? 'Payroll' : 'Payslips'} className="mb-2">{children}</PageHeader>
       {manager && (
         <SubNav label="Payroll pages" links={[
           { to: '/payroll', label: 'Pay runs' },

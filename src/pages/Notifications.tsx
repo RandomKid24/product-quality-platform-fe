@@ -26,7 +26,7 @@ export function Notifications() {
 
   return (
     <div>
-      <PageHeader icon={<BellIcon />} title="Notifications" note={data && `${data.unread} unread`}>
+      <PageHeader title="Notifications" note={data && `${data.unread} unread`}>
         {!!data?.unread && (
           <Button variant="outline" size="sm" className="bg-card pointer-coarse:h-11" loading={all.isPending} onClick={() => all.mutate(undefined, { onError: showError })}>
             {!all.isPending && <CheckIcon />} Mark all read

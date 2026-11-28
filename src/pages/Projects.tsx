@@ -85,7 +85,7 @@ export function Projects() {
   const add = data?.can_add ? <Button className="pointer-coarse:h-11" onClick={() => setAdding(FIRST)}><PlusIcon /> New project</Button> : undefined
   return (
     <div>
-      <PageHeader icon={<KanbanIcon />} title="Projects" note={data && `${data.results.length} ${data.results.length === 1 ? 'project' : 'projects'}`}>
+      <PageHeader title="Projects" note={data && `${data.results.length} ${data.results.length === 1 ? 'project' : 'projects'}`}>
         {add && !!(filtered || data?.results.length) && add}
       </PageHeader>
       <FilterBar params={params} change={change} clear={clear} search={{ label: 'Search projects', placeholder: 'Search name' }}

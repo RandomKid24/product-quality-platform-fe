@@ -92,7 +92,7 @@ export function LeavePolicies() {
 
   return (
     <div>
-      <LeaveHeader />
+      <LeaveHeader>{!!rows?.length && add}</LeaveHeader>
       {policies.isError ? (
         <ErrorState title="Could not load leave types" description={policies.error.message}><Button onClick={() => void policies.refetch()}>Try again</Button></ErrorState>
       ) : !rows ? (
@@ -101,7 +101,6 @@ export function LeavePolicies() {
         <EmptyState icon={<CalendarDaysIcon />} title="No leave types yet" description="Add one so people can request leave." action={add} />
       ) : (
         <>
-          <div className="mb-3">{add}</div>
           <ul className={cn(glass, 'divide-y overflow-hidden')}>
             {rows.map((p) => (
               <li key={p.id} aria-label={p.name} className="flex flex-wrap items-center gap-x-3 gap-y-2 p-4">

@@ -34,7 +34,7 @@ export function Team() {
 
   return (
     <div>
-      <PageHeader icon={<UsersIcon />} title="Team" note={data && `${data.count} ${data.count === 1 ? 'person' : 'people'}`}>
+      <PageHeader title="Team" note={data && `${data.count} ${data.count === 1 ? 'person' : 'people'}`}>
         {add}
       </PageHeader>
       <FilterBar

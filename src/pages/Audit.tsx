@@ -26,7 +26,7 @@ export function Audit() {
   const preset = params.get('preset')
   return (
     <div>
-      <PageHeader icon={<HistoryIcon />} title="Audit log" note={data && `${data.count} ${data.count === 1 ? 'entry' : 'entries'}`} />
+      <PageHeader title="Audit log" note={data && `${data.count} ${data.count === 1 ? 'entry' : 'entries'}`} />
       {data && (
         <div className="mb-4">
           <KpiStrip items={[

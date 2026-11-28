@@ -25,7 +25,7 @@ export function Costing() {
   const add = <Button asChild><Link to="/costing/new"><PlusIcon /> New estimate</Link></Button>
   return (
     <div>
-      <PageHeader icon={<CalculatorIcon />} title="Cost estimates">
+      <PageHeader title="Cost estimates">
         {add}
       </PageHeader>
       {list.isError && !rows ? (

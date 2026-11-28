@@ -83,7 +83,7 @@ export function Servers() {
   }
   return (
     <div>
-      <PageHeader icon={<ServerIcon />} title="Servers" note={list && `${list.length} ${list.length === 1 ? 'server' : 'servers'}`}>
+      <PageHeader title="Servers" note={list && `${list.length} ${list.length === 1 ? 'server' : 'servers'}`}>
         {!!list?.length && addButton}
       </PageHeader>
       {servers.isError ? (

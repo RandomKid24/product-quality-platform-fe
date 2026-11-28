@@ -14,7 +14,7 @@ export function Reports() {
   const data = list.data
   return (
     <div>
-      <PageHeader icon={<FileTextIcon />} title="Reports" />
+      <PageHeader title="Reports" />
       {list.isError && !data ? (
         <ErrorState title="Could not load reports" description={list.error.message}>
           <Button onClick={() => void list.refetch()}>Try again</Button>

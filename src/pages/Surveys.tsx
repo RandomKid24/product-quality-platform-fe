@@ -56,7 +56,7 @@ export function SurveyList({ product }: { product?: number }) {
 
   return (
     <>
-      <PageHeader icon={<MessageSquareIcon />} title="Surveys" inside={product !== undefined} note={data && `${data.count} ${data.count === 1 ? 'survey' : 'surveys'}`}>
+      <PageHeader title="Surveys" inside={product !== undefined} note={data && `${data.count} ${data.count === 1 ? 'survey' : 'surveys'}`}>
         {add}
       </PageHeader>
       <FilterBar

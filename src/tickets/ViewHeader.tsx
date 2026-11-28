@@ -1,7 +1,7 @@
 import { PageHeader } from '@/components/PageHeader'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { PlusIcon, TicketIcon } from '@/components/ui/icons'
+import { PlusIcon } from '@/components/ui/icons'
 import { cn } from '@/lib/utils'
 
 /** The Tickets heading, its counts and the List / Board switch. */
@@ -15,7 +15,7 @@ export function ViewHeader({ view, counts, params }: { view: 'list' | 'board'; c
     { id: 'board', label: 'Board', to: `/tickets/board${query}` },
   ]
   return (
-    <PageHeader icon={<TicketIcon />} title="Tickets" note={counts && `${counts.count} ${counts.count === 1 ? 'ticket' : 'tickets'}, ${counts.open_count} open`}>
+    <PageHeader title="Tickets" note={counts && `${counts.count} ${counts.count === 1 ? 'ticket' : 'tickets'}, ${counts.open_count} open`}>
       <nav aria-label="View" className="flex rounded-md border bg-card p-1">
         {views.map((v) => (
           <Link

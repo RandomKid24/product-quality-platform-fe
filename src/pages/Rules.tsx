@@ -118,7 +118,7 @@ export function RuleList({ product }: { product?: number }) {
 
   return (
     <div>
-      <PageHeader icon={<WorkflowIcon />} title="Automation rules" inside={product !== undefined} headingRef={heading} className="mb-2"
+      <PageHeader title="Automation rules" inside={product !== undefined} headingRef={heading} className="mb-2"
         note={data && `${data.count} ${data.count === 1 ? 'rule' : 'rules'}`}>
         {add}
       </PageHeader>

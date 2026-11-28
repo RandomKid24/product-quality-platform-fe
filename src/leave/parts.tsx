@@ -1,5 +1,5 @@
+import type { ReactNode } from 'react'
 import { PageHeader } from '@/components/PageHeader'
-import { CalendarDaysIcon } from '@/components/ui/icons'
 import type { LeaveItem } from '@/api/leave'
 import { useCan } from '@/api/session'
 import { labelOf, useMeta } from '@/api/tickets'
@@ -9,12 +9,12 @@ import { formatDate } from '@/lib/format'
 import { dateRange, days } from './words'
 
 /** The title and the links between the leave pages. Which ones show follows the server; it still answers 403. */
-export function LeaveHeader() {
+export function LeaveHeader({ children }: { children?: ReactNode }) {
   const approver = useCan('approve_leave')
   const policies = useCan('manage_leave_policies')
   return (
     <>
-      <PageHeader icon={<CalendarDaysIcon />} title="Leave" className="mb-3" />
+      <PageHeader title="Leave" className="mb-2">{children}</PageHeader>
       <SubNav label="Leave pages" links={[
         { to: '/leave', label: 'My leave' },
         { to: '/leave/calendar', label: 'Team calendar' },

@@ -51,7 +51,7 @@ Weights are 400, 500 and 600. Sentence case everywhere. Numbers in lists and tab
 
 ## List pages
 
-1. `PageHeader`: the page's menu icon in a soft square, the name, one line of counts, and the main action on the right.
+1. `PageHeader`: one row with the name, the counts beside it, and the main action on the right. No icon beside the title. A page with sub-pages puts `SubNav` (befui's underline tabs) straight under it; a main action never gets a row of its own.
 2. One toolbar (`FilterBar`) straight on the page, with no panel around it: search shaped like the top row's search, a chip for each filter in use, "Add filter", then "Clear filters" and sort on the right. All share one height, corner and shadow. Date boxes sit in a second row. Never a row of "All ..." dropdowns.
 3. The list on its own panel, then the pager. A chart with nothing in it says "None"; do not draw a flat line.
 

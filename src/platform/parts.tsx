@@ -5,7 +5,7 @@ import { useSession } from '@/api/session'
 import { SubNav } from '@/components/SubNav'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { DownloadIcon, PhoneIcon } from '@/components/ui/icons'
+import { DownloadIcon } from '@/components/ui/icons'
 import { NoAccess } from '@/pages/NoAccess'
 import { STATUS } from './words'
 
@@ -19,7 +19,7 @@ export function PlatformOnly() {
 export function AppUsersHeader({ action }: { action?: React.ReactNode }) {
   return (
     <>
-      <PageHeader icon={<PhoneIcon />} title="App users" className="mb-3">{action}</PageHeader>
+      <PageHeader title="App users" className="mb-2">{action}</PageHeader>
       <SubNav label="App user pages" links={[
         { to: '/app-users', label: 'Users' },
         { to: '/app-users/cards', label: 'Saved cards' },

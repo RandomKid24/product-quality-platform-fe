@@ -118,7 +118,7 @@ export function Expenses() {
 
   return (
     <div>
-      <PageHeader icon={<ReceiptIcon />} title="Expenses">
+      <PageHeader title="Expenses">
           {month && (
             <Select value={month} onValueChange={(next) => change({ month: next })}>
               <SelectTrigger aria-label="Pay cycle" className={cn(SMALL, 'w-48')}><SelectValue /></SelectTrigger>
