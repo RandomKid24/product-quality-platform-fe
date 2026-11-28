@@ -2,7 +2,7 @@ import type { Badges } from '@/api/inbox'
 import type { Permissions } from '@/api/session'
 import { useLayoutEffect, type ReactNode } from 'react'
 import { Outlet, useLocation } from 'react-router'
-import { FloatingShell, type FloatingNavItem, type FloatingNavSection } from '@/components/ui/floating-shell'
+import { FloatingShell, type FloatingNavItem, type FloatingNavSection, type FloatingShellProps } from '@/components/ui/floating-shell'
 import { ReceiptIcon, BoxIcon, CalendarDaysIcon, ClipboardListIcon, BugIcon, CalculatorIcon, FileTextIcon, HeartPulseIcon, HomeIcon, MessageSquareIcon, WorkflowIcon, UsersIcon, UserIcon, ShieldCheckIcon, TicketIcon, ClockIcon, IndianRupeeIcon, ServerIcon, KanbanIcon, BarChartIcon, HistoryIcon, PhoneIcon, MailIcon, BellIcon, BriefcaseIcon, CalendarIcon, SettingsIcon, EditIcon, TableIcon, UserCheckIcon, ListChecksIcon, SlidersIcon, GlobeIcon, WalletIcon } from '@/components/ui/icons'
 
 type Who = { permissions?: Permissions | null; platformAdmin?: boolean }
@@ -87,12 +87,14 @@ function menu({ permissions, platformAdmin }: Who): FloatingNavSection[] {
 }
 
 /** `company` and `user` fill the top bar. `banner` shows above the page. `children` replaces the routed page. */
-export function AppShell({ company, search, user, banner, children, permissions, platformAdmin, badges }: {
+export function AppShell({ company, search, user, banner, children, permissions, platformAdmin, badges, footer }: {
   company?: ReactNode; search?: ReactNode; user?: ReactNode; banner?: ReactNode; children?: ReactNode
   /** What the session allows. Links the person may not use are not shown; the server still answers 403. */
   permissions?: Permissions | null
   /** The numbers beside the menu links. */
   badges?: Badges
+  /** The bottom of the menu. */
+  footer?: FloatingShellProps['footer']
   /** May open the whole system's pages in this company. */
   platformAdmin?: boolean
 }) {
@@ -110,7 +112,7 @@ export function AppShell({ company, search, user, banner, children, permissions,
     if (main) main.scrollTop = 0
   }, [pathname])
   return (
-    <FloatingShell brand={{ name: 'PQ Platform', mark: <ShieldCheckIcon /> }} sections={sections} current={current} lead={company} search={search} actions={user}>
+    <FloatingShell brand={{ name: 'PQ Platform', mark: <ShieldCheckIcon /> }} sections={sections} current={current} lead={company} search={search} actions={user} footer={footer}>
       {banner}
       {children ?? <Outlet />}
     </FloatingShell>

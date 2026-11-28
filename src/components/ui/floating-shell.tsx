@@ -119,13 +119,17 @@ export interface FloatingShellProps {
   lead?: React.ReactNode;
   search?: React.ReactNode;
   actions?: React.ReactNode;
+  /** The bottom of the menu. `small` when the sidebar is folded. `leaveMenu` shuts the phone drawer first,
+   *  then runs `then` once focus is back on the menu button, so a dialog opened there can return to it. */
+  footer?: (state: { small: boolean; leaveMenu: (then: () => void) => void }) => React.ReactNode;
   children: React.ReactNode;
 }
 
 /** The menu floats beside the page. The sidebar folds to icons, and becomes a drawer on phones. */
-export function FloatingShell({ brand, sections, current, lead, search, actions, children }: FloatingShellProps) {
+export function FloatingShell({ brand, sections, current, lead, search, actions, footer, children }: FloatingShellProps) {
   const [collapsed, setCollapsed] = React.useState(false);
   const [drawer, setDrawer] = React.useState(false);
+  const afterDrawer = React.useRef<(() => void) | null>(null);
   const brandBlock = (small?: boolean) => (
     <div className="flex min-w-0 items-center gap-2.5">
       <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground [&_svg]:size-4">{brand.mark}</span>
@@ -144,17 +148,21 @@ export function FloatingShell({ brand, sections, current, lead, search, actions,
           <Button variant="ghost" size="icon-sm" aria-label={collapsed ? 'Expand menu' : 'Collapse menu'} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}><PanelLeftIcon /></Button>
         </div>
         <nav aria-label="Main"><SideMenu sections={sections} current={current} collapsed={collapsed} /></nav>
+        {footer && <div className="mt-auto">{footer({ small: collapsed, leaveMenu: (then) => then() })}</div>}
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col gap-2 nav:gap-3">
         <header className="flex min-h-14 shrink-0 items-center gap-2 pt-[env(safe-area-inset-top)] nav:px-3 min-[1280px]:px-6">
           <Sheet open={drawer} onOpenChange={setDrawer}>
             <SheetTrigger asChild><Button variant="ghost" size="icon-sm" aria-label="Open menu" className="nav:hidden"><MenuIcon /></Button></SheetTrigger>
-            <SheetContent side="left" className="max-w-72 overflow-y-auto p-4" aria-describedby={undefined}>
+            <SheetContent side="left" className="max-w-72 overflow-y-auto p-4" aria-describedby={undefined}
+              // One tick later, after the drawer has given focus back to the menu button.
+              onCloseAutoFocus={() => { const then = afterDrawer.current; afterDrawer.current = null; if (then) setTimeout(then); }}>
               <SheetTitle className="sr-only">{brand.name} menu</SheetTitle>
               <div className="grid content-start gap-4">
                 {brandBlock()}
                 <nav aria-label="Main"><SideMenu sections={sections} current={current} onNavigate={() => setDrawer(false)} /></nav>
+                {footer?.({ small: false, leaveMenu: (then) => { afterDrawer.current = then; setDrawer(false); } })}
               </div>
             </SheetContent>
           </Sheet>

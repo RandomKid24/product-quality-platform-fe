@@ -2,6 +2,7 @@ import type { ReactNode, Ref } from 'react'
 import { Button } from '@/components/ui/button'
 import { ErrorState } from '@/components/ui/error-state'
 import { glass } from '@/components/ui/floating-shell'
+import { RefreshIcon } from '@/components/ui/icons'
 import { SkeletonText } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
@@ -27,7 +28,7 @@ export function Loaded<T>({ query, what, children }: {
   if (query.error) {
     return (
       <ErrorState title={`Could not load ${what}`} description={query.error.message}>
-        <Button onClick={() => void query.refetch()}>Try again</Button>
+        <Button onClick={() => void query.refetch()}><RefreshIcon /> Try again</Button>
       </ErrorState>
     )
   }

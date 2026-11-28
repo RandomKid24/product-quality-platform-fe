@@ -11,6 +11,7 @@ import { Search } from '@/search/Search'
 import { AppShell } from './AppShell'
 import { CompanySetup } from './CompanySetup'
 import { usePresence } from './usePresence'
+import { VersionButton } from './VersionButton'
 import { WhatsNew } from './WhatsNew'
 
 const ROLES: Record<Role, string> = { owner: 'Owner', admin: 'Admin', developer: 'Developer', support: 'Support', viewer: 'Viewer' }
@@ -34,6 +35,7 @@ export function AuthedShell() {
       <AppShell
         permissions={session.permissions}
         badges={badges}
+        footer={({ small, leaveMenu }) => <VersionButton small={small} onOpen={() => leaveMenu(() => setNews(true))} />}
         platformAdmin={session.platform_admin}
         company={
           company ? (

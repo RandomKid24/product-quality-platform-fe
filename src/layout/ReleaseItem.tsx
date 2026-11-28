@@ -18,5 +18,11 @@ function toReact(node: Node, key: number): ReactNode {
 export function ReleaseItem({ html }: { html: string }) {
   // DOMParser makes a document that runs no scripts and loads nothing.
   const body = new DOMParser().parseFromString(html, 'text/html').body
-  return <>{[...body.childNodes].map(toReact)}</>
+  const nodes = [...body.childNodes]
+  // An item's bold opening sentence is its title, so it gets its own line.
+  const [first] = nodes
+  if (first instanceof Element && first.tagName === 'STRONG') {
+    return <><strong className="block font-semibold">{[...first.childNodes].map(toReact)}</strong>{nodes.slice(1).map(toReact)}</>
+  }
+  return <>{nodes.map(toReact)}</>
 }
