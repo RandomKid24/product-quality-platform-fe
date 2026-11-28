@@ -2,11 +2,14 @@ import type { ReactNode } from 'react'
 import { glass } from '@/components/ui/floating-shell'
 import { cn } from '@/lib/utils'
 
-export function Card({ id, title, aside, children }: { id: string; title: string; aside?: ReactNode; children: ReactNode }) {
+export function Card({ id, title, icon, aside, children }: { id: string; title: string; icon?: ReactNode; aside?: ReactNode; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className={cn(glass, 'grid min-w-0 content-start gap-3 p-4 nav:p-5')}>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={id} className="text-base font-semibold">{title}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id={id} className="flex items-center gap-2 text-base font-semibold">
+          {icon && <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-primary-soft text-primary [&_svg]:size-4">{icon}</span>}
+          {title}
+        </h2>
         {aside && <div className="text-sm text-muted-foreground">{aside}</div>}
       </div>
       {children}

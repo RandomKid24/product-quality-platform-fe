@@ -34,7 +34,9 @@ export function TodoCard() {
   return (
     <section aria-labelledby="todos" className={cn(glass, 'grid content-start gap-4 p-4 nav:p-5')}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h2 id="todos" ref={heading} tabIndex={-1} className="text-base font-semibold">To-dos</h2>
+        <h2 id="todos" ref={heading} tabIndex={-1} className="flex items-center gap-2 text-base font-semibold">
+          <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-primary-soft text-primary"><CheckSquareIcon className="size-4" /></span>To-dos
+        </h2>
         <p aria-live="polite" className="text-sm text-muted-foreground">
           {todos && todos.length > 0 && `${open} open, ${done} done. Only you can see these.`}
         </p>
