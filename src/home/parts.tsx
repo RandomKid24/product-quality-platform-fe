@@ -2,9 +2,9 @@ import type { ReactNode } from 'react'
 import { glass } from '@/components/ui/floating-shell'
 import { cn } from '@/lib/utils'
 
-export function Card({ id, title, icon, aside, children }: { id: string; title: string; icon?: ReactNode; aside?: ReactNode; children: ReactNode }) {
+export function Card({ id, title, icon, aside, className, children }: { id: string; title: string; icon?: ReactNode; aside?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className={cn(glass, 'grid min-w-0 content-start gap-3 p-4 nav:p-5')}>
+    <section aria-labelledby={id} className={cn(glass, 'flex min-w-0 flex-col gap-3 p-4 nav:p-5', className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id={id} className="flex items-center gap-2 text-base font-semibold">
           {icon && <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-primary-soft text-primary [&_svg]:size-4">{icon}</span>}

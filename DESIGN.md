@@ -77,9 +77,13 @@ In reading order:
 1. Greeting banner with the main actions.
 2. Four figures (`stat-card`): worked today, DSR today, my open tickets, errors this week. Each
    opens the page behind it. Two across on a phone, four on a wide screen.
-3. My work: tickets, the week, error pulse and leave. To-dos beside them.
-4. Company (owners and admins): totals, approvals, the team, activity. A third column from
-   1536px, rows under the rest below that.
+3. One grid for all the cards: one column on a phone, two from 1024px, three from 1280px.
+   Row 1: my tickets, to-dos, error pulse. Row 2: the week (two wide), leave.
+   Row 3 (owners and admins): company totals across. Row 4: approvals, team, activity.
+
+Cards in a row are the same height. A new card must not leave a hole at any width (use
+`col-span`), and the order on screen is the order in the code, so the keyboard follows it. A long
+list scrolls inside its card.
 
 ## Cards, rows and figures
 

@@ -56,7 +56,7 @@ export function TodoCard() {
       ) : todos.length === 0 ? (
         <EmptyState icon={<CheckSquareIcon />} title="No to-dos yet" description="Add the first thing you need to do. Only you can see this list." />
       ) : (
-        <ul className="divide-y">
+        <ul tabIndex={0} aria-label="To-do list" className="max-h-80 divide-y overflow-y-auto">
           {todos.map((todo) => <TodoRow key={todo.id} todo={todo} removed={() => heading.current?.focus()} />)}
         </ul>
       )}

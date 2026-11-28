@@ -34,8 +34,8 @@ export function AddTodo() {
   return (
     // The layout follows the card's width: on Home it can be narrow on a wide screen.
     <div className="@container">
-      <form onSubmit={(e) => void submit(e)} noValidate className="grid items-start gap-3 @sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] @xl:grid-cols-[minmax(0,1fr)_8rem_10rem_auto]">
-        <Field label="New to-do" error={errors.text?.message} className="@sm:col-span-full @xl:col-span-1">
+      <form onSubmit={(e) => void submit(e)} noValidate className="grid items-start gap-2 @[18rem]:grid-cols-2 @xl:grid-cols-[minmax(0,1fr)_8rem_10rem_auto]">
+        <Field label="New to-do" error={errors.text?.message} className="@[18rem]:col-span-full @xl:col-span-1">
           <Input {...register('text')} maxLength={300} autoComplete="off" className="bg-card" />
         </Field>
         <Field label="Priority" error={errors.priority?.message}>
@@ -50,7 +50,7 @@ export function AddTodo() {
           <Input type="date" {...register('due')} className="bg-card" />
         </Field>
         {/* The top margin lines the button up with the boxes, below their labels. */}
-        <Button type="submit" className="h-(--control-h) @sm:mt-5" disabled={add.isPending} loading={add.isPending}>
+        <Button type="submit" className="h-(--control-h) @[18rem]:col-span-full @xl:col-span-1 @xl:mt-5" disabled={add.isPending} loading={add.isPending}>
           {!add.isPending && <PlusIcon />} Add
         </Button>
       </form>

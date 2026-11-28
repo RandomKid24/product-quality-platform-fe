@@ -38,7 +38,7 @@ export const lastDays = (n: number, now = Date.now()) =>
   Array.from({ length: n }, (_, i) => formatDate(new Date(now - (n - 1 - i) * 86_400_000).toISOString()))
 
 /** Whole minutes as "2h 15m". */
-export const formatMinutes = (minutes: number) => (minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes}m`)
+export const formatMinutes = (minutes: number) => (minutes >= 60 ? `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m` : `${minutes}m`)
 
 /** Today in India as "2026-11-27". */
 export const todayInIndia = (now = Date.now()) => toIndiaInput(new Date(now).toISOString()).slice(0, 10)

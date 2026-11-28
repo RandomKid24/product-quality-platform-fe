@@ -17,7 +17,7 @@ export function Profile() {
   return (
     <div>
       <ProfileHeader />
-      <div className="grid items-start gap-3 min-[1100px]:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid max-w-6xl items-start gap-3 min-[1100px]:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="grid min-w-0 gap-3">
           <Panel id="details" title="Your details">
             <Loaded query={profile} what="your profile">{(data) => <Details profile={data} />}</Loaded>

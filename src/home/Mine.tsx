@@ -1,7 +1,9 @@
 import { Link } from 'react-router'
 import type { HomeData } from '@/api/home'
 import type { Meta, Ticket } from '@/api/tickets'
-import { BarChartIcon, BugIcon, CalendarDaysIcon, TicketIcon } from '@/components/ui/icons'
+import { Button } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/empty-state'
+import { BarChartIcon, BugIcon, CalendarDaysIcon, CheckIcon, TicketIcon } from '@/components/ui/icons'
 import { formatDate, formatMinutes } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Priority, StatusBadge } from '@/tickets/badges'
@@ -30,19 +32,26 @@ export function MyTickets({ data, meta }: { data: HomeData; meta?: Meta }) {
   return (
     <Card id="my-tickets" title="My tickets" icon={<TicketIcon />}
       aside={data.my_ticket_count > 0 && <Link to="/tickets?assigned=me" className={MORE}>{data.my_ticket_count === 1 ? 'My ticket in the list' : `All ${data.my_ticket_count} of my tickets`}</Link>}>
-      <h3 className="text-sm font-semibold">Assigned to you</h3>
-      {data.my_tickets.length === 0 ? <Quiet>No open tickets are assigned to you.</Quiet> : <Tickets tickets={data.my_tickets} meta={meta} />}
-      <h3 className="text-sm font-semibold">Due soon</h3>
-      {data.due_soon.length === 0 ? <Quiet>Nothing is due in the next 7 days.</Quiet> : <Tickets tickets={data.due_soon} meta={meta} due />}
+      {data.my_tickets.length === 0 && data.due_soon.length === 0 ? (
+        <EmptyState className="grow justify-center py-8" icon={<TicketIcon />} title="No open tickets for you" description="Tickets assigned to you, and any due in the next 7 days, show here."
+          action={<Button asChild variant="outline" className="bg-card pointer-coarse:h-11"><Link to="/tickets"><TicketIcon /> See all tickets</Link></Button>} />
+      ) : (
+        <>
+          <h3 className="text-sm font-semibold">Assigned to you</h3>
+          {data.my_tickets.length === 0 ? <Quiet>No open tickets are assigned to you.</Quiet> : <Tickets tickets={data.my_tickets} meta={meta} />}
+          <h3 className="text-sm font-semibold">Due soon</h3>
+          {data.due_soon.length === 0 ? <Quiet>Nothing is due in the next 7 days.</Quiet> : <Tickets tickets={data.due_soon} meta={meta} due />}
+        </>
+      )}
     </Card>
   )
 }
 
 /** The week so far, with today's attendance and the month under it. */
-export function Week({ data }: { data: HomeData }) {
+export function Week({ data, className }: { data: HomeData; className?: string }) {
   const { week, attendance: a } = data
   return (
-    <Card id="week" title="This week" icon={<BarChartIcon />} aside={`${week.total}, goal ${week.target} a day`}>
+    <Card className={className} id="week" title="This week" icon={<BarChartIcon />} aside={`${week.total}, goal ${week.target} a day`}>
       <ul className="grid grid-cols-7 gap-2">
         {week.days.map((d, i) => (
           <li key={i} className="grid justify-items-center gap-1.5" title={`${d.label}: ${d.hours}`}>
@@ -69,9 +78,9 @@ export function Week({ data }: { data: HomeData }) {
   )
 }
 
-export function Leave({ data }: { data: HomeData }) {
+export function Leave({ data, className }: { data: HomeData; className?: string }) {
   return (
-    <Card id="leave" title="Leave" icon={<CalendarDaysIcon />} aside={<Link to="/leave" className={MORE}>My leave</Link>}>
+    <Card className={className} id="leave" title="Leave" icon={<CalendarDaysIcon />} aside={<Link to="/leave" className={MORE}>My leave</Link>}>
       {data.leave_balances.length === 0 ? <Quiet>No leave policies are set up yet.</Quiet> : (
         <ul className="grid gap-3">
           {data.leave_balances.map((b, i) => (
@@ -90,14 +99,16 @@ export function Leave({ data }: { data: HomeData }) {
   )
 }
 
-export function Pulse({ pulse }: { pulse: HomeData['error_pulse'] }) {
+export function Pulse({ pulse, className }: { pulse: HomeData['error_pulse']; className?: string }) {
   return (
-    <Card id="pulse" title="Error pulse" icon={<BugIcon />} aside={<Link to="/errors" className={MORE}>All errors</Link>}>
-      <Quiet>
-        {pulse.new_week} new {pulse.new_week === 1 ? 'error' : 'errors'}
-        {pulse.new_delta !== 0 && ` (${pulse.new_delta > 0 ? '+' : ''}${pulse.new_delta})`}, {pulse.regressed} came back after a fix
-      </Quiet>
-      {pulse.noisiest.length === 0 ? <Quiet>No errors were reported this week.</Quiet> : (
+    <Card className={className} id="pulse" title="Error pulse" icon={<BugIcon />} aside={<Link to="/errors" className={MORE}>All errors</Link>}>
+      {(pulse.new_week > 0 || pulse.regressed > 0) && (
+        <Quiet>
+          {pulse.new_week} new {pulse.new_week === 1 ? 'error' : 'errors'}
+          {pulse.new_delta !== 0 && ` (${pulse.new_delta > 0 ? '+' : ''}${pulse.new_delta})`}, {pulse.regressed} came back after a fix
+        </Quiet>
+      )}
+      {pulse.noisiest.length === 0 ? <EmptyState className="grow justify-center py-8" icon={<CheckIcon />} title="No errors this week" description="Errors your products report show here, the noisiest first." /> : (
         <ul className="divide-y rounded-lg border bg-card px-3">
           {pulse.noisiest.map((g) => (
             <li key={g.id} className="flex flex-wrap items-center gap-x-3 py-2.5 text-sm">

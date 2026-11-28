@@ -7,12 +7,12 @@ import { cn } from '@/lib/utils'
 import { Card, Quiet } from './parts'
 
 /** What owners and admins see at the top: the company's open work. */
-export function Totals({ admin }: { admin: AdminHome }) {
+export function Totals({ admin, className }: { admin: AdminHome; className?: string }) {
   const tile = 'grid gap-1 rounded-lg border bg-muted/60 p-3'
   const label = 'flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:shrink-0'
   const figure = 'text-2xl font-semibold'
   return (
-    <Card id="company" title="Company" icon={<BuildingIcon />}>
+    <Card className={className} id="company" title="Company" icon={<BuildingIcon />}>
       <div className="grid grid-cols-3 gap-2">
         <Link to="/errors" className={cn(tile, 'hover:bg-accent')}><span className={label}><BugIcon />Open errors</span><span className={figure}>{admin.open_errors}</span></Link>
         <Link to="/tickets" className={cn(tile, 'hover:bg-accent')}><span className={label}><TicketIcon />Open tickets</span><span className={figure}>{admin.open_tickets}</span></Link>
@@ -66,7 +66,7 @@ export function TeamToday({ team }: { team: AdminHome['team_today'] }) {
     <Card id="team-today" title="Team today" icon={<UsersIcon />}>
       <Quiet>{c.working} working, {c.done} done, {c.leave} on leave, {c.not_in} not in{c.late > 0 && `, ${c.late} late`}</Quiet>
       {team.people.length === 0 ? <Quiet>No team members yet.</Quiet> : (
-        <ul className="divide-y rounded-lg border bg-card px-3">
+        <ul tabIndex={0} aria-label="Team list" className="max-h-96 divide-y overflow-y-auto rounded-lg border bg-card px-3">
           {team.people.map((p) => (
             <li key={p.id} className="flex items-start gap-2.5 py-2.5 text-sm">
               <span aria-hidden><Avatar name={p.name} /></span>
@@ -84,9 +84,9 @@ export function TeamToday({ team }: { team: AdminHome['team_today'] }) {
   )
 }
 
-export function Activity({ rows }: { rows: AdminHome['activity'] }) {
+export function Activity({ rows, className }: { rows: AdminHome['activity']; className?: string }) {
   return (
-    <Card id="activity" title="Recent activity" icon={<HistoryIcon />}>
+    <Card className={className} id="activity" title="Recent activity" icon={<HistoryIcon />}>
       {rows.length === 0 ? <Quiet>Nothing yet.</Quiet> : (
         <ul tabIndex={0} aria-label="Activity list" className="max-h-96 divide-y overflow-y-auto rounded-lg border bg-card px-3">
           {rows.map((e) => (
