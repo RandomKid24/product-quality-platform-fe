@@ -69,7 +69,7 @@ export function DsrLog() {
     <div>
       <PageHeader icon={<ClipboardListIcon />} title="Daily status report" className="mb-3" />
       <SubNav label="DSR pages" links={DSR_LINKS} />
-      <div className={cn(glass, 'mb-4 flex flex-wrap items-end gap-2 p-2')}>
+      <div className="mb-4 flex flex-wrap items-end gap-2">
         <Pick label="Dates" value={range} options={range === 'day' ? [...RANGES, { value: 'day', label: 'One day' }] : RANGES} onChange={pickRange} />
         {custom && (
           <>

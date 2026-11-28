@@ -2,12 +2,10 @@ import { useEffect, useState, type ReactNode } from 'react'
 import type { Option } from '@/api/tickets'
 import { Button } from '@/components/ui/button'
 import { FilterBar as Chips } from '@/components/ui/filter-bar'
-import { glass } from '@/components/ui/floating-shell'
 import { ArrowUpDownIcon, XIcon } from '@/components/ui/icons'
 import { SearchInput } from '@/components/ui/search-input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { Change } from '@/lib/useListFilters'
-import { cn } from '@/lib/utils'
 
 export function Search({ value, onChange, label, placeholder }: { value: string; onChange: (q: string) => void; label: string; placeholder: string }) {
   const [text, setText] = useState(value)
@@ -25,7 +23,9 @@ export function Search({ value, onChange, label, placeholder }: { value: string;
   return (
     <div className="min-w-0 flex-1 max-md:basis-full md:max-w-80">
       <label className="block" aria-label={label}>
-        <SearchInput value={text} onValueChange={setText} placeholder={placeholder} className="[&_input]:h-(--control-h) [&_input]:bg-card" />
+        {/* The same shape as the search in the top row. */}
+        <SearchInput value={text} onValueChange={setText} placeholder={placeholder}
+          className="[&_input]:h-(--control-h) [&_input]:rounded-xl [&_input]:border-border [&_input]:bg-card [&_input]:shadow-sm [&_kbd]:right-3 [&_kbd]:rounded-md [&_kbd]:bg-transparent" />
       </label>
     </div>
   )
@@ -58,14 +58,14 @@ export function FilterBar({ params, change, clear, search, picks, toggle, sorts,
   const orders = !sorts || !sort || sorts.some((o) => o.value === sort) ? sorts : [...sorts, { value: sort, label: sort }]
 
   return (
-    <div className={cn(glass, 'mb-4 flex flex-wrap items-center gap-2 p-2')}>
+    <div className="mb-4 flex flex-wrap items-center gap-2">
       <Search value={get('q')} onChange={(q) => change({ q }, { replace: true })} {...search} />
       {fields.length > 0 && <Chips fields={fields} value={value} onChange={(key, next) => change({ [key]: next })} />}
       <div className="ml-auto flex min-w-0 items-center gap-2 max-md:w-full">
         {filtered && <Button variant="ghost" size="sm" className="pointer-coarse:h-11" onClick={clear}><XIcon /> Clear filters</Button>}
         {orders && (
           <Select value={sort} onValueChange={(next) => change({ sort: next === defaultSort ? '' : next })}>
-            <SelectTrigger aria-label="Sort by" className="ml-auto w-auto min-w-0 gap-2 bg-card">
+            <SelectTrigger aria-label="Sort by" className="ml-auto w-auto min-w-0 gap-2 rounded-xl bg-card shadow-sm">
               <ArrowUpDownIcon className="size-4 shrink-0 text-muted-foreground" /><SelectValue />
             </SelectTrigger>
             <SelectContent align="end" className="min-w-56">
@@ -74,7 +74,7 @@ export function FilterBar({ params, change, clear, search, picks, toggle, sorts,
           </Select>
         )}
       </div>
-      {children && <div className="flex basis-full flex-wrap items-end gap-3 border-t px-1 pt-2">{children}</div>}
+      {children && <div className="flex basis-full flex-wrap items-end gap-3">{children}</div>}
     </div>
   )
 }

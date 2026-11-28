@@ -46,11 +46,11 @@ function Chip({ field, value, onChange, onRemove }: { field: FilterField; value:
   const shown = field.options?.find((o) => o.value === value)?.label ?? value;
   const words = field.options ? <><span className="text-muted-foreground">{field.label}:</span> <span className="font-medium">{shown}</span></> : <span className="font-medium">{field.label}</span>;
   return (
-    <span className="inline-flex h-8 max-w-full items-center rounded-full border border-primary/30 bg-primary-soft pr-1 text-[13px] pointer-coarse:h-11">
+    <span className="inline-flex h-(--control-h) max-w-full items-center rounded-xl border border-primary/30 bg-primary-soft pr-1.5 text-[13px]">
       {field.options ? (
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
-            <button type="button" className="flex h-full min-w-0 items-center gap-1 rounded-l-full pr-1.5 pl-3 outline-none focus-visible:ring-2 focus-visible:ring-ring/60">
+            <button type="button" className="flex h-full min-w-0 items-center gap-1 rounded-l-xl pr-1.5 pl-3 outline-none focus-visible:ring-2 focus-visible:ring-ring/60">
               <span className="truncate">{words}</span><ChevronDownIcon className="size-3 shrink-0 text-muted-foreground" />
             </button>
           </PopoverTrigger>
@@ -95,7 +95,7 @@ export function FilterBar({
       ))}
       <Popover open={open} onOpenChange={(o) => (o ? setOpen(true) : close())}>
         <PopoverTrigger asChild>
-          <Button ref={add} variant="outline" size="sm" className="rounded-full border-dashed bg-card pointer-coarse:h-11"><PlusIcon /> Add filter</Button>
+          <Button ref={add} variant="outline" size="sm" className="h-(--control-h) rounded-xl bg-card shadow-sm"><PlusIcon /> Add filter</Button>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-56 p-1">
           {field ? <Choices field={field} onPick={(next) => pick(field.key, next)} />

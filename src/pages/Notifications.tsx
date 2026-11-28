@@ -33,7 +33,7 @@ export function Notifications() {
           </Button>
         )}
       </PageHeader>
-      <div className={cn(glass, 'mb-4 flex flex-wrap items-center gap-2 p-2')}>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
         <FilterBar
           fields={[
             { key: 'filter', label: 'Show', options: [{ value: 'unread', label: 'Unread only' }] },
