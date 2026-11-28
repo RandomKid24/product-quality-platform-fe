@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader'
 import { Link } from 'react-router'
 import { useReports } from '@/api/reports'
 import { LoadingRows } from '@/components/list'
@@ -13,7 +14,7 @@ export function Reports() {
   const data = list.data
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-semibold tracking-tight">Reports</h1>
+      <PageHeader icon={<FileTextIcon />} title="Reports" />
       {list.isError && !data ? (
         <ErrorState title="Could not load reports" description={list.error.message}>
           <Button onClick={() => void list.refetch()}>Try again</Button>

@@ -1,3 +1,5 @@
+import { PageHeader } from '@/components/PageHeader'
+import { WalletIcon } from '@/components/ui/icons'
 import { useCan } from '@/api/session'
 import { SubNav } from '@/components/SubNav'
 import { Badge } from '@/components/ui/badge'
@@ -6,7 +8,7 @@ export function PayrollHeader() {
   const manager = useCan('manage_payroll')
   return (
     <>
-      <h1 className="mb-3 text-2xl font-semibold tracking-tight">{manager ? 'Payroll' : 'Payslips'}</h1>
+      <PageHeader icon={<WalletIcon />} title={manager ? 'Payroll' : 'Payslips'} className="mb-3" />
       {manager && (
         <SubNav label="Payroll pages" links={[
           { to: '/payroll', label: 'Pay runs' },

@@ -35,7 +35,7 @@ function Count({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-lg border bg-card p-3">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
+      <dd className="text-2xl font-semibold">{value}</dd>
     </div>
   )
 }

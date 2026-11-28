@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useCallback, useState } from 'react'
 import { useForm, type FieldValues, type UseFormSetError } from 'react-hook-form'
@@ -84,11 +85,9 @@ export function Projects() {
   const add = data?.can_add ? <Button className="pointer-coarse:h-11" onClick={() => setAdding(FIRST)}><PlusIcon /> New project</Button> : undefined
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Projects</h1>
-        <p aria-live="polite" className="text-sm text-muted-foreground">{data && `${data.results.length} ${data.results.length === 1 ? 'project' : 'projects'}`}</p>
-        {add && !!(filtered || data?.results.length) && <div className="ml-auto">{add}</div>}
-      </div>
+      <PageHeader icon={<KanbanIcon />} title="Projects" note={data && `${data.results.length} ${data.results.length === 1 ? 'project' : 'projects'}`}>
+        {add && !!(filtered || data?.results.length) && add}
+      </PageHeader>
       <FilterBar params={params} change={change} clear={clear} search={{ label: 'Search projects', placeholder: 'Search name' }}
         picks={[{ key: 'lead', label: 'Lead', all: 'Any lead', options: [{ value: 'none', label: 'No lead' }, ...(people.data ?? []).map((p) => ({ value: String(p.id), label: p.name }))] }]}
         toggle={[{ key: 'late', label: 'Late only' }, { key: 'crunch', label: 'With open Crunch items' }]} />

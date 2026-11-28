@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader'
 import { Link } from 'react-router'
 import { SURVEY_FILTER_KEYS, SURVEY_PARAMS, useSurveys, type Survey } from '@/api/surveys'
 import { labelOf, listQuery, useMeta, type Meta, type Option } from '@/api/tickets'
@@ -47,7 +48,6 @@ export function SurveyList({ product }: { product?: number }) {
   const { params, change, clear } = useListFilters(SURVEY_FILTER_KEYS)
   const shown = listQuery(params, SURVEY_PARAMS)
   const query = product === undefined ? shown : `?product=${product}${shown && `&${shown.slice(1)}`}`
-  const Title = product === undefined ? 'h1' : 'h2'
   const surveys = useSurveys(query)
   const meta = useMeta().data
   const filtered = SURVEY_FILTER_KEYS.some((key) => params.get(key))
@@ -56,11 +56,9 @@ export function SurveyList({ product }: { product?: number }) {
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <Title className={product === undefined ? 'text-2xl font-semibold tracking-tight' : 'text-lg font-semibold'}>Surveys</Title>
-        <p aria-live="polite" className="text-sm text-muted-foreground">{data && `${data.count} ${data.count === 1 ? 'survey' : 'surveys'}`}</p>
-        <div className="ml-auto">{add}</div>
-      </div>
+      <PageHeader icon={<MessageSquareIcon />} title="Surveys" inside={product !== undefined} note={data && `${data.count} ${data.count === 1 ? 'survey' : 'surveys'}`}>
+        {add}
+      </PageHeader>
       <FilterBar
         params={params}
         change={change}

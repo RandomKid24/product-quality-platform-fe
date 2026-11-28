@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { EXPENSE_FILTER_KEYS, EXPENSE_PARAMS, expensesCsvUrl, useLedger, useSalaryAll, type Ledger, type SalaryAll } from '@/api/expenses'
@@ -34,7 +35,7 @@ function Summary({ data, stale, ask, filters }: {
       <section aria-labelledby="by-person" className={cn(glass, 'grid content-start gap-3 p-4')}>
         <div>
           <h2 id="by-person" className="text-base font-semibold">{data.period_label}</h2>
-          <p className="text-2xl font-semibold tabular-nums">{formatMoney(data.total)}</p>
+          <p className="text-2xl font-semibold">{formatMoney(data.total)}</p>
           <p className="text-sm text-muted-foreground">{data.count} {data.count === 1 ? 'expense' : 'expenses'}</p>
         </div>
         <ul className="divide-y">
@@ -117,9 +118,7 @@ export function Expenses() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Expenses</h1>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+      <PageHeader icon={<ReceiptIcon />} title="Expenses">
           {month && (
             <Select value={month} onValueChange={(next) => change({ month: next })}>
               <SelectTrigger aria-label="Pay cycle" className={cn(SMALL, 'w-48')}><SelectValue /></SelectTrigger>
@@ -132,8 +131,7 @@ export function Expenses() {
               <Button asChild className="pointer-coarse:h-11"><Link to="/expenses/new"><PlusIcon /> Add expense</Link></Button>
             </>
           )}
-        </div>
-      </div>
+      </PageHeader>
       <FilterBar
         params={params}
         change={change}

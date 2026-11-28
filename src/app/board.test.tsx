@@ -56,8 +56,10 @@ describe('ticket board', () => {
     open('/tickets/board?q=crash&product=1&sort=-priority&status=closed&page=3&per_page=100')
     await within(await region('Open')).findByRole('link', { name: 'Login page crashes' })
     expect(api.sent()).toContain(column('closed', 'q=crash&product=1&sort=-priority&'))
-    expect(screen.queryByRole('combobox', { name: 'Status' })).not.toBeInTheDocument()
-    expect(await screen.findByRole('combobox', { name: 'Priority' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /status filter/i })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Add filter' }))
+    expect(await screen.findByRole('button', { name: 'Priority' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Status' })).not.toBeInTheDocument()
   })
 
   test('switching between list and board keeps the filters', async () => {

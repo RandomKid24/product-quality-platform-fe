@@ -35,7 +35,7 @@ function Today({ data }: { data: MyAttendance }) {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold">Today</h2>
-          <p className="text-2xl font-semibold tabular-nums">{formatMinutes(today?.worked_minutes ?? 0)}</p>
+          <p className="text-2xl font-semibold">{formatMinutes(today?.worked_minutes ?? 0)}</p>
           <p className="text-sm text-muted-foreground">
             {today?.check_in ? officeTimes(today.date, today.check_in, today.check_out) : data.is_off_today ? 'Weekly off' : 'Not punched in'}
           </p>

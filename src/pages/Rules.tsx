@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { RULE_FILTER_KEYS, RULE_PARAMS, useDeleteRule, useRules, useToggleRule, type Rule, type RuleLog } from '@/api/rules'
@@ -94,7 +95,6 @@ export function RuleList({ product }: { product?: number }) {
   const { params, change, clear } = useListFilters(RULE_FILTER_KEYS)
   const shown = listQuery(params, RULE_PARAMS)
   const query = product === undefined ? shown : `?product=${product}${shown && `&${shown.slice(1)}`}`
-  const Title = product === undefined ? 'h1' : 'h2'
   const rules = useRules(query)
   const meta = useMeta().data
   const remove = useDeleteRule()
@@ -118,11 +118,10 @@ export function RuleList({ product }: { product?: number }) {
 
   return (
     <div>
-      <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <Title ref={heading} tabIndex={-1} className={cn('font-semibold outline-none', product === undefined ? 'text-2xl tracking-tight' : 'text-lg')}>Automation rules</Title>
-        <p aria-live="polite" className="text-sm text-muted-foreground">{data && `${data.count} ${data.count === 1 ? 'rule' : 'rules'}`}</p>
-        <div className="ml-auto">{add}</div>
-      </div>
+      <PageHeader icon={<WorkflowIcon />} title="Automation rules" inside={product !== undefined} headingRef={heading} className="mb-2"
+        note={data && `${data.count} ${data.count === 1 ? 'rule' : 'rules'}`}>
+        {add}
+      </PageHeader>
       <p className="mb-4 text-sm text-muted-foreground">Rules are checked on a schedule by the server, not at the moment you save them.</p>
       <FilterBar
         params={params}

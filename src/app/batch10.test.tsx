@@ -2,7 +2,6 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
 import * as b from '@/test/batch10'
-import { pick } from '@/test/pick'
 import { open, server, type Answer } from '@/test/server'
 import { permissionsFor, signedIn } from '@/test/session'
 import { meta } from '@/test/tickets'
@@ -190,7 +189,9 @@ describe('setup and errors', () => {
     const api = app({ 'GET audit/': [[200, { results: [], stats: { total: 0, today: 0, actors: 0, security: 0 }, members: [], event_types: [], count: 0, page: 1, pages: 1 }]] })
     open('/audit')
     await screen.findByText('Nothing in the log yet')
-    await pick('Category', 'Security')
+    await click('Add filter')
+    await click('Category')
+    await click('Security')
     await waitFor(() => expect(api.sent()).toContain('GET audit/?category=security'))
   })
 })

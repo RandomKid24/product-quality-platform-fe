@@ -72,11 +72,10 @@ export function AppUsers() {
         ]}
         sorts={SORTS}
         defaultSort="-created"
-      />
-      <div className="mb-4 flex flex-wrap gap-3">
+      >
         <DateBox label="Signed up from" value={params.get('from') ?? ''} onDone={(from) => change({ from })} />
         <DateBox label="Signed up to" value={params.get('to') ?? ''} onDone={(to) => change({ to })} />
-      </div>
+      </FilterBar>
       {users.isError ? (
         <ErrorState title="Could not load app users" description={users.error.message}>
           <Button onClick={() => void users.refetch()}>Try again</Button>

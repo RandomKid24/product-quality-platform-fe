@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader'
 import { Link } from 'react-router'
 import { PRODUCT_FILTER_KEYS, PRODUCT_PARAMS, useProducts, type ProductList } from '@/api/products'
 import { listQuery, type Option } from '@/api/tickets'
@@ -34,7 +35,7 @@ function Summary({ summary }: { summary: ProductList['summary'] }) {
       {tiles.map(([label, value]) => (
         <div key={label} className="rounded-lg border bg-card p-3">
           <dt className="text-xs text-muted-foreground">{label}</dt>
-          <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
+          <dd className="text-2xl font-semibold">{value}</dd>
         </div>
       ))}
     </dl>
@@ -49,11 +50,9 @@ export function Products() {
   const add = useCan('manage_products') ? <Button asChild className="pointer-coarse:h-11"><Link to="/products/new"><PlusIcon /> New product</Link></Button> : undefined
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Products</h1>
-        <p aria-live="polite" className="text-sm text-muted-foreground">{data && `${data.count} ${data.count === 1 ? 'product' : 'products'}`}</p>
-        {add && <div className="ml-auto">{add}</div>}
-      </div>
+      <PageHeader icon={<BoxIcon />} title="Products" note={data && `${data.count} ${data.count === 1 ? 'product' : 'products'}`}>
+        {add}
+      </PageHeader>
       {data && <Summary summary={data.summary} />}
       <FilterBar params={params} change={change} clear={clear} search={{ label: 'Search products', placeholder: 'Search name' }} picks={[]} sorts={SORTS} defaultSort="name" />
       {products.isError ? (

@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader'
 import { AUDIT_FILTER_KEYS, AUDIT_PARAMS, useAudit } from '@/api/dashboards'
 import { listQuery } from '@/api/tickets'
 import { DateBox } from '@/components/DateBox'
@@ -25,10 +26,7 @@ export function Audit() {
   const preset = params.get('preset')
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Audit log</h1>
-        <p aria-live="polite" className="text-sm text-muted-foreground">{data && `${data.count} ${data.count === 1 ? 'entry' : 'entries'}`}</p>
-      </div>
+      <PageHeader icon={<HistoryIcon />} title="Audit log" note={data && `${data.count} ${data.count === 1 ? 'entry' : 'entries'}`} />
       {data && (
         <div className="mb-4">
           <KpiStrip items={[
@@ -45,13 +43,12 @@ export function Audit() {
           { key: 'type', label: 'Event', all: 'Any event', options: data?.event_types ?? [] },
           { key: 'actor', label: 'Person', all: 'Anyone', options: namedOptions(data?.members ?? []) },
           { key: 'preset', label: 'Period', all: 'Any time', options: PRESETS },
-        ]} />
-      <div className="-mt-2 mb-4 flex flex-wrap items-end gap-2">
+        ]}>
         {/* A period from the list above wins over these two, so choosing a date drops it. */}
         <DateBox label="From" value={preset ? '' : params.get('from') ?? ''} onDone={(from) => change({ from, preset: '' })} />
         <DateBox label="To" value={preset ? '' : params.get('to') ?? ''} onDone={(to) => change({ to, preset: '' })} />
         {(params.get('from') || params.get('to')) && <Button variant="ghost" onClick={() => change({ from: '', to: '' })}><XIcon /> Clear dates</Button>}
-      </div>
+      </FilterBar>
       {audit.isError ? (
         <ErrorState title="Could not load the audit log" description={audit.error.message}><Button onClick={() => void audit.refetch()}>Try again</Button></ErrorState>
       ) : !data || (audit.isPlaceholderData && data.results.length === 0) ? (

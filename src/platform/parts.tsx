@@ -1,10 +1,11 @@
+import { PageHeader } from '@/components/PageHeader'
 import { Outlet } from 'react-router'
 import type { AppUserStatus } from '@/api/platform'
 import { useSession } from '@/api/session'
 import { SubNav } from '@/components/SubNav'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { DownloadIcon } from '@/components/ui/icons'
+import { DownloadIcon, PhoneIcon } from '@/components/ui/icons'
 import { NoAccess } from '@/pages/NoAccess'
 import { STATUS } from './words'
 
@@ -18,10 +19,7 @@ export function PlatformOnly() {
 export function AppUsersHeader({ action }: { action?: React.ReactNode }) {
   return (
     <>
-      <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">App users</h1>
-        <div className="ml-auto">{action}</div>
-      </div>
+      <PageHeader icon={<PhoneIcon />} title="App users" className="mb-3">{action}</PageHeader>
       <SubNav label="App user pages" links={[
         { to: '/app-users', label: 'Users' },
         { to: '/app-users/cards', label: 'Saved cards' },

@@ -49,6 +49,14 @@ colour into a component.
 Weights are 400, 500 and 600. Sentence case everywhere. Numbers in lists and tables use
 `tabular-nums`. A figure standing alone does not: Onest's equal-width 1 leaves a gap in "11".
 
+## List pages
+
+1. `PageHeader`: the page's menu icon in a soft square, the name, one line of counts, and the main action on the right.
+2. One toolbar panel (`FilterBar`): search, a chip for each filter in use, "Add filter", then "Clear filters" and sort on the right. Date boxes sit in a second row of the same panel. Never a row of "All ..." dropdowns.
+3. The list on its own panel, then the pager. A chart with nothing in it says "None"; do not draw a flat line.
+
+Big figures do not use tabular figures (in this font "11" reads as "1 1"); table columns do.
+
 ## Layout
 
 - The shell is befui's floating shell: sidebar, top bar with search in the middle, then the page.

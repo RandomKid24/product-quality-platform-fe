@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader'
 import { Link } from 'react-router'
 import { useEstimates } from '@/api/costing'
 import { LoadingRows } from '@/components/list'
@@ -24,10 +25,9 @@ export function Costing() {
   const add = <Button asChild><Link to="/costing/new"><PlusIcon /> New estimate</Link></Button>
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Cost estimates</h1>
-        <div className="ml-auto">{add}</div>
-      </div>
+      <PageHeader icon={<CalculatorIcon />} title="Cost estimates">
+        {add}
+      </PageHeader>
       {list.isError && !rows ? (
         <ErrorState title="Could not load estimates" description={list.error.message}>
           <Button onClick={() => void list.refetch()}>Try again</Button>

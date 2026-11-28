@@ -35,9 +35,25 @@ describe('error list', () => {
     const router = open('/errors?status=open&severity=critical&product=1&regressed=1&sort=-count&page=2&q=type&nonsense=1')
     await screen.findByRole('link', { name: errorDetail.title })
     expect(api.sent()).toContain('GET errors/?q=type&status=open&severity=critical&product=1&regressed=1&sort=-count&page=2')
-    await userEvent.click(screen.getByRole('checkbox', { name: /Came back after a fix/ }))
+    await userEvent.click(screen.getByRole('button', { name: /^Remove Came back after a fix .*filter$/ }))
     await waitFor(() => expect(router.state.location.search).not.toContain('regressed'))
     expect(router.state.location.search).not.toContain('page=')
+  })
+
+  test('adds a filter from the menu, changes it from its chip, and keeps focus when it is removed', async () => {
+    app()
+    const router = open('/errors?page=2')
+    await screen.findByRole('link', { name: errorDetail.title })
+    await userEvent.click(screen.getByRole('button', { name: 'Add filter' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Severity' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Critical' }))
+    await waitFor(() => expect(router.state.location.search).toBe('?severity=critical'))
+    await userEvent.click(screen.getByRole('button', { name: /^Severity: Critical/ }))
+    await userEvent.click(await screen.findByRole('button', { name: 'High' }))
+    await waitFor(() => expect(router.state.location.search).toBe('?severity=high'))
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Severity filter' }))
+    await waitFor(() => expect(router.state.location.search).toBe(''))
+    expect(screen.getByRole('button', { name: 'Add filter' })).toHaveFocus()
   })
 
   test('has an empty state that clears the filters', async () => {

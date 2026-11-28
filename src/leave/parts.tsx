@@ -1,3 +1,5 @@
+import { PageHeader } from '@/components/PageHeader'
+import { CalendarDaysIcon } from '@/components/ui/icons'
 import type { LeaveItem } from '@/api/leave'
 import { useCan } from '@/api/session'
 import { labelOf, useMeta } from '@/api/tickets'
@@ -12,7 +14,7 @@ export function LeaveHeader() {
   const policies = useCan('manage_leave_policies')
   return (
     <>
-      <h1 className="mb-3 text-2xl font-semibold tracking-tight">Leave</h1>
+      <PageHeader icon={<CalendarDaysIcon />} title="Leave" className="mb-3" />
       <SubNav label="Leave pages" links={[
         { to: '/leave', label: 'My leave' },
         { to: '/leave/calendar', label: 'Team calendar' },

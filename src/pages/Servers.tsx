@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -82,11 +83,9 @@ export function Servers() {
   }
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Servers</h1>
-        <p aria-live="polite" className="text-sm text-muted-foreground">{list && `${list.length} ${list.length === 1 ? 'server' : 'servers'}`}</p>
-        {!!list?.length && <div className="ml-auto">{addButton}</div>}
-      </div>
+      <PageHeader icon={<ServerIcon />} title="Servers" note={list && `${list.length} ${list.length === 1 ? 'server' : 'servers'}`}>
+        {!!list?.length && addButton}
+      </PageHeader>
       {servers.isError ? (
         <ErrorState title="Could not load servers" description={servers.error.message}><Button onClick={() => void servers.refetch()}>Try again</Button></ErrorState>
       ) : !list ? (

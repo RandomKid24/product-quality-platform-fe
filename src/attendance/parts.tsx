@@ -1,3 +1,5 @@
+import { PageHeader } from '@/components/PageHeader'
+import { ClockIcon } from '@/components/ui/icons'
 import { useMeta, labelOf } from '@/api/tickets'
 import type { AttendanceRecord, Correction } from '@/api/attendance'
 import { useCan } from '@/api/session'
@@ -10,7 +12,7 @@ export function AttendanceHeader() {
   const manager = useCan('manage_attendance')
   return (
     <>
-      <h1 className="mb-3 text-2xl font-semibold tracking-tight">Attendance</h1>
+      <PageHeader icon={<ClockIcon />} title="Attendance" className="mb-3" />
       <SubNav label="Attendance pages" links={[
         { to: '/attendance', label: 'My attendance' },
         { to: '/attendance/corrections', label: 'Corrections' },

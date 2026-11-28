@@ -134,11 +134,10 @@ export function Cards() {
             toggle={{ key: 'multi', label: 'Scanned more than once' }}
             sorts={SORTS}
             defaultSort="-updated"
-          />
-          <div className="mb-4 flex flex-wrap gap-3">
+          >
             <DateBox label="Changed from" value={params.get('from') ?? ''} onDone={(from) => change({ from })} />
             <DateBox label="Changed to" value={params.get('to') ?? ''} onDone={(to) => change({ to })} />
-          </div>
+          </FilterBar>
         </>
       )}
       {cards.isError ? (

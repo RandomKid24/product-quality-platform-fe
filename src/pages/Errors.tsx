@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ERROR_FILTER_KEYS, ERROR_PARAMS, useErrors, type ErrorItem } from '@/api/errors'
@@ -90,9 +91,11 @@ function Rows({ errors, meta, back, selected, onSelect }: {
             </TableCell>
             <TableCell className="hidden text-right tabular-nums lg:table-cell">{error.affected_user_count.toLocaleString('en-IN')}</TableCell>
             <TableCell className="hidden min-[1280px]:table-cell">
-              <span role="img" aria-label={`${total(error.daily)} in the last 14 days`} className="block h-8 w-24">
-                <Sparkline data={error.daily} fill={false} />
-              </span>
+              {error.daily.every((n) => n === 0) ? <span className="text-xs text-muted-foreground">None</span> : (
+                <span role="img" aria-label={`${total(error.daily)} in the last 14 days`} className="block h-8 w-24">
+                  <Sparkline data={error.daily} fill={false} />
+                </span>
+              )}
             </TableCell>
             <TableCell className="hidden whitespace-nowrap text-muted-foreground lg:table-cell">{formatDateTime(error.last_seen)}</TableCell>
           </TableRow>
@@ -118,13 +121,9 @@ export function Errors() {
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Errors</h1>
-        <p aria-live="polite" className="text-sm text-muted-foreground">
-          {data && `${data.count} ${data.count === 1 ? 'error' : 'errors'}, ${data.open_count} open`}
-        </p>
-        {meta && !!products?.length && <Button className="ml-auto pointer-coarse:h-11" onClick={() => setAdding(true)}><PlusIcon /> Add error</Button>}
-      </div>
+      <PageHeader icon={<BugIcon />} title="Errors" note={data && `${data.count} ${data.count === 1 ? 'error' : 'errors'}, ${data.open_count} open`}>
+        {meta && !!products?.length && <Button className="pointer-coarse:h-11" onClick={() => setAdding(true)}><PlusIcon /> Add error</Button>}
+      </PageHeader>
       <FilterBar
         params={params}
         change={change}

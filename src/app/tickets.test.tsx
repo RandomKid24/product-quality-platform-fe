@@ -45,8 +45,9 @@ describe('ticket list', () => {
     await row('Login page crashes')
     expect(listCalls(api.sent())).toEqual(['GET tickets/?q=crash&status=open&priority=high&type=bug&product=1&assigned=me&overdue=1&sort=-priority&page=2&per_page=50'])
     expect(screen.getByRole('searchbox', { name: 'Search tickets' })).toHaveValue('crash')
-    expect(screen.getByRole('checkbox', { name: 'Overdue only' })).toBeChecked()
-    expect(await screen.findByRole('combobox', { name: 'Assignee' })).toHaveTextContent('Assigned to me')
+    // every filter in use shows as a chip that can be removed
+    for (const name of ['Status', 'Priority', 'Type', 'Product', 'Assignee', 'Overdue only']) expect(screen.getByRole('button', { name: `Remove ${name} filter` })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /^Assignee: Assigned to me/ })).toBeInTheDocument()
   })
 
   test('search goes into the address after a pause, goes back to page 1, and a # is encoded', async () => {
@@ -62,7 +63,7 @@ describe('ticket list', () => {
   test('turning off "Overdue only" removes it from the address', async () => {
     base()
     const router = open('/tickets?overdue=1&page=2')
-    await userEvent.click(await screen.findByRole('checkbox', { name: 'Overdue only' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove Overdue only filter' }))
     expect(router.state.location.search).toBe('')
   })
 

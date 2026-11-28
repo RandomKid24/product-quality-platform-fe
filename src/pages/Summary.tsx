@@ -1,10 +1,11 @@
+import { PageHeader } from '@/components/PageHeader'
 import { useSummary, type Summary as Data } from '@/api/dashboards'
 import { listQuery } from '@/api/tickets'
 import { DateBox } from '@/components/DateBox'
 import { AreaChart } from '@/components/ui/area-chart'
 import { BarList } from '@/components/ui/bar-list'
 import { Button } from '@/components/ui/button'
-import { CalendarDaysIcon } from '@/components/ui/icons'
+import { CalendarDaysIcon, BarChartIcon } from '@/components/ui/icons'
 import { KpiStrip } from '@/components/ui/kpi-strip'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { ActivityList, shortDay, words } from '@/dashboards/ActivityList'
@@ -87,7 +88,7 @@ export function Summary() {
   const end = summary.data?.end_date ?? params.get('end_date') ?? ''
   return (
     <div>
-      <h1 className="mb-3 text-2xl font-semibold tracking-tight">Summary</h1>
+      <PageHeader icon={<BarChartIcon />} title="Summary" className="mb-3" />
       <div className="mb-4 flex flex-wrap items-end gap-2">
         <DateBox label="From" value={start} onDone={(value) => set({ start_date: value, end_date: end })} />
         <DateBox label="To" value={end} onDone={(value) => set({ start_date: start, end_date: value })} />

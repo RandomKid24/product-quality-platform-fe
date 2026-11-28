@@ -36,7 +36,7 @@ function Sheet({ quote }: { quote: Quote }) {
       </table>
       <p className="mt-4 flex break-inside-avoid flex-wrap items-baseline justify-between gap-2">
         <span className="text-base font-semibold">Total</span>
-        <span className="text-2xl font-semibold tabular-nums">{formatMoney(quote.price)}</span>
+        <span className="text-2xl font-semibold">{formatMoney(quote.price)}</span>
       </p>
     </article>
   )

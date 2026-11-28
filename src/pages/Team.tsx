@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader'
 import { Link } from 'react-router'
 import { TEAM_FILTER_KEYS, TEAM_PARAMS, useTeam } from '@/api/team'
 import { listQuery, useMeta, type Option } from '@/api/tickets'
@@ -33,11 +34,9 @@ export function Team() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Team</h1>
-        <p aria-live="polite" className="text-sm text-muted-foreground">{data && `${data.count} ${data.count === 1 ? 'person' : 'people'}`}</p>
-        <div className="ml-auto">{add}</div>
-      </div>
+      <PageHeader icon={<UsersIcon />} title="Team" note={data && `${data.count} ${data.count === 1 ? 'person' : 'people'}`}>
+        {add}
+      </PageHeader>
       <FilterBar
         params={params}
         change={change}
