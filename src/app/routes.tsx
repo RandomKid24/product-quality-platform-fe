@@ -33,7 +33,6 @@ import { Projects } from '@/pages/Projects'
 import { Summary } from '@/pages/Summary'
 import { ExpenseDetail } from '@/pages/ExpenseDetail'
 import { Expenses } from '@/pages/Expenses'
-import { NewExpense } from '@/pages/NewExpense'
 import { Home } from '@/pages/Home'
 import { Leave } from '@/pages/Leave'
 import { LeaveApprovals } from '@/pages/LeaveApprovals'
@@ -138,7 +137,6 @@ export const routes: RouteObject[] = [
                     element: <Allowed need="manage_expenses" message="Only people who manage expenses can open this." />,
                     children: [
                       { path: '/expenses', element: <Expenses /> },
-                      { path: '/expenses/new', element: <NewExpense /> },
                       { path: '/expenses/:id', element: <ExpenseDetail /> },
                     ],
                   },

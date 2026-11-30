@@ -11,13 +11,14 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { glass } from '@/components/ui/floating-shell'
-import { DownloadIcon, PlusIcon, ReceiptIcon, WalletIcon, CheckIcon } from '@/components/ui/icons'
+import { DownloadIcon, ReceiptIcon, WalletIcon, CheckIcon } from '@/components/ui/icons'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
 import { formatDate, formatMoney } from '@/lib/format'
 import { namedOptions } from '@/lib/options'
 import { useListFilters } from '@/lib/useListFilters'
 import { cn } from '@/lib/utils'
+import { AddExpense } from '@/expenses/AddExpense'
 import { ExpenseTags } from '@/expenses/Tags'
 import { showError } from '@/tickets/notices'
 
@@ -129,7 +130,7 @@ export function Expenses() {
           {data && !ledger.isError && (
             <>
               <Button asChild variant="outline" className={SMALL}><a href={expensesCsvUrl(query)} download><DownloadIcon /> Download CSV</a></Button>
-              <Button asChild className="pointer-coarse:h-11"><Link to="/expenses/new"><PlusIcon /> Add expense</Link></Button>
+              <AddExpense />
             </>
           )}
       
