@@ -62,7 +62,7 @@ describe('sign in', () => {
     server({ 'GET session/': [[200, signedIn]] })
     const router = open('/login')
     await screen.findByRole('navigation', { name: 'Main' })
-    expect(router.state.location.pathname).toBe('/tickets')
+    expect(router.state.location.pathname).toBe('/home')
   })
 
   test('shows why a removed person was signed out', async () => {

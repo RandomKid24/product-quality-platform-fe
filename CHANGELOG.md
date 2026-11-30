@@ -18,12 +18,13 @@ Changes to the new web app. One version for each day: something new raises the m
 - When the server cannot be reached, a clearer screen tries again by itself.
 - A full screen for people who are not part of a company yet.
 - My attendance says when there are no corrections, with a button to ask for one.
-- What's new has no filter buttons.
+- What's new has no filter buttons and opens in a wider popup.
 - Bigger tap areas on phones and tablets.
 - New README.
 - Setup for hosting on Vercel (not tested live; it does not forward the live connection).
 
 ### Fixed
+- Opening the app now goes to Home instead of Tickets.
 - No empty space below pages.
 - Page buttons wrap instead of running off the screen.
 

@@ -89,7 +89,7 @@ export const routes: RouteObject[] = [
                 // Errors inside a page keep the shell around them.
                 errorElement: <RouteError />,
                 children: [
-                  { path: '/', element: <Navigate to="/tickets" replace /> },
+                  { path: '/', element: <Navigate to="/home" replace /> },
                   { path: '/home', element: <Home /> },
                   { path: '/profile', element: <Profile /> },
                   { path: '/profile/sdk-guide', element: <SdkGuide /> },

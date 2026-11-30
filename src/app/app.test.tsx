@@ -30,11 +30,11 @@ describe('protected routes', () => {
     expect(router.state.location.pathname).toBe('/login')
   })
 
-  test('signed in shows the app shell, and / goes to tickets', async () => {
+  test('signed in shows the app shell, and / goes to home', async () => {
     sessionAnswers(200)
     const router = open('/')
     expect(await screen.findByRole('navigation', { name: 'Main' })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/tickets')
+    expect(router.state.location.pathname).toBe('/home')
   })
 
   test("403 shows no access with the server's message", async () => {

@@ -106,7 +106,7 @@ function Releases({ releases }: { releases: Release[] }) {
 export function WhatsNew({ onClose }: { onClose: () => void }) {
   const log = useChangelog()
   return (
-    <Modal title="What's new" onClose={onClose}>
+    <Modal title="What's new" onClose={onClose} className="max-w-3xl">
       <Loaded query={log} what="what is new">
         {(data) => data.releases.length === 0
           ? <EmptyState icon={<SparkleIcon />} title="No releases listed yet" description="New versions and what changed in them show here." />
