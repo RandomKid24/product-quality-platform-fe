@@ -10,6 +10,7 @@ import { Bell } from '@/notifications/Bell'
 import { Search } from '@/search/Search'
 import { AppShell } from './AppShell'
 import { CompanySetup } from './CompanySetup'
+import { Online } from './Online'
 import { usePresence } from './usePresence'
 import { VersionButton } from './VersionButton'
 import { WhatsNew } from './WhatsNew'
@@ -22,13 +23,35 @@ export function AuthedShell() {
   const navigate = useNavigate()
   const switchCompany = useSwitchCompany(() => void navigate('/'))
   const logout = useLogout(() => void navigate('/login', { replace: true }))
-  usePresence(session?.company?.id)
+  const presence = usePresence(session?.company?.id)
   const [news, setNews] = useState(false)
   const badges = useBadges(useLocation().pathname, session?.company?.id).data
   if (!session) return null // RequireAuth only renders this with a session
 
   const { user, company, companies } = session
   const problem = logout.error ?? switchCompany.error
+
+  const account = (
+    <UserMenu
+      name={user.name}
+      email={user.email}
+      items={[
+        ...(company ? [{ label: 'Your profile', icon: <UserIcon />, onSelect: () => void navigate('/profile') }] : []),
+        // One tick later, so the menu has closed and given focus back before the dialog takes it.
+        { label: "What's new", icon: <SparkleIcon />, onSelect: () => setTimeout(() => setNews(true)) },
+      ]}
+      onSignOut={() => logout.mutate()}
+    />
+  )
+  const banner = problem ? <Alert variant="danger" className="mb-4">{problem.message}</Alert> : null
+
+  if (!company)
+    return (
+      <>
+        <CompanySetup name={user.name} email={user.email} account={account} banner={banner} />
+        {news && <WhatsNew onClose={() => setNews(false)} />}
+      </>
+    )
 
   return (
     <>
@@ -38,39 +61,27 @@ export function AuthedShell() {
         footer={({ small, leaveMenu }) => <VersionButton small={small} onOpen={() => leaveMenu(() => setNews(true))} />}
         platformAdmin={session.platform_admin}
         company={
-          company ? (
-            <OrgSwitcher
-              // On a phone only the badge shows, so search and the bell fit. Its label still names the company.
-              className="w-auto max-w-64 border-0 bg-transparent p-1 pointer-coarse:min-h-11 max-sm:gap-1 max-sm:[&>span:nth-child(2)]:sr-only"
-              orgs={companies.map((c) => ({ id: String(c.id), name: c.name, plan: ROLES[c.role] }))}
-              value={String(company.id)}
-              onChange={(id) => {
-                if (Number(id) !== company.id && !switchCompany.isPending) switchCompany.mutate(Number(id))
-              }}
-            />
-          ) : null
+          <OrgSwitcher
+            // On a phone only the badge shows, so search and the bell fit. Its label still names the company.
+            className="w-auto max-w-64 border-0 bg-transparent p-1 pointer-coarse:min-h-11 max-sm:gap-1 max-sm:[&>span:nth-child(2)]:sr-only"
+            orgs={companies.map((c) => ({ id: String(c.id), name: c.name, plan: ROLES[c.role] }))}
+            value={String(company.id)}
+            onChange={(id) => {
+              if (Number(id) !== company.id && !switchCompany.isPending) switchCompany.mutate(Number(id))
+            }}
+          />
         }
-        search={company ? <Search /> : null}
+        search={<Search />}
         user={
           <>
-            {company && <Bell key={company.id} />}
-            <UserMenu
-              name={user.name}
-              email={user.email}
-              items={[
-                ...(company ? [{ label: 'Your profile', icon: <UserIcon />, onSelect: () => void navigate('/profile') }] : []),
-                // One tick later, so the menu has closed and given focus back before the dialog takes it.
-                { label: "What's new", icon: <SparkleIcon />, onSelect: () => setTimeout(() => setNews(true)) },
-              ]}
-              onSignOut={() => logout.mutate()}
-            />
-        </>
-      }
-      banner={problem ? <Alert variant="danger" className="mb-4">{problem.message}</Alert> : null}
-    >
-      {company ? undefined : <CompanySetup />}
-    </AppShell>
-    {news && <WhatsNew onClose={() => setNews(false)} />}
+            <Online key={`online-${company.id}`} presence={presence} me={user.id} />
+            <Bell key={company.id} />
+            {account}
+          </>
+        }
+      banner={banner}
+    />
+      {news && <WhatsNew onClose={() => setNews(false)} />}
     </>
   )
 }

@@ -1,5 +1,6 @@
+import { useMemo } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { api, isStatus } from './client'
+import { api } from './client'
 import { BADGES_KEY } from './queryClient'
 
 export interface SearchItem {
@@ -45,13 +46,37 @@ const list = (query: string) => ({
 export const useNotifications = (query: string) =>
   useQuery({ ...list(query), placeholderData: (previous: NotificationList | undefined) => previous })
 
-// ponytail: asks once a minute; there is no live socket in this app yet.
+const BELL = '?per_page=10'
+const BELL_SIZE = 10
+
+/** Asked once; after that new rows arrive over the socket (`useLiveNotices`). Never on a timer or on focus. */
 export const useBell = () =>
   useQuery({
-    ...list('?per_page=10'),
-    refetchInterval: (query) => (isStatus(query.state.error, 403, 404) ? false : 60_000),
+    ...list(BELL),
+    staleTime: Infinity,
     throwOnError: false, // a failing bell must not replace the page
   })
+
+/** A new notification as the socket sends it: `to` is the old website's path, and no actor is "". */
+export interface LiveNotice extends Omit<Notification, 'url' | 'actor'> { url: string; to: string; actor: string }
+
+export function useLiveNotices() {
+  const client = useQueryClient()
+  return useMemo(() => ({
+    /** Puts a pushed notification in the bell without asking the server. */
+    add({ to, actor, ...rest }: LiveNotice, unread: number) {
+      const notice: Notification = { ...rest, url: to, actor: actor || null }
+      const key = [...NOTIFICATIONS, BELL]
+      client.setQueryData<NotificationList>(key, (now) => now && {
+        ...now, unread, results: [notice, ...now.results.filter((n) => n.id !== notice.id)].slice(0, BELL_SIZE),
+      })
+      // Other lists are only marked old: they ask again when next opened. A bell still loading is left alone.
+      void client.invalidateQueries({ queryKey: NOTIFICATIONS, predicate: (query) => query.queryKey[1] !== BELL, refetchType: 'none' })
+    },
+    /** After the socket was down: ask once for what was missed. */
+    catchUp: () => void client.invalidateQueries({ queryKey: NOTIFICATIONS }),
+  }), [client])
+}
 
 /** A read that changes notifications on the server (leads marks some read, Home adds reminders): ask the bell again after it. */
 export function useThenRefreshBell<T>(path: string) {

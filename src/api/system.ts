@@ -13,9 +13,6 @@ export interface Release {
 }
 export interface VersionInfo { version: string; latest_release: string | null; name: string; latest_release_date: string | null; has_unreleased: boolean; release_count: number }
 
-export const useVersion = () =>
-  useQuery({ queryKey: ['version'], queryFn: () => api<VersionInfo>('GET', '/version/'), staleTime: Infinity, throwOnError: false })
-
 export const useChangelog = () =>
   useQuery({ queryKey: ['changelog'], queryFn: () => api<VersionInfo & { releases: Release[] }>('GET', '/changelog/'), staleTime: Infinity, throwOnError: false })
 
@@ -24,4 +21,14 @@ export const usePushKey = () =>
 export const subscribePush = (subscription: PushSubscriptionJSON) => api<void>('POST', '/notifications/push/subscribe/', subscription)
 export const unsubscribePush = (endpoint: string) => api<void>('POST', '/notifications/push/unsubscribe/', { endpoint })
 
-export const sendBeat = (body: { tab: string; path: string; active: boolean }) => api<unknown>('POST', '/presence/beat/', body)
+/** One person in "who is online". As the socket sends them, online first. */
+export interface PresenceUser {
+  user_id: number
+  name: string
+  status: 'online' | 'away'
+  /** The server's words for what the person is doing. */
+  activity: string
+  ticket_id: number | null
+  clocked_in_at: string | null
+  tickets_in_progress: number
+}

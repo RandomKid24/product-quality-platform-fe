@@ -186,8 +186,9 @@ describe('signed in', () => {
   test('a person with no company is told what to do', async () => {
     server({ 'GET session/': [[200, { ...signedIn, company: null, companies: [] }]] })
     open('/tickets')
-    expect(await screen.findByText('You are not part of a company yet')).toBeInTheDocument()
+    expect(await screen.findByText('You are not part of a company yet.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Company:/ })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Account menu' })).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
   })
 })

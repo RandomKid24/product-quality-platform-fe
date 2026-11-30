@@ -25,7 +25,7 @@ export function Profile() {
           <Panel id="notifications" title="Notifications" hint="These apply in all your companies.">
             <Loaded query={switches} what="notification settings">{(data) => <Switches kinds={data.kinds} />}</Loaded>
           </Panel>
-          <Panel id="push" title="This browser" hint="Get notifications even when the app is closed.">
+          <Panel id="push" title="This browser" hint="Get notifications on your desktop.">
             <BrowserPush />
           </Panel>
           <Panel id="apps" title="Connected apps" headingRef={appsHeading}>

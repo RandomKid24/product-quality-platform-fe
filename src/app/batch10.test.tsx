@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
 import * as b from '@/test/batch10'
@@ -196,35 +196,70 @@ describe('setup and errors', () => {
   })
 })
 
-describe('presence', () => {
-  const socket = (code: number) => {
-    const sockets: { onclose?: (e: { code: number }) => void }[] = []
+describe('the live socket', () => {
+  type Fake = { onopen?: () => void; onmessage?: (e: { data: string }) => void; onclose?: (e: { code: number }) => void }
+  const socket = () => {
+    const sockets: Fake[] = []
     vi.stubGlobal('WebSocket', class {
       static OPEN = 1
       readyState = 3
-      onclose?: (e: { code: number }) => void
-      constructor() { sockets.push(this); setTimeout(() => this.onclose?.({ code })) }
+      constructor() { sockets.push(this as Fake) }
       send() {}
       close() {}
     })
     return sockets
   }
+  const connected = async (sockets: Fake[]) => {
+    await screen.findByRole('heading', { name: 'Aurora' })
+    await waitFor(() => expect(sockets.length).toBeGreaterThan(0))
+    return sockets.at(-1)!
+  }
+  const say = (to: Fake, message: object) => act(() => to.onmessage!({ data: JSON.stringify(message) }))
 
-  test('posts a beat only when the socket fails', async () => {
-    socket(1006)
-    const api = app({ 'POST presence/beat/': [[200, { users: [] }]] })
+  test('lists who is online as the socket says', async () => {
+    const sockets = socket()
+    app()
     open('/products/3')
-    await waitFor(() => expect(api.sent()).toContain('POST presence/beat/'))
-    expect(api.bodyOf('POST presence/beat/')).toMatchObject({ path: '/products/3/', active: true })
+    const live = await connected(sockets)
+    const row = { user_id: 9, name: 'Dev Rao', status: 'online', activity: 'Viewing ticket #4', ticket_id: 4, clocked_in_at: null, tickets_in_progress: 2 }
+    say(live, { event: 'presence', users: [row, { ...row, user_id: 10, name: 'Ann Lee', status: 'away', activity: 'Away from the keyboard', ticket_id: null }] })
+    await userEvent.click(await screen.findByRole('button', { name: 'Who is online: 1' }))
+    expect(await screen.findByRole('link', { name: 'Viewing ticket #4' })).toHaveAttribute('href', '/tickets/4')
+    expect(screen.getByRole('region', { name: 'Away' })).toHaveTextContent('Ann Lee')
+    expect(screen.getByText('Live')).toBeInTheDocument()
+  })
+
+  test('puts a pushed notification in the bell without asking the server', async () => {
+    const sockets = socket()
+    const api = app({ 'GET notifications/': [[200, { results: [], unread: 0, count: 0, page: 1, pages: 1 }]] })
+    open('/products/3')
+    const live = await connected(sockets)
+    const bell = await screen.findByRole('button', { name: 'Notifications' })
+    await waitFor(() => expect(api.sent().filter((s) => s.startsWith('GET notifications/'))).toHaveLength(1))
+    await new Promise((done) => setTimeout(done, 20))
+    say(live, { event: 'notification', unread: 1, notification: { id: 5, kind: 'system', title: 'Dev assigned you a ticket', body: '', url: '/notifications/5/open/', to: '/tickets/4/', actor: '', read: false, created_at: '2026-11-26T04:50:00Z' } })
+    await waitFor(() => expect(bell).toHaveAccessibleName('Notifications, 1 unread'))
+    expect(screen.getByText('Dev assigned you a ticket')).toBeInTheDocument()
+    expect(api.sent().filter((s) => s.startsWith('GET notifications/'))).toHaveLength(1)
+  })
+
+  test('only retries the socket when it drops, and never polls', async () => {
+    const sockets = socket()
+    const api = app()
+    open('/products/3')
+    const live = await connected(sockets)
+    act(() => live.onclose!({ code: 1006 }))
+    await waitFor(() => expect(sockets.length).toBeGreaterThan(1), { timeout: 3000 })
+    expect(api.sent()).not.toContain('POST presence/beat/')
   })
 
   test('does not carry on when the server refuses the person', async () => {
-    const sockets = socket(4401)
-    const api = app()
+    const sockets = socket()
+    app()
     open('/products/3')
-    await screen.findByRole('heading', { name: 'Aurora' })
-    await waitFor(() => expect(sockets.length).toBeGreaterThan(0))
-    await new Promise((done) => setTimeout(done, 30))
-    expect(api.sent()).not.toContain('POST presence/beat/')
+    const live = await connected(sockets)
+    act(() => live.onclose!({ code: 4401 }))
+    await new Promise((done) => setTimeout(done, 1200))
+    expect(sockets).toHaveLength(1)
   })
 })

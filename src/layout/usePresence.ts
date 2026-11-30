@@ -1,53 +1,115 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
-import { sendBeat } from '@/api/system'
+import { useLiveNotices, type LiveNotice } from '@/api/inbox'
+import type { PresenceUser } from '@/api/system'
+import { toast } from '@/components/ui/toast'
+import { desktopAlert } from '@/lib/desktopAlert'
 import { websitePath } from '@/lib/websitePath'
 
-const BEAT_MS = 25_000
-/** The server's close codes for "signed out" and "not in this company": do not carry on another way. */
+const PING_MS = 25_000
+const CHECK_MS = 15_000
+/** No mouse, key or touch for this long means away. */
+const IDLE_MS = 5 * 60_000
+const MAX_RETRY_MS = 30_000
+/** The server's close codes for "signed out" and "not in this company": do not try again. */
 const REFUSED = [4401, 4403]
+const INPUT = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart']
 
-/** Tells the team this tab is here: over the socket, or by posting every 25 seconds when the socket cannot be used. */
-export function usePresence(company: number | undefined) {
+export interface Presence {
+  users: PresenceUser[]
+  mode: 'connecting' | 'live' | 'reconnecting' | 'offline'
+}
+const START: Presence = { users: [], mode: 'connecting' }
+
+/**
+ * The one live socket: tells the team this tab is here, and hears who else is and what is new for this person.
+ * There is no polling (the user's choice, to spare the server): while the socket is down it is only retried,
+ * waiting longer each time.
+ */
+export function usePresence(company: number | undefined): Presence {
   const { pathname } = useLocation()
   const path = useRef(pathname)
   const tell = useRef(() => {})
+  const [presence, setPresence] = useState(START)
+  const notices = useLiveNotices()
 
   useEffect(() => {
     if (!company) return
-    const tab = Math.random().toString(36).slice(2, 12)
-    let beating = false
+    let socket: WebSocket
     let stopped = false
-    let timer: ReturnType<typeof setInterval>
-    const where = () => ({ path: websitePath(path.current), active: !document.hidden })
-    const beat = () => void sendBeat({ tab, ...where() }).catch(() => {}) // presence is never worth an error on screen
-    const socket = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/presence/`)
-    const send = (message: object) => socket.readyState === WebSocket.OPEN && socket.send(JSON.stringify(message))
-    const activity = () => { if (!beating) send({ type: 'activity', ...where() }) }
-    socket.onopen = () => {
-      activity()
-      timer = setInterval(() => send({ type: 'ping' }), BEAT_MS)
+    let tries = 0
+    let dropped = false
+    let lastInput = Date.now()
+    let lastSent = ''
+    let ping: ReturnType<typeof setInterval> | undefined
+    let again: ReturnType<typeof setTimeout> | undefined
+
+    const idle = () => Date.now() - lastInput >= IDLE_MS
+    const where = () => ({ path: websitePath(path.current), active: !document.hidden && !idle() })
+    const send = (message: string) => socket.readyState === WebSocket.OPEN && socket.send(message)
+    const report = () => {
+      const message = JSON.stringify({ type: 'activity', ...where() })
+      if (message !== lastSent && socket.readyState === WebSocket.OPEN) socket.send((lastSent = message))
     }
-    socket.onclose = (event) => {
-      if (stopped || REFUSED.includes(event.code)) return clearInterval(timer)
-      clearInterval(timer)
-      beating = true
-      beat()
-      timer = setInterval(beat, BEAT_MS)
+    const input = () => {
+      const back = idle()
+      lastInput = Date.now()
+      if (back) report()
     }
-    tell.current = activity
-    document.addEventListener('visibilitychange', activity)
+
+    const connect = () => {
+      socket = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/presence/`)
+      socket.onopen = () => {
+        tries = 0
+        lastSent = ''
+        if (dropped) notices.catchUp()
+        dropped = false
+        report()
+        ping = setInterval(() => send(JSON.stringify({ type: 'ping' })), PING_MS)
+      }
+      socket.onmessage = (event) => {
+        let message: { event?: string; users?: PresenceUser[]; notification?: LiveNotice; unread?: number }
+        try { message = JSON.parse(String(event.data)) } catch { return }
+        if (message.event === 'presence') setPresence({ users: message.users ?? [], mode: 'live' })
+        else if (message.event === 'notification' && message.notification) {
+          notices.add(message.notification, message.unread ?? 0)
+          toast.info(message.notification.title, message.notification.body || undefined)
+          void desktopAlert(message.notification)
+        }
+      }
+      socket.onclose = (event) => {
+        clearInterval(ping)
+        if (stopped) return
+        // An old list would claim people are here who may have gone.
+        if (REFUSED.includes(event.code)) return setPresence({ users: [], mode: 'offline' })
+        dropped = true
+        setPresence({ users: [], mode: 'reconnecting' })
+        again = setTimeout(connect, Math.min(MAX_RETRY_MS, 1000 * 2 ** tries++))
+      }
+    }
+
+    connect()
+    tell.current = report
+    const check = setInterval(report, CHECK_MS)
+    document.addEventListener('visibilitychange', report)
+    for (const name of INPUT) window.addEventListener(name, input, { passive: true })
     return () => {
       stopped = true
-      clearInterval(timer)
-      document.removeEventListener('visibilitychange', activity)
+      clearInterval(ping)
+      clearInterval(check)
+      clearTimeout(again)
+      document.removeEventListener('visibilitychange', report)
+      for (const name of INPUT) window.removeEventListener(name, input)
       tell.current = () => {}
       socket.close()
+      setPresence(START) // another company's people must not stay on screen
     }
-  }, [company])
+  }, [company, notices])
 
   useEffect(() => {
     path.current = pathname
     tell.current()
   }, [pathname])
+
+  return presence
 }

@@ -52,6 +52,14 @@ describe('protected routes', () => {
     expect(await screen.findByRole('navigation', { name: 'Main' })).toBeInTheDocument()
   })
 
+  test('an unreachable server is tried again by itself', async () => {
+    sessionAnswers(502, 200)
+    open('/tickets')
+    expect(await screen.findByRole('heading', { name: 'Cannot reach the server' })).toBeInTheDocument()
+    expect(screen.getByText('Trying again in 5s')).toBeInTheDocument()
+    expect(await screen.findByRole('navigation', { name: 'Main' }, { timeout: 7000 })).toBeInTheDocument()
+  }, 10_000)
+
   test('an unknown address shows not found', async () => {
     sessionAnswers(401)
     open('/nope')
