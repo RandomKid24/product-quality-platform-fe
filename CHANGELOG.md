@@ -1,0 +1,59 @@
+# Changelog
+
+Changes to the new web app. One version for each day: something new raises the middle number, only fixes raise the last.
+
+## [1.3.0] - 2026-11-30
+
+### New
+- Checking out asks first, then shows your hours and check-out time.
+- Adding an expense is a popup on the list, and the amount gets commas as you type.
+- New date and time pickers on every form and filter.
+- Who is online has a new list with Online and Away.
+- New notifications arrive straight away, with a popup in the app.
+- Optional desktop alerts while the app is open but you are looking elsewhere. No push keys needed.
+- Version numbers in What's new start at 1.0.0, with one entry for each day.
+
+### Better
+- Who is online and notifications use only the live connection, with no checking on a timer.
+- When the server cannot be reached, a clearer screen tries again by itself.
+- A full screen for people who are not part of a company yet.
+- My attendance says when there are no corrections, with a button to ask for one.
+- What's new has no filter buttons.
+- Bigger tap areas on phones and tablets.
+- New README.
+- Setup for hosting on Vercel (not tested live; it does not forward the live connection).
+
+### Fixed
+- No empty space below pages.
+- Page buttons wrap instead of running off the screen.
+
+## [1.2.0] - 2026-11-28
+
+### New
+- A clearer Home dashboard, with a greeting that talks about your day.
+- Page headers, filter chips and tabs on list pages.
+- Tooltips on icon buttons and the folded menu.
+- What's new in the sidebar.
+
+### Better
+- A new font, and pages use the whole width.
+- The same time format everywhere.
+
+## [1.1.0] - 2026-11-27
+
+### New
+- Reports, products, projects, Home, search, notifications, DSR, leave, expenses, attendance, payroll, servers and platform screens.
+- One kind of board for tickets, projects and leads.
+- A grouped menu with counts, and Mark as read.
+- Buttons and pages follow your permissions.
+- API help and SDK guide pages.
+
+### Fixed
+- Easier to read colours in light and dark mode.
+- Focus returns after a popup closes.
+
+## [1.0.0] - 2026-11-26
+
+### New
+- First version: sign in and company switching.
+- Tickets with list and board, errors, to-dos, profile, surveys, automation, leads, cost estimates and team.
