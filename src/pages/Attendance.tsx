@@ -4,6 +4,7 @@ import { usePunch, useMyAttendance, type AttendanceRecord, type MyAttendance } f
 import { useSession, useCan } from '@/api/session'
 import { listQuery } from '@/api/tickets'
 import { AttendanceHeader, CorrectionFacts, RecordBadges } from '@/attendance/parts'
+import { CheckOutDialog } from '@/attendance/CheckOutDialog'
 import { AskDialog } from '@/attendance/CorrectionDialogs'
 import { RecordDialog } from '@/attendance/RecordDialog'
 import { officeTime, officeTimes, stateWord, weekdayList, weekdayOf } from '@/attendance/words'
@@ -30,6 +31,28 @@ function Today({ data }: { data: MyAttendance }) {
   const [notes, setNotes] = useState('')
   const today = data.today
   const inNow = !!today?.check_in
+  const over = !!today?.check_out
+  /** The check-out box: asking, or showing the day the server saved. */
+  const [leaving, setLeaving] = useState<{ done: AttendanceRecord | null } | null>(null)
+  const send = () => {
+    if (punch.isPending) return
+    punch.mutate(notes.trim(), {
+      // The server says what happened, including when nothing did.
+      onSuccess: (done) => {
+        const happened = done.action === 'checked_in' || done.action === 'checked_out'
+        if (happened) {
+          toast.success(done.message)
+          setNotes('')
+        } else toast.info(done.message)
+        // Only a real check-out gets the receipt; anything else closes the box.
+        setLeaving((box) => (box && done.action === 'checked_out' ? { done: done.today } : null))
+      },
+      onError: (error) => {
+        setLeaving(null)
+        showError(error)
+      },
+    })
+  }
   return (
     <section aria-label="Today" className={cn(glass, 'grid gap-3 p-4')}>
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -43,20 +66,13 @@ function Today({ data }: { data: MyAttendance }) {
         </div>
         {today && <div className="flex flex-wrap gap-1"><RecordBadges record={today} /></div>}
       </div>
-      {data.can_punch && (
+      {over && data.can_punch && <p className="text-sm font-medium text-success">You are done for today.</p>}
+      {data.can_punch && !over && (
         <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => {
           e.preventDefault()
-          if (punch.isPending) return
-          punch.mutate(notes.trim(), {
-            // The server says what happened, including when nothing did.
-            onSuccess: (done) => {
-              if (done.action === 'checked_in' || done.action === 'checked_out') {
-                toast.success(done.message)
-                setNotes('')
-              } else toast.info(done.message)
-            },
-            onError: showError,
-          })
+          // Checking in is one press. Checking out asks first.
+          if (inNow) setLeaving({ done: null })
+          else send()
         }}>
           <div className="min-w-48 flex-1">
             <Field label="Note (optional)"><Input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={255} autoComplete="off" className="bg-card pointer-coarse:h-11" /></Field>
@@ -66,6 +82,7 @@ function Today({ data }: { data: MyAttendance }) {
           </Button>
         </form>
       )}
+      {leaving && <CheckOutDialog data={data} done={leaving.done} busy={punch.isPending} onConfirm={send} onClose={() => setLeaving(null)} />}
     </section>
   )
 }
@@ -90,6 +107,10 @@ function Week({ data }: { data: MyAttendance }) {
       </ul>
     </section>
   )
+}
+
+function NewCorrection({ onClick }: { onClick: () => void }) {
+  return <Button variant="outline" size="sm" className="bg-card pointer-coarse:h-11" onClick={onClick}><CalendarCheckIcon /> New correction</Button>
 }
 
 const COUNTS: [string, string][] = [['full', 'Full days'], ['part', 'Short days'], ['open', 'On the clock'], ['stale', 'No check-out'], ['leave', 'On leave'], ['none', 'No punch']]
@@ -196,14 +217,24 @@ export function Attendance() {
             <section aria-labelledby="mine-title" className="grid gap-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="mine-title" className="text-sm font-semibold">Latest corrections</h2>
-                <Button variant="outline" size="sm" className="pointer-coarse:h-11" onClick={() => setAsking(todayInIndia())}><CalendarCheckIcon /> New correction</Button>
+                {/* With nothing to list, the button sits in the empty box instead. */}
+                {data.corrections.length > 0 && <NewCorrection onClick={() => setAsking(todayInIndia())} />}
               </div>
-              {data.corrections.length > 0 && (
-                <ul aria-label="Latest corrections" className={cn(glass, 'divide-y')}>
-                  {data.corrections.map((item) => <li key={item.id} className="grid gap-1 p-4"><CorrectionFacts item={item} /></li>)}
-                </ul>
+              {data.corrections.length === 0 ? (
+                <EmptyState
+                  icon={<CalendarCheckIcon />}
+                  title="No corrections"
+                  description="If a check-in or check-out time is wrong, ask for it to be corrected."
+                  action={<NewCorrection onClick={() => setAsking(todayInIndia())} />}
+                />
+              ) : (
+                <>
+                  <ul aria-label="Latest corrections" className={cn(glass, 'divide-y')}>
+                    {data.corrections.map((item) => <li key={item.id} className="grid gap-1 p-4"><CorrectionFacts item={item} /></li>)}
+                  </ul>
+                  <Link to="/attendance/corrections" className="justify-self-start text-sm font-medium underline-offset-4 hover:underline pointer-coarse:inline-block pointer-coarse:py-2">All corrections</Link>
+                </>
               )}
-              <Link to="/attendance/corrections" className="text-sm font-medium underline-offset-4 hover:underline pointer-coarse:inline-block pointer-coarse:py-2">All corrections</Link>
             </section>
           )}
         </div>

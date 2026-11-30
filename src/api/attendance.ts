@@ -6,6 +6,8 @@ export interface Shift {
   start_time: string
   end_time: string
   break_minutes: number
+  /** The length of a full day, less the break. */
+  worked_minutes_per_day: number
   weekly_off_days: number[] // Monday is 0
 }
 export interface AttendanceRecord {

@@ -23,6 +23,39 @@ describe('my attendance', () => {
     expect(screen.getByRole('listitem', { name: '26 Nov 2026' })).toHaveTextContent('in 10:20 am, out 7:00 pm')
   })
 
+  test('checking out asks first, then shows what the server saved', async () => {
+    const open_ = { ...record, check_out: null, is_open: true, worked_minutes: 190 }
+    const s = app({
+      'GET attendance/me/': [[200, { ...mine, today: open_ }]],
+      'POST attendance/punch/': [[200, { action: 'checked_out', message: 'Checked out. 8h 40m logged today.', today: { ...record, worked_minutes: 520 } }]],
+    })
+    const user = userEvent.setup()
+    open('/attendance')
+    await user.click(await screen.findByRole('button', { name: 'Check out' }))
+    let box = await screen.findByRole('dialog')
+    expect(box).toHaveTextContent('3h 10m')
+    expect(box).toHaveTextContent('This is less than a full day.')
+    await user.click(within(box).getByRole('button', { name: 'Keep working' }))
+    expect(s.sent()).not.toContain('POST attendance/punch/')
+
+    await user.click(screen.getByRole('button', { name: 'Check out' }))
+    box = await screen.findByRole('dialog')
+    await user.click(within(box).getByRole('button', { name: 'Check out' }))
+    expect(await within(box).findByRole('heading', { name: 'You are checked out' })).toBeInTheDocument()
+    expect(box).toHaveTextContent('8h 40m')
+    expect(box).toHaveTextContent('7:00 pm')
+    expect(s.sent().filter((k) => k === 'POST attendance/punch/')).toHaveLength(1)
+  })
+
+  test('says there are no corrections, and offers a new one', async () => {
+    app({ 'GET attendance/me/': [[200, { ...mine, corrections: [] }]] })
+    open('/attendance')
+    expect(await screen.findByText('No corrections')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'All corrections' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'New correction' }))
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Ask for a correction')
+  })
+
   test('a punch that changed nothing still says why', async () => {
     app({ 'POST attendance/punch/': [[200, { action: 'too_soon', message: 'You just checked in.', today: record }]] })
     const user = userEvent.setup()
@@ -63,7 +96,9 @@ describe('corrections', () => {
     open('/attendance/corrections')
     await user.click(await screen.findByRole('button', { name: 'Ask for a correction' }))
     const dialog = screen.getByRole('dialog')
-    await user.type(within(dialog).getByLabelText('Check-in'), '10:00')
+    // Nothing is filled in until it is asked for.
+    await user.click(within(dialog).getByRole('button', { name: 'Add check-in time' }))
+    await user.type(within(dialog).getByRole('spinbutton', { name: 'Hour' }), '10')
     await user.type(within(dialog).getByLabelText('Reason'), 'Forgot')
     await user.click(within(dialog).getByRole('button', { name: 'Send request' }))
     expect(await within(dialog).findByText('You already have a request for that day.')).toBeInTheDocument()
@@ -105,7 +140,7 @@ describe('editing a day', () => {
   test('fills in office time and sends only what changed', async () => {
     const s = app(answers)
     const { user, dialog } = await edit()
-    expect(within(dialog).getByLabelText('Check-in')).toHaveValue('2026-11-26T10:20')
+    expect(within(dialog).getByLabelText('Check-in')).toHaveAccessibleDescription('26 Nov 2026, 10:20 am')
     await user.type(within(dialog).getByLabelText('Notes'), 'Badge broke')
     await user.click(within(dialog).getByRole('button', { name: 'Save changes' }))
     await waitFor(() => expect(s.sent()).toContain('PATCH attendance/records/7/'))
@@ -115,7 +150,7 @@ describe('editing a day', () => {
   test('asks before clearing a time', async () => {
     const s = app(answers)
     const { user, dialog } = await edit()
-    await user.clear(within(dialog).getByLabelText('Check-out'))
+    await user.click(within(dialog).getByRole('button', { name: 'Clear check-out' }))
     await user.click(within(dialog).getByRole('button', { name: 'Save changes' }))
     expect(await within(dialog).findByText(/removes the check-out time/)).toBeInTheDocument()
     expect(s.sent()).not.toContain('PATCH attendance/records/7/')
@@ -130,7 +165,12 @@ describe('editing a day', () => {
     open('/attendance/team?date=2026-11-26')
     await user.click(await screen.findByRole('button', { name: "Add owner's day" }))
     const dialog = screen.getByRole('dialog')
-    await user.type(within(dialog).getByLabelText('Check-in'), '2026-11-26T10:00')
+    await user.click(within(dialog).getByLabelText('Check-in'))
+    // The calendar opens on the day being added; picking it fills in the usual start time.
+    await user.click(await screen.findByRole('button', { name: /November 26, 2026/ }))
+    await user.type(screen.getByRole('spinbutton', { name: 'Hour' }), '10', { skipClick: false })
+    expect(within(dialog).getByLabelText('Check-in', { selector: 'button' })).toHaveAccessibleDescription('26 Nov 2026, 10:00 am')
+    await user.keyboard('{Escape}')
     await user.click(within(dialog).getByRole('button', { name: 'Add day' }))
     expect(await within(dialog).findByText('Say why you are adding this day.')).toBeInTheDocument()
     expect(s.bodyOf('POST attendance/records/')).toEqual({ user_id: 1, date: '2026-11-26', check_in: '2026-11-26T10:00', notes: '' })
