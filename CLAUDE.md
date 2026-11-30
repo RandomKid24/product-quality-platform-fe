@@ -29,7 +29,7 @@ Lives at `../product-quality-platform` (Django). **Read it, do not edit it from 
 - Design: theme tokens only (`src/index.css`: light values from the CRM, dark from befui because the CRM has none). No yellow or amber. 4px spacing. Light and dark. Works at 360, 768, 1440px and with the keyboard.
 - Every list has loading, empty and error states. Plain words, sentence case. Dates like `14 Oct 2026`. Money is a string: no float maths. Day boundaries are Asia/Kolkata.
 - Every text button starts with an icon. Icon-only buttons have an `aria-label`.
-- Production: same parent domain (`app.example.com` and `api.example.com`). Not set up yet: the client calls the relative path `/api/web/v1`.
+- Production: the client calls the relative path `/api/web/v1`. On Vercel, `vercel.json` passes backend paths on to the Django server (the user's choice, instead of two subdomains). The backend must serve the web API and trust the app's origin (`CSRF_TRUSTED_ORIGINS`). A new path the app needs from Django goes in both `vite.config.ts` and `vercel.json`. Not tested live yet.
 - Small commits. Run `npm run check` before saying done, say what was not checked, and check screens in a browser including mobile and dark mode.
 - Sign-in lives in `src/api/session.ts`. Special cases: `403 csrf_failed` is retried once in the client (not "No access"); a `401 no_workspace` message arrives only once and is kept for the login page; never re-ask `GET session/` in a loop (signed out is limited to 20 requests a minute).
 - Use befui's components as they are (the user's rule): before writing any UI piece, look it up in befui and add it with the CLI. Adapt data to the component (`FilterChips.tsx`), not the component to the data. Write your own only when befui has nothing, and say so.

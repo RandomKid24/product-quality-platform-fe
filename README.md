@@ -145,7 +145,7 @@ Unit and screen tests stub `fetch`, so they need no backend.
 ## 📦 Deploying
 
 > [!NOTE]
-> The app calls the relative path `/api/web/v1`, and the current setup relies on the dev server's proxy. **A production deployment is not set up yet.** The plan is to serve the app and the API under one parent domain. The proxy rules in `vite.config.ts` show every path that has to reach Django, including the `/ws/presence/` socket and the public survey page.
+> The app calls the relative path `/api/web/v1`. For Vercel, `vercel.json` sends `/api`, the public survey page and its files on to the Django server, and serves the app for every other address. No front-end environment variables are needed. The backend has to include the web API and list the app's address in `CSRF_TRUSTED_ORIGINS`. **This has not been tested on a live deployment yet.**
 
 ## 📚 More documents
 
