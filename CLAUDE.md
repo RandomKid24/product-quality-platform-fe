@@ -10,6 +10,13 @@ Lives at `../product-quality-platform` (Django). **Read it, do not edit it from 
 - `crm_api.md` is a plan; the code is the truth. Check `core/urls.py` and the app URL files for what exists under `/api/web/v1/`.
 - The user runs it: `venv/bin/python manage.py runserver 8010`.
 
+## Running it
+- Frontend: `npm run dev`, then http://localhost:5173 (use `localhost`: it listens there only, not on `127.0.0.1`). The port is fixed.
+- Backend: `venv/bin/python manage.py runserver 8010`, in the backend folder. The app reaches it through the `/api` proxy; set `API_PROXY_TARGET` for another address.
+- Is it up? `lsof -nP -iTCP:5173 -iTCP:8010 -sTCP:LISTEN`. Reuse a running server; do not start a second one. `401` from `/api/web/v1/session/` only means signed out.
+- Check: `npm run check`. Build: `npm run build`.
+- Browser testing that signs in or writes: copy `db.sqlite3` with sqlite `.backup` into a temporary folder, blank `discord_webhook_url`, delete push subscriptions, app users and the email settings in the copy, run it on another port with a temporary settings file that blocks outside requests, and point a second frontend at it (`API_PROXY_TARGET=... npx vite --port 5183`). Delete the copy afterwards. Never run `seed_data` or ask for the user's password.
+
 ## Rules
 - **Real API only.** No mock server, no fake data in the app (tests may stub `fetch`). This overrides the befui rule in AGENTS.md about seeding demo data.
 - Endpoint missing? **Stop on that screen** and add a request to `API_REQUESTS.md` (method, path, send, get back, why). Never invent a response shape.
