@@ -91,7 +91,7 @@ export function Activity({ rows, className }: { rows: AdminHome['activity']; cla
         <ul tabIndex={0} aria-label="Activity list" className="max-h-96 divide-y overflow-y-auto rounded-lg border bg-card px-3">
           {rows.map((e) => (
             <li key={e.id} className="flex items-start gap-2.5 py-2.5 text-sm">
-              <span aria-hidden>{e.actor ? <Avatar name={e.actor.name} /> : <span className="grid size-9 place-items-center rounded-full bg-secondary text-muted-foreground"><HistoryIcon className="size-4" /></span>}</span>
+              <span aria-hidden>{e.actor ? <Avatar name={e.actor.name} /> : <span className="grid size-8 place-items-center rounded-full bg-secondary text-muted-foreground"><HistoryIcon className="size-4" /></span>}</span>
               <span className="grid min-w-0 gap-0.5">
               {e.target ? (
                 <Link to={`/${e.target.type === 'ticket' ? 'tickets' : 'errors'}/${e.target.id}`} className="font-medium [overflow-wrap:anywhere] hover:underline pointer-coarse:py-1">{e.title}</Link>

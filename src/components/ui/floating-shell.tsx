@@ -143,7 +143,7 @@ export function FloatingShell({ brand, sections, current, lead, search, actions,
         Skip to content
       </a>
 
-      <aside className={cn(glass, 'hidden shrink-0 flex-col gap-4 overflow-y-auto p-3 transition-[width] motion-reduce:transition-none nav:flex', collapsed ? 'w-16' : 'w-60')}>
+      <aside className={cn(glass, 'relative hidden shrink-0 flex-col gap-4 overflow-y-auto p-3 transition-[width] motion-reduce:transition-none nav:flex', collapsed ? 'w-16' : 'w-60')}>
         <div className={cn('flex items-center justify-between gap-2', collapsed && 'flex-col')}>
           {brandBlock(collapsed)}
           <Button variant="ghost" size="icon-sm" aria-label={collapsed ? 'Expand menu' : 'Collapse menu'} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}><PanelLeftIcon /></Button>
@@ -172,7 +172,9 @@ export function FloatingShell({ brand, sections, current, lead, search, actions,
           <div className="ml-auto flex justify-end lg:min-w-0 lg:flex-1 lg:justify-center lg:px-3">{search}</div>
           <div className="flex min-w-0 items-center gap-2"><ThemeToggle />{actions}</div>
         </header>
-        <main id="content" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto rounded-2xl p-2 outline-none nav:p-3 min-[1280px]:p-6">
+        {/* `relative`: hidden labels are absolutely placed. Without it they escape this scrolling box and make the
+            whole window scroll into empty space. The menu needs it for the same reason. */}
+        <main id="content" tabIndex={-1} className="relative min-h-0 flex-1 overflow-y-auto rounded-2xl p-2 outline-none nav:p-3 min-[1280px]:p-6">
           {/* Every page sits in the middle, however wide the screen is. */}
           <div className="w-full">{children}</div>
         </main>
