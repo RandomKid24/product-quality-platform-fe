@@ -97,7 +97,7 @@ Copy `.env.example` to `.env` and set `API_PROXY_TARGET`.
 ## 🧩 How it fits together
 
 ```mermaid
-flowchart LR
+flowchart TD
     U(["Browser"]) --> P["Pages<br/>React Router"]
     P --> Q["TanStack Query"]
     Q --> A["One typed API layer<br/>src/api"]
