@@ -1,3 +1,4 @@
+import { DateTimeField } from '@/components/DateTimeField'
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { ComponentProps, ReactNode } from 'react'
 import { Controller, useController, useForm, useWatch, type Control, type FieldValues, type Path } from 'react-hook-form'
@@ -121,7 +122,7 @@ export function NewTicket() {
             />
           </Field>
           <Field label="Deadline (India time, optional)" error={errors.deadline?.message}>
-            <Input {...register('deadline')} type="datetime-local" className="bg-card" />
+            <DateTimeField control={control} name="deadline" clearLabel="Clear deadline" time="18:00" />
           </Field>
         </div>
         <fieldset className="grid gap-2">

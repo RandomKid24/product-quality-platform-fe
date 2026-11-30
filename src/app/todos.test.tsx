@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { pickDate } from '@/test/pickDate'
 import { describe, expect, test } from 'vitest'
 import { signedIn } from '@/test/session'
 import { open, server, type Answer } from '@/test/server'
@@ -54,7 +55,7 @@ describe('to-dos on home', () => {
     open('/home')
     const input = (await card()).getByLabelText('New to-do')
     await userEvent.type(input, '  Book a room  ')
-    await userEvent.type((await card()).getByLabelText('Due'), '2026-12-01')
+    await pickDate((await card()).getByLabelText('Due'), '2026-12-01')
     await userEvent.click((await card()).getByRole('button', { name: 'Add' }))
     await waitFor(() => expect(api.bodyOf('POST todos/')).toEqual({ text: 'Book a room', priority: 2, due: '2026-12-01' }))
     await waitFor(() => expect(input).toHaveValue(''))

@@ -1,3 +1,4 @@
+import { DateField } from '@/components/DateInput'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { isStatus } from '@/api/client'
@@ -58,8 +59,8 @@ export function ApproveDialog({ item, onClose }: { item: QueueItem; onClose: () 
     <Frame title="Change and approve" item={item} onClose={onClose}>
       <form noValidate onSubmit={send} className="grid gap-3">
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label={half ? 'Day' : 'First day'} error={errors.start_date?.message}><Input type="date" {...register('start_date')} /></Field>
-          {!half && <Field label="Last day" error={errors.end_date?.message}><Input type="date" {...register('end_date')} /></Field>}
+          <Field label={half ? 'Day' : 'First day'} error={errors.start_date?.message}><DateField control={control} name="start_date" /></Field>
+          {!half && <Field label="Last day" error={errors.end_date?.message}><DateField control={control} name="end_date" /></Field>}
         </div>
         <label className="flex min-h-8 items-center gap-2 text-sm pointer-coarse:min-h-11">
           <Checkbox checked={half} onCheckedChange={(on) => setValue('is_half_day', on === true)} /> Half day

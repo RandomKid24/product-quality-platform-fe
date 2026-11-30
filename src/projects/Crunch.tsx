@@ -1,3 +1,4 @@
+import { DateInput } from '@/components/DateInput'
 import { useState } from 'react'
 import { useProductChange } from '@/api/products'
 import { addCrunch, finishCrunch, useCrunch } from '@/api/projects'
@@ -20,7 +21,7 @@ function Add({ id }: { id: number }) {
   return (
     <form noValidate className="grid gap-2 border-t pt-3" onSubmit={(e) => { e.preventDefault(); if (!add.isPending) add.mutate(values, { onSuccess: () => setValues(BLANK) }) }}>
       <Field label="Feature needed early"><Input value={values.feature} onChange={set('feature')} className="bg-card" autoComplete="off" /></Field>
-      <Field label="Due date"><Input type="date" value={values.due} onChange={set('due')} className="bg-card" /></Field>
+      <Field label="Due date"><DateInput value={values.due} onChange={(due) => setValues((v) => ({ ...v, due }))} clearable /></Field>
       <Field label="Why it is needed"><Input value={values.reason} onChange={set('reason')} className="bg-card" autoComplete="off" /></Field>
       {add.error && <Alert variant="danger">{add.error.message}</Alert>}
       <Button type="submit" variant="outline" className="justify-self-start bg-card pointer-coarse:h-11" loading={add.isPending} disabled={add.isPending}>{!add.isPending && <PlusIcon />} Add Crunch item</Button>

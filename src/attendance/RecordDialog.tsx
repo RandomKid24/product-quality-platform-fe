@@ -5,9 +5,11 @@ import { useAddRecord, useEditRecord, useRecord, type AttendanceRecord, type Rec
 import { Modal } from '@/components/Modal'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { DialogFooter } from '@/components/ui/dialog'
+import { DateTimeField } from '@/components/DateTimeField'
 import { ErrorState } from '@/components/ui/error-state'
-import { ArrowLeftIcon, CheckIcon, TrashIcon } from '@/components/ui/icons'
-import { Input, Textarea } from '@/components/ui/input'
+import { ArrowLeftIcon, CheckIcon, TrashIcon, XIcon } from '@/components/ui/icons'
+import { Textarea } from '@/components/ui/input'
 import { Field } from '@/components/ui/label'
 import { SkeletonText } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
@@ -19,13 +21,13 @@ type Values = Required<RecordInput>
 const NAMES = ['check_in', 'check_out', 'notes']
 const WORDS = { check_in: 'check-in', check_out: 'check-out' } as const
 
-function RecordForm({ record, add, onClose }: { record?: AttendanceRecord; add?: { user_id: number; date: string }; onClose: () => void }) {
+function RecordForm({ record, add, day, onClose }: { record?: AttendanceRecord; add?: { user_id: number; date: string }; day: string; onClose: () => void }) {
   const create = useAddRecord()
   const edit = useEditRecord(record?.id ?? 0)
   const [problem, setProblem] = useState<string | null>(null)
   /** Changes waiting for a yes, because they blank a time. */
   const [clearing, setClearing] = useState<{ body: RecordInput; what: string } | null>(null)
-  const { register, handleSubmit, setError, formState: { errors, isSubmitting, dirtyFields } } = useForm<Values>({
+  const { register, control, handleSubmit, setError, formState: { errors, isSubmitting, dirtyFields } } = useForm<Values>({
     // Office time, whatever the browser's own time zone is.
     defaultValues: {
       check_in: record?.check_in ? toIndiaInput(record.check_in) : '', check_out: record?.check_out ? toIndiaInput(record.check_out) : '',
@@ -70,13 +72,16 @@ function RecordForm({ record, add, onClose }: { record?: AttendanceRecord; add?:
       )}
       <form noValidate onSubmit={send} className="grid gap-3" hidden={!!clearing}>
         <div className="grid items-start gap-3 sm:grid-cols-2">
-          <Field label="Check-in" error={errors.check_in?.message}><Input type="datetime-local" {...register('check_in')} /></Field>
-          <Field label="Check-out" error={errors.check_out?.message}><Input type="datetime-local" {...register('check_out')} /></Field>
+          <Field label="Check-in" error={errors.check_in?.message}><DateTimeField control={control} name="check_in" clearLabel="Clear check-in" day={day} time="09:00" /></Field>
+          <Field label="Check-out" error={errors.check_out?.message}><DateTimeField control={control} name="check_out" clearLabel="Clear check-out" day={day} time="18:00" /></Field>
         </div>
-        <p className="text-xs text-muted-foreground">Office time (India).</p>
+        <p className="-mt-1 text-xs text-muted-foreground">Office time (India).</p>
         <Field label={add ? 'Why are you adding this day?' : 'Notes'} error={errors.notes?.message}><Textarea {...register('notes')} rows={2} /></Field>
         {problem && <Alert variant="danger">{problem}</Alert>}
-        <Button type="submit" loading={isSubmitting} className="justify-self-start"><CheckIcon /> {add ? 'Add day' : 'Save changes'}</Button>
+        <DialogFooter className="mt-1">
+          <Button type="button" variant="outline" className="pointer-coarse:h-11" onClick={onClose}><XIcon /> Cancel</Button>
+          <Button type="submit" loading={isSubmitting} className="pointer-coarse:h-11"><CheckIcon /> {add ? 'Add day' : 'Save changes'}</Button>
+        </DialogFooter>
       </form>
     </>
   )
@@ -84,9 +89,9 @@ function RecordForm({ record, add, onClose }: { record?: AttendanceRecord; add?:
 
 export interface DayTarget { userId: number; name: string; date: string; recordId?: number }
 
-function Existing({ id, onClose }: { id: number; onClose: () => void }) {
+function Existing({ id, day, onClose }: { id: number; day: string; onClose: () => void }) {
   const found = useRecord(id)
-  if (found.data) return <RecordForm record={found.data} onClose={onClose} />
+  if (found.data) return <RecordForm record={found.data} day={day} onClose={onClose} />
   return found.isError
     ? <ErrorState title="Could not load this day" description={found.error.message}><Button onClick={() => void found.refetch()}>Try again</Button></ErrorState>
     : <div role="status" aria-label="Loading the day"><SkeletonText lines={4} /></div>
@@ -97,8 +102,8 @@ export function RecordDialog({ target, onClose }: { target: DayTarget; onClose: 
   return (
     <Modal title={target.recordId ? 'Edit day' : 'Add day'} description={`${target.name}, ${formatDate(target.date)}`} onClose={onClose}>
       {target.recordId
-        ? <Existing id={target.recordId} onClose={onClose} />
-        : <RecordForm add={{ user_id: target.userId, date: target.date }} onClose={onClose} />}
+        ? <Existing id={target.recordId} day={target.date} onClose={onClose} />
+        : <RecordForm day={target.date} add={{ user_id: target.userId, date: target.date }} onClose={onClose} />}
     </Modal>
   )
 }

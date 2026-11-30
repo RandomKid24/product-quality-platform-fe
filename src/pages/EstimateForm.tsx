@@ -1,3 +1,4 @@
+import { DateField } from '@/components/DateInput'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRef, useState, type ReactNode } from 'react'
 import { Controller, useFieldArray, useForm, useWatch, type FieldPath } from 'react-hook-form'
@@ -117,7 +118,7 @@ function Form({ saved }: { saved?: Estimate }) {
             <div className="grid items-start gap-3 sm:grid-cols-2">
               {box('name', 'Project name', errors.name?.message)}
               {box('client_name', 'Client name', errors.client_name?.message)}
-              {box('quote_date', 'Quote date', errors.quote_date?.message, { type: 'date' })}
+              <Field label="Quote date" error={errors.quote_date?.message}><DateField control={control} name="quote_date" clearable /></Field>
               {box('dedicated_days', 'Dedicated days', errors.dedicated_days?.message, { inputMode: 'numeric', hint: 'Days we work on it. Rent and AI tools follow this.' })}
               {box('client_days', 'Days told to the client', errors.client_days?.message, { inputMode: 'numeric' })}
             </div>

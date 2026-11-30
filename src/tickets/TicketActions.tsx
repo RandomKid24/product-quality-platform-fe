@@ -1,3 +1,5 @@
+import { Field } from '@/components/ui/label'
+import { DateTimeInput } from '@/components/DateTimeField'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { labelOf, useChangeTicket, useDeleteTicket, useFollow, useForgetTicket, usePeople, type Meta, type Option, type TicketDetail } from '@/api/tickets'
@@ -7,7 +9,6 @@ import {
   DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { BellIcon, BellOffIcon, ChevronDownIcon, EditIcon, TrashIcon } from '@/components/ui/icons'
-import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { toIndiaInput } from '@/lib/format'
 import { Priority, StatusBadge } from './badges'
@@ -145,7 +146,7 @@ export function Deadline({ ticket }: { ticket: TicketDetail }) {
     change.mutate({ path: 'deadline/', body: { deadline } }, { onSuccess: () => setTyped(null) })
   return (
     <form className="grid gap-2" onSubmit={(event) => { event.preventDefault(); send(value) }}>
-      <Input type="datetime-local" aria-label="New deadline" value={value} onChange={(event) => setTyped(event.target.value)} />
+      <Field label="New deadline"><DateTimeInput value={value} onChange={setTyped} clearLabel="Clear new deadline" time="18:00" /></Field>
       <p className="text-xs text-muted-foreground">India time</p>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" variant="outline" size="sm" className={TOUCH} disabled={!value || value === saved || change.isPending}>Save deadline</Button>

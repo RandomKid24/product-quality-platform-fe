@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { pickDate } from '@/test/pickDate'
 import { describe, expect, test } from 'vitest'
 import { pick } from '@/test/pick'
 import { calendar, myLeave, policy, preview, queue, request } from '@/test/leave'
@@ -11,11 +12,11 @@ const member = { ...signedIn, company: { id: 1, name: 'Acme Corp', role: 'develo
 const app = (more: Record<string, Answer[]> = {}) =>
   server({ 'GET session/': [[200, signedIn]], 'GET meta/': [[200, meta]], 'GET notifications/': [[404, {}]], 'GET leave/': [[200, myLeave]], ...more })
 const pages = () => screen.getByRole('navigation', { name: 'Leave pages' })
-const choose = async (user: ReturnType<typeof userEvent.setup>) => {
+const choose = async () => {
   await screen.findByRole('combobox', { name: 'Leave type' })
   await pick('Leave type', 'Casual')
-  await user.type(screen.getByLabelText('First day'), '2026-12-01')
-  await user.type(screen.getByLabelText('Last day'), '2026-12-02')
+  await pickDate(screen.getByLabelText('First day'), '2026-12-01')
+  await pickDate(screen.getByLabelText('Last day'), '2026-12-02')
 }
 
 describe('my leave', () => {
@@ -43,7 +44,7 @@ describe('my leave', () => {
     open('/leave')
     const send = await screen.findByRole('button', { name: 'Request leave' })
     expect(send).toBeDisabled()
-    await choose(user)
+    await choose()
     expect(await screen.findByText('2.0 days: 1.0 paid, 1.0 unpaid', {}, { timeout: 3000 })).toBeInTheDocument()
     expect(screen.getByText('Only 1 paid day is left this month.')).toBeInTheDocument()
     expect(screen.getByText('Dev Rao is also off.')).toBeInTheDocument()
@@ -56,9 +57,8 @@ describe('my leave', () => {
 
   test('a refused preview shows why and keeps the button off', async () => {
     app({ 'POST leave/preview/': [[400, { code: 'invalid', message: 'You already have leave on these dates.', fields: { __all__: ['You already have leave on these dates.'] } }]] })
-    const user = userEvent.setup()
     open('/leave')
-    await choose(user)
+    await choose()
     expect(await screen.findByText('You already have leave on these dates.', {}, { timeout: 3000 })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Request leave' })).toBeDisabled()
   })

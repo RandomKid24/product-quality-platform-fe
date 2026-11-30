@@ -1,3 +1,4 @@
+import { DateField } from '@/components/DateInput'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { ApiError } from '@/api/client'
@@ -6,7 +7,7 @@ import { SelectField } from '@/components/SelectField'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Input, Textarea } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/input'
 import { Field } from '@/components/ui/label'
 import { SkeletonText } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
@@ -60,9 +61,9 @@ export function ApplyForm({ balances }: { balances: Balance[] }) {
     <form noValidate onSubmit={send} className="@container grid gap-3">
       <div className="grid items-start gap-3 @xl:grid-cols-3">
         <SelectField control={control} name="policy_id" label="Leave type" placeholder="Choose one" error={fieldError('policy_id')} options={namedOptions(balances.map((b) => b.policy))} />
-        <Field label={values.is_half_day ? 'Day' : 'First day'} error={fieldError('start_date')}><Input type="date" {...register('start_date')} className="bg-card pointer-coarse:h-11" /></Field>
+        <Field label={values.is_half_day ? 'Day' : 'First day'} error={fieldError('start_date')}><DateField control={control} name="start_date" /></Field>
         {!values.is_half_day && (
-          <Field label="Last day" error={fieldError('end_date')} hint="Empty means one day"><Input type="date" {...register('end_date')} min={values.start_date || undefined} className="bg-card pointer-coarse:h-11" /></Field>
+          <Field label="Last day" error={fieldError('end_date')} hint="Empty means one day"><DateField control={control} name="end_date" min={values.start_date || undefined} clearable /></Field>
         )}
       </div>
       <label className="flex min-h-8 items-center gap-2 text-sm pointer-coarse:min-h-11">

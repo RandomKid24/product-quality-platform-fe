@@ -1,3 +1,4 @@
+import { DateField } from '@/components/DateInput'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -47,7 +48,7 @@ export function AddTodo() {
           )} />
         </Field>
         <Field label="Due" error={errors.due?.message}>
-          <Input type="date" {...register('due')} className="bg-card" />
+          <DateField control={control} name="due" clearable />
         </Field>
         {/* The top margin lines the button up with the boxes, below their labels. */}
         <Button type="submit" className="h-(--control-h) @[18rem]:col-span-full @xl:col-span-1 @xl:mt-5" disabled={add.isPending} loading={add.isPending}>

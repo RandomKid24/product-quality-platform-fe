@@ -1,3 +1,4 @@
+import { DateField } from '@/components/DateInput'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm, useWatch, type FieldValues, type UseFormSetError } from 'react-hook-form'
@@ -125,7 +126,7 @@ export function Milestones({ product }: { product: ProductDetail }) {
       )}
       <form noValidate onSubmit={(e) => void submit(e)} className="mt-3 grid gap-2 border-t pt-3">
         <Field label="New milestone" error={form.formState.errors.name?.message}><Input {...form.register('name')} className="bg-card" autoComplete="off" /></Field>
-        <Field label="Target date" error={form.formState.errors.target_date?.message}><Input type="date" {...form.register('target_date')} className="bg-card" /></Field>
+        <Field label="Target date" error={form.formState.errors.target_date?.message}><DateField control={form.control} name="target_date" clearable /></Field>
         {problem && <Alert variant="danger">{problem}</Alert>}
         <Button type="submit" variant="outline" className="justify-self-start bg-card pointer-coarse:h-11" loading={add.isPending} disabled={add.isPending}>{!add.isPending && <PlusIcon />} Add milestone</Button>
       </form>

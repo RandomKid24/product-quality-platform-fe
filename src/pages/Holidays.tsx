@@ -1,3 +1,4 @@
+import { DateInput } from '@/components/DateInput'
 import { useState } from 'react'
 import { useAddHoliday, useDeleteHoliday, useHolidays, type Holiday } from '@/api/payroll'
 import { weekdayList, weekdayOf } from '@/attendance/words'
@@ -28,7 +29,7 @@ function AddHoliday() {
       e.preventDefault()
       add.mutate({ date, name: name.trim() }, { onSuccess: () => { toast.success('Holiday added'); setDate(''); setName('') } })
     }}>
-      <Field label="Date" error={fields?.date?.join(' ')}><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
+      <Field label="Date" error={fields?.date?.join(' ')}><DateInput value={date} onChange={setDate} /></Field>
       <Field label="Name" error={fields?.name?.join(' ')}><Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" /></Field>
       <Button type="submit" className="justify-self-start sm:mt-6" loading={add.isPending}><PlusIcon /> Add holiday</Button>
       {rest && <div className="sm:col-span-3"><Alert variant="danger">{add.error?.message}</Alert></div>}

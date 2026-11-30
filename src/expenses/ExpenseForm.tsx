@@ -1,3 +1,4 @@
+import { DateField } from '@/components/DateInput'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState, type ReactNode } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
@@ -10,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Field } from '@/components/ui/label'
 import { formProblem } from '@/lib/formErrors'
+import { groupAmount, groupAmountInput } from '@/lib/format'
 import { namedOptions } from '@/lib/options'
 
 // The amount stays text from the box to the server. The server reads it, commas and all.
@@ -33,9 +35,10 @@ export function ExpenseForm({ defaults, people, onSave, submit }: {
   const categories = useMeta().data?.expense_categories ?? []
   const [problem, setProblem] = useState<string | null>(null)
   const { register, control, handleSubmit, setError, formState: { errors, isSubmitting, dirtyFields } } = useForm<ExpenseValues>({
-    resolver: zodResolver(schema), defaultValues: defaults,
+    resolver: zodResolver(schema), defaultValues: { ...defaults, amount: groupAmount(defaults.amount) },
   })
   const other = useWatch({ control, name: 'category' }) === 'other'
+  const amount = register('amount')
   const changedNames = Object.keys(dirtyFields) as (keyof ExpenseValues)[]
 
   const send = handleSubmit(async (values) => {
@@ -50,9 +53,9 @@ export function ExpenseForm({ defaults, people, onSave, submit }: {
 
   return (
     <form noValidate onSubmit={send} className="grid gap-3 sm:grid-cols-2">
-      <Field label="Amount (₹)" error={errors.amount?.message}><Input {...register('amount')} inputMode="decimal" autoComplete="off" className="bg-card" /></Field>
+      <Field label="Amount (₹)" error={errors.amount?.message}><Input {...amount} onChange={(event) => { groupAmountInput(event.target); void amount.onChange(event) }} inputMode="decimal" autoComplete="off" className="bg-card" /></Field>
       <SelectField control={control} name="paid_by" label="Who paid" placeholder="Choose a person" options={namedOptions(people)} error={errors.paid_by?.message} />
-      <Field label="Date" error={errors.date?.message}><Input type="date" {...register('date')} className="bg-card pointer-coarse:h-11" /></Field>
+      <Field label="Date" error={errors.date?.message}><DateField control={control} name="date" /></Field>
       <SelectField control={control} name="category" label="Category" options={categories} error={errors.category?.message} />
       {other && <Field label="What kind" error={errors.category_other?.message}><Input {...register('category_other')} maxLength={60} className="bg-card" /></Field>}
       <Field label="Note (optional)" error={errors.note?.message} className="sm:col-span-2"><Input {...register('note')} maxLength={255} className="bg-card" /></Field>

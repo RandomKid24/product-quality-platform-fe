@@ -1,3 +1,4 @@
+import { DateField } from '@/components/DateInput'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
@@ -76,7 +77,7 @@ function SalaryForm({ row, mode, base, onClose }: { row: SalaryRow; mode: Mode; 
         <SelectField control={control} name="kind" label="Paid" options={[{ value: 'monthly_salary', label: 'A monthly salary' }, { value: 'daily_rate', label: 'By the day' }]} />
         <Field label="Amount" error={errors.amount?.message}><Input {...register('amount')} inputMode="decimal" autoComplete="off" /></Field>
         <Field label="Currency" error={errors.currency?.message}><Input {...register('currency')} maxLength={8} autoComplete="off" /></Field>
-        {raising && <Field label="Starts on" error={errors.effective_from?.message}><Input type="date" {...register('effective_from')} /></Field>}
+        {raising && <Field label="Starts on" error={errors.effective_from?.message}><DateField control={control} name="effective_from" /></Field>}
       </div>
       <CheckRow label="On the payroll" checked={onPayroll} onChange={(on) => setValue('is_on_payroll', on, { shouldDirty: true })} />
       <Field label="Notes (optional)" error={errors.notes?.message}><Input {...register('notes')} autoComplete="off" /></Field>

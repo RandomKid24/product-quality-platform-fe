@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { pickDate } from '@/test/pickDate'
 import { describe, expect, test } from 'vitest'
 import { signedIn } from '@/test/session'
 import { open, server, type Answer } from '@/test/server'
@@ -69,9 +70,13 @@ describe('changing a ticket', () => {
     const api = app({ 'POST tickets/1/deadline/': [saved()] })
     open('/tickets/1')
     const field = await screen.findByLabelText('New deadline')
-    expect(field).toHaveValue('2026-11-25T12:11')
-    await userEvent.clear(field)
-    await userEvent.type(field, '2026-12-01T18:00')
+    expect(field).toHaveAccessibleDescription('25 Nov 2026, 12:11 pm')
+    await pickDate(field, '2026-12-01')
+    await userEvent.type(screen.getByRole('spinbutton', { name: 'Hour' }), '6')
+    await userEvent.type(screen.getByRole('spinbutton', { name: 'Minute' }), '00')
+    await userEvent.type(screen.getByRole('spinbutton', { name: 'AM or PM' }), 'p')
+    await userEvent.keyboard('{Escape}')
+    expect(field).toHaveAccessibleDescription('1 Dec 2026, 6:00 pm')
     await click('button', 'Save deadline')
     await waitFor(() => expect(api.bodyOf('POST tickets/1/deadline/')).toEqual({ deadline: '2026-12-01T18:00' }))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Remove deadline' })).toBeEnabled())

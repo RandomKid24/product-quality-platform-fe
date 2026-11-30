@@ -1,3 +1,5 @@
+import { TimeField } from '@/components/TimeField'
+import { DateField } from '@/components/DateInput'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
@@ -9,7 +11,7 @@ import { Modal } from '@/components/Modal'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { CheckIcon, SendIcon, XIcon } from '@/components/ui/icons'
-import { Input, Textarea } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/input'
 import { Field } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
 import { formatDate } from '@/lib/format'
@@ -44,10 +46,10 @@ export function AskDialog({ date, onClose }: { date: string; onClose: () => void
   return (
     <Modal title="Ask for a correction" description="Fill in only the times that are wrong. Nothing changes until an owner or admin approves." onClose={onClose}>
       <form noValidate onSubmit={send} className="grid gap-3">
-        <Field label="Day" error={errors.date?.message}><Input type="date" {...register('date')} /></Field>
+        <Field label="Day" error={errors.date?.message}><DateField control={control} name="date" /></Field>
         <div className="grid items-start gap-3 sm:grid-cols-2">
-          <Field label="Check-in" error={errors.check_in?.message}><Input type="time" {...register('check_in')} /></Field>
-          <Field label="Check-out" error={errors.check_out?.message}><Input type="time" {...register('check_out')} /></Field>
+          <TimeField control={control} name="check_in" label="Check-in" error={errors.check_in?.message} start="09:00" />
+          <TimeField control={control} name="check_out" label="Check-out" error={errors.check_out?.message} start="18:00" />
         </div>
         <CheckRow label="Check-out was after midnight, on the next day" checked={nextDay} onChange={(on) => setValue('out_next_day', on)} />
         <Field label="Reason" error={errors.reason?.message}><Textarea {...register('reason')} rows={2} /></Field>

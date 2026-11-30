@@ -123,7 +123,7 @@ describe('ticket detail', () => {
     for (const text of ['Aurora Mobile', 'Dev Rao', 'Version 2', 'Error group #1', 'Manual', '1 watcher, including you'])
       expect(details.getByText(text)).toBeInTheDocument()
     expect(within(screen.getByRole('region', { name: 'Assignees' })).getByText('Ann Lee, Dev Rao')).toBeInTheDocument()
-    expect(within(screen.getByRole('region', { name: 'Deadline' })).getByText('25 Nov 2026, 12:11 pm')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Deadline' })).getAllByText('25 Nov 2026, 12:11 pm')[0]).toBeInTheDocument()
     expect(screen.getByText('Ticket created: Login page crashes')).toBeInTheDocument()
   })
 

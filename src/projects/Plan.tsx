@@ -1,3 +1,4 @@
+import { DateInput } from '@/components/DateInput'
 import { useState } from 'react'
 import { useProductChange } from '@/api/products'
 import { savePlan, usePlan, type Plan, type PlanEdit } from '@/api/projects'
@@ -64,8 +65,8 @@ function Edit({ id, plan, phases, onClose }: { id: number; plan: Plan; phases: N
   return (
     <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); if (!save.isPending) submit() }}>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Start date"><Input type="date" value={draft.start_date} onChange={(e) => set('start_date', e.target.value)} className="bg-card" /></Field>
-        <Field label="End date"><Input type="date" value={draft.end_date} onChange={(e) => set('end_date', e.target.value)} className="bg-card" /></Field>
+        <Field label="Start date"><DateInput value={draft.start_date} onChange={(value) => set('start_date', value)} clearable /></Field>
+        <Field label="End date"><DateInput value={draft.end_date} onChange={(value) => set('end_date', value)} clearable /></Field>
       </div>
       <fieldset className="grid gap-2">
         <legend className="mb-1 text-sm font-medium">Phases it uses</legend>
@@ -86,8 +87,8 @@ function Edit({ id, plan, phases, onClose }: { id: number; plan: Plan; phases: N
         {chosen.map((p) => (
           <div key={p.value} role="group" aria-label={p.label} className="grid grid-cols-2 items-end gap-2 border-b pb-2 sm:grid-cols-[6rem_1fr_1fr_6rem]">
             <p className="col-span-2 self-center text-sm font-medium sm:col-span-1">{p.label}</p>
-            <Input type="date" aria-label={`${p.label} start`} value={row(p.value).start} onChange={(e) => setRow(p.value, 'start', e.target.value)} className="bg-card" />
-            <Input type="date" aria-label={`${p.label} end`} value={row(p.value).end} onChange={(e) => setRow(p.value, 'end', e.target.value)} className="bg-card" />
+            <DateInput aria-label={`${p.label} start`} value={row(p.value).start} onChange={(value) => setRow(p.value, 'start', value)} clearable />
+            <DateInput aria-label={`${p.label} end`} value={row(p.value).end} onChange={(value) => setRow(p.value, 'end', value)} clearable />
             <Input inputMode="decimal" aria-label={`${p.label} hours`} placeholder="Hours" value={row(p.value).hours} onChange={(e) => setRow(p.value, 'hours', e.target.value)} className="bg-card" />
           </div>
         ))}

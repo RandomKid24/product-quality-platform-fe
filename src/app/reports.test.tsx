@@ -1,4 +1,5 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
+import { pickDate } from '@/test/pickDate'
 import { describe, expect, test } from 'vitest'
 import { pick } from '@/test/pick'
 import { filtered, report, reportList } from '@/test/reports'
@@ -71,27 +72,20 @@ describe('one report', () => {
     const router = open('/reports/hours?period=7d')
     await pick('Period', 'Chosen dates')
     await waitFor(() => expect(router.state.location.search).toBe('?start=2026-10-27&end=2026-11-26'))
-    expect(await screen.findByLabelText('From')).toHaveValue('2026-10-27')
+    expect(await screen.findByLabelText('From')).toHaveAccessibleDescription('27 Oct 2026')
     await pick('Period', 'Last 7 days')
     await waitFor(() => expect(router.state.location.search).toBe('?period=7d'))
     expect(api.sent()).toContain('GET reports/hours/?start=2026-10-27&end=2026-11-26')
     expect(screen.queryByLabelText('From')).not.toBeInTheDocument()
   })
 
-  test('a date is only sent once it is whole, and the box keeps what is being typed', async () => {
-    const api = app()
+  test('a picked date replaces the one in the address, and the box follows the address', async () => {
+    app()
     const router = open('/reports/hours?start=2026-01-01&end=2026-11-27')
-    const from = await screen.findByLabelText('From')
-    fireEvent.change(from, { target: { value: '' } }) // a half-typed date reads as empty
-    expect(from).toHaveValue('')
-    fireEvent.change(from, { target: { value: '0002-11-20' } }) // the first digit of the year
-    expect(from).toHaveValue('0002-11-20')
-    expect(router.state.location.search).toBe('?start=2026-01-01&end=2026-11-27')
-    fireEvent.change(from, { target: { value: '2026-11-20' } })
-    await waitFor(() => expect(router.state.location.search).toBe('?start=2026-11-20&end=2026-11-27'))
-    expect(api.sent().some((s) => s.includes('0002'))).toBe(false)
+    await pickDate(await screen.findByLabelText('From'), '2026-01-20')
+    await waitFor(() => expect(router.state.location.search).toBe('?start=2026-01-20&end=2026-11-27'))
     await router.navigate('/reports/hours?start=2026-02-01&end=2026-11-27') // back button, or a link
-    await waitFor(() => expect(screen.getByLabelText('From')).toHaveValue('2026-02-01'))
+    await waitFor(() => expect(screen.getByLabelText('From')).toHaveAccessibleDescription('1 Feb 2026'))
   })
 
   test('has an empty state and a not found state', async () => {

@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { pickDate } from '@/test/pickDate'
 import { describe, expect, test } from 'vitest'
 import { detail, preview, rate, salaries, slip } from '@/test/payroll'
 import { open, server, type Answer } from '@/test/server'
@@ -81,8 +82,7 @@ describe('salaries', () => {
     const { s, user, dialog } = await setup()
     expect(within(dialog).getByLabelText('Amount')).toHaveValue('')
     await user.type(within(dialog).getByLabelText('Amount'), '60000')
-    await user.clear(within(dialog).getByLabelText('Starts on'))
-    await user.type(within(dialog).getByLabelText('Starts on'), '2027-01-01')
+    await pickDate(within(dialog).getByLabelText('Starts on'), '2027-01-01')
     await user.click(within(dialog).getByRole('button', { name: 'Add raise' }))
     await waitFor(() => expect(s.sent()).toContain('POST payroll/profiles/'))
     expect(s.bodyOf('POST payroll/profiles/')).toEqual({ user_id: 42, effective_from: '2027-01-01', monthly_salary: '60000' })
@@ -91,8 +91,7 @@ describe('salaries', () => {
   test('a raise cannot silently overwrite a rate that starts that day', async () => {
     const { s, user, dialog } = await setup()
     await user.type(within(dialog).getByLabelText('Amount'), '60000')
-    await user.clear(within(dialog).getByLabelText('Starts on'))
-    await user.type(within(dialog).getByLabelText('Starts on'), '2026-04-01')
+    await pickDate(within(dialog).getByLabelText('Starts on'), '2026-04-01')
     await user.click(within(dialog).getByRole('button', { name: 'Add raise' }))
     expect(await within(dialog).findByText(/A rate already starts that day/)).toBeInTheDocument()
     expect(s.sent()).not.toContain('POST payroll/profiles/')

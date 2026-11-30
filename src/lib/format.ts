@@ -23,8 +23,30 @@ export function formatDateTime(iso: string) {
 export function formatMoney(text: string) {
   const [, sign, whole, rest] = /^(-?)(\d+)(.*)$/.exec(text) ?? []
   if (!whole) return text
+  return `${sign}₹${groupWhole(whole)}${rest}`
+}
+
+/** "200000" as "2,00,000": the last three digits, then pairs. */
+function groupWhole(whole: string) {
   const head = whole.slice(0, -3).replace(/\B(?=(\d{2})+$)/g, ',')
-  return `${sign}₹${head && `${head},`}${whole.slice(-3)}${rest}`
+  return `${head && `${head},`}${whole.slice(-3)}`
+}
+
+/** An amount being typed, with its commas put right. Anything that is not a plain amount is left alone. */
+export function groupAmount(text: string) {
+  const [, whole, rest] = /^(\d+)(\.\d*)?$/.exec(text.replaceAll(',', '')) ?? []
+  return whole ? groupWhole(whole) + (rest ?? '') : text
+}
+
+/** Puts the commas into an amount box as the person types, keeping the cursor after the same digit. */
+export function groupAmountInput(input: HTMLInputElement) {
+  const text = groupAmount(input.value)
+  if (text === input.value) return
+  let digits = input.value.slice(0, input.selectionStart ?? input.value.length).replaceAll(',', '').length
+  let at = 0
+  while (digits > 0 && at < text.length) if (text[at++] !== ',') digits--
+  input.value = text
+  input.setSelectionRange(at, at)
 }
 
 /** Pay in its own currency. Rupees are grouped the Indian way; other currencies show their code and the text as sent. */
