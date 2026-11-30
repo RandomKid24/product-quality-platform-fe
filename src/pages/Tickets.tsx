@@ -61,7 +61,7 @@ function Rows({ tickets, meta, back, selected, onSelect }: {
             <TableCell className={cn(cell, 'max-md:order-last max-md:basis-full md:min-w-56')}>
               <p className="flex items-start gap-2">
                 {ticket.is_unread && <UnreadDot />}
-                <Link to={`/tickets/${ticket.id}`} state={{ back }} className={cn('text-sm break-words [overflow-wrap:anywhere] hover:underline', ticket.is_unread ? 'font-semibold' : 'font-medium')}>{ticket.title}</Link>
+                <Link to={`/tickets/${ticket.id}`} state={{ back }} className={cn('text-sm break-words [overflow-wrap:anywhere] hover:underline pointer-coarse:inline-block pointer-coarse:py-2', ticket.is_unread ? 'font-semibold' : 'font-medium')}>{ticket.title}</Link>
               </p>
               <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
                 <span>{ticket.product?.name ?? 'No product'}</span>

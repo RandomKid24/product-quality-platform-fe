@@ -31,7 +31,8 @@ export function ListPager({ params, change, data, noun }: { params: URLSearchPar
           page={data.page}
           pageCount={data.pages}
           onPageChange={(page) => change({ page: page > 1 ? String(page) : '' })}
-          className="pointer-coarse:[&_button]:h-11 pointer-coarse:[&_button]:min-w-11"
+          // 44px buttons do not all fit a phone, so they wrap.
+          className="max-w-full flex-wrap pointer-coarse:[&_button]:h-11 pointer-coarse:[&_button]:min-w-11"
         />
       )}
     </div>

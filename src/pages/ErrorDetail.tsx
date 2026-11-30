@@ -104,7 +104,7 @@ function Content({ data, loadedAt, back }: { data: Detail; loadedAt: number; bac
                       <span className="font-mono text-xs text-muted-foreground">{ticket.key}</span>
                       <StatusBadge value={ticket.status} options={meta?.ticket_statuses} />
                     </span>
-                    <Link to={`/tickets/${ticket.id}`} className="font-medium break-words hover:underline">{ticket.title}</Link>
+                    <Link to={`/tickets/${ticket.id}`} className="font-medium break-words hover:underline pointer-coarse:inline-block pointer-coarse:py-2">{ticket.title}</Link>
                   </li>
                 ))}
               </ul>

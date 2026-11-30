@@ -76,7 +76,7 @@ function Rows({ errors, meta, back, selected, onSelect }: {
             <TableCell className={cn(cell, 'max-md:order-last max-md:basis-full md:min-w-56')}>
               <p className="flex items-start gap-2">
                 {error.is_unread && <UnreadDot />}
-                <Link to={`/errors/${error.id}`} state={{ back }} className={cn('text-sm break-words [overflow-wrap:anywhere] hover:underline', error.is_unread ? 'font-semibold' : 'font-medium')}>{error.title}</Link>
+                <Link to={`/errors/${error.id}`} state={{ back }} className={cn('text-sm break-words [overflow-wrap:anywhere] hover:underline pointer-coarse:inline-block pointer-coarse:py-2', error.is_unread ? 'font-semibold' : 'font-medium')}>{error.title}</Link>
               </p>
               <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
                 <span className="font-mono">{error.error_type}</span>

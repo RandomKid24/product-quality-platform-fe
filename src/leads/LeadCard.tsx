@@ -18,7 +18,7 @@ export function LeadCard({ lead, columns, onMove, refocus, onRefocused }: {
   return (
     <>
       <div className="flex items-start gap-2">
-        <Link to={`/leads/${lead.id}`} className="min-w-0 flex-1 text-sm font-medium [overflow-wrap:anywhere] hover:underline">{lead.full_name}</Link>
+        <Link to={`/leads/${lead.id}`} className="min-w-0 flex-1 text-sm font-medium [overflow-wrap:anywhere] hover:underline pointer-coarse:inline-block pointer-coarse:py-2">{lead.full_name}</Link>
         {!lead.product && <MoveMenu ref={menu} name={lead.full_name} current={lead.status} statuses={columns} onMove={onMove} />}
       </div>
       {lead.company_name && <p className="text-xs [overflow-wrap:anywhere]">{lead.company_name}</p>}

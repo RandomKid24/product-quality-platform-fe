@@ -30,7 +30,7 @@ export function Approvals({ approvals }: { approvals: AdminHome['approvals'] }) 
           <ul className="divide-y rounded-lg border bg-card px-3">
             {approvals.items.map((a) => (
               <li key={`${a.kind}-${a.id}`} className="grid gap-0.5 py-2.5 text-sm">
-                <Link to={a.kind === 'leave' ? '/leave/approvals' : '/attendance/corrections'} className="font-medium [overflow-wrap:anywhere] hover:underline pointer-coarse:py-1">{a.who.name}</Link>
+                <Link to={a.kind === 'leave' ? '/leave/approvals' : '/attendance/corrections'} className="font-medium [overflow-wrap:anywhere] hover:underline pointer-coarse:inline-block pointer-coarse:py-2">{a.who.name}</Link>
                 <span className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{a.kind === 'leave' ? 'Leave from' : 'Attendance fix for'} {formatDate(a.date)}</span>
                 {a.detail && <span className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{a.detail}</span>}
                 {!a.can_decide && <span className="text-xs font-medium">Your own request: someone else decides it</span>}
@@ -94,7 +94,7 @@ export function Activity({ rows, className }: { rows: AdminHome['activity']; cla
               <span aria-hidden>{e.actor ? <Avatar name={e.actor.name} /> : <span className="grid size-8 place-items-center rounded-full bg-secondary text-muted-foreground"><HistoryIcon className="size-4" /></span>}</span>
               <span className="grid min-w-0 gap-0.5">
               {e.target ? (
-                <Link to={`/${e.target.type === 'ticket' ? 'tickets' : 'errors'}/${e.target.id}`} className="font-medium [overflow-wrap:anywhere] hover:underline pointer-coarse:py-1">{e.title}</Link>
+                <Link to={`/${e.target.type === 'ticket' ? 'tickets' : 'errors'}/${e.target.id}`} className="font-medium [overflow-wrap:anywhere] hover:underline pointer-coarse:inline-block pointer-coarse:py-2">{e.title}</Link>
               ) : (
                 <span className="[overflow-wrap:anywhere]">{e.title}</span>
               )}

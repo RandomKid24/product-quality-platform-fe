@@ -57,7 +57,7 @@ export function Timesheet() {
                 <TableBody>
                   {data.rows.map((row) => (
                     <TableRow key={row.person.id}>
-                      <TableCell className="whitespace-nowrap"><Link to={`/attendance/timesheet/${row.person.id}?month=${data.month}`} className="font-medium underline-offset-4 hover:underline">{row.person.name}</Link></TableCell>
+                      <TableCell className="whitespace-nowrap"><Link to={`/attendance/timesheet/${row.person.id}?month=${data.month}`} className="font-medium underline-offset-4 hover:underline pointer-coarse:inline-block pointer-coarse:py-2">{row.person.name}</Link></TableCell>
                       {[row.present_days, row.absent_days, row.leave_days, row.late_days, row.open_days, row.total, row.average].map((value, i) => (
                         <TableCell key={i} className="text-right whitespace-nowrap tabular-nums">{value}</TableCell>
                       ))}

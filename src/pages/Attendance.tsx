@@ -203,7 +203,7 @@ export function Attendance() {
                   {data.corrections.map((item) => <li key={item.id} className="grid gap-1 p-4"><CorrectionFacts item={item} /></li>)}
                 </ul>
               )}
-              <Link to="/attendance/corrections" className="text-sm font-medium underline-offset-4 hover:underline">All corrections</Link>
+              <Link to="/attendance/corrections" className="text-sm font-medium underline-offset-4 hover:underline pointer-coarse:inline-block pointer-coarse:py-2">All corrections</Link>
             </section>
           )}
         </div>

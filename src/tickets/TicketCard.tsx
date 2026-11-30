@@ -27,7 +27,7 @@ export function TicketCard({ ticket, meta, back, onMove, moving, refocus, onRefo
       </div>
       <div className="flex items-start gap-2">
         {ticket.is_unread && <UnreadDot />}
-        <Link to={`/tickets/${ticket.id}`} state={{ back }} className={cn('text-sm break-words [overflow-wrap:anywhere] hover:underline', ticket.is_unread ? 'font-semibold' : 'font-medium')}>{ticket.title}</Link>
+        <Link to={`/tickets/${ticket.id}`} state={{ back }} className={cn('text-sm break-words [overflow-wrap:anywhere] hover:underline pointer-coarse:inline-block pointer-coarse:py-2', ticket.is_unread ? 'font-semibold' : 'font-medium')}>{ticket.title}</Link>
       </div>
       <p className="flex flex-wrap items-center gap-x-3 text-xs">
         <Priority value={ticket.priority} options={meta.ticket_priorities} />

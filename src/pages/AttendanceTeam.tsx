@@ -28,7 +28,7 @@ function Day({ data, edit }: { data: TeamDay; edit: (target: DayTarget) => void 
         <li key={person.id} aria-label={person.name} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
           <div className="grid min-w-0 flex-1 basis-56 gap-1">
             <p className="flex flex-wrap items-center gap-2 text-sm">
-              <Link to={`/attendance?user_id=${person.id}&month=${data.date.slice(0, 7)}`} className="font-medium [overflow-wrap:anywhere] hover:underline">{person.name}</Link>
+              <Link to={`/attendance?user_id=${person.id}&month=${data.date.slice(0, 7)}`} className="font-medium [overflow-wrap:anywhere] hover:underline pointer-coarse:inline-block pointer-coarse:py-2">{person.name}</Link>
               <span className="text-xs text-muted-foreground">{role}</span>
               <Badge variant={TONE[state] ?? 'outline'}>{stateWord(state)}</Badge>
               {/* The state badge already says when there is no check-out. */}
