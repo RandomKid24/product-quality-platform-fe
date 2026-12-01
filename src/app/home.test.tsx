@@ -1,5 +1,7 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
+import { mine, record } from '@/test/attendance'
 import { home } from '@/test/home'
 import { open, server, type Answer } from '@/test/server'
 import { signedIn } from '@/test/session'
@@ -13,8 +15,11 @@ describe('home', () => {
   test('shows today, the reminder and my work, with no punch or approve buttons', async () => {
     app()
     open('/home')
+    const today = await part('Today')
+    for (const text of ['2h 15m', '10:05 am', '2h 30m']) expect(today).toHaveTextContent(text)
+    expect(within(today).getByRole('link', { name: 'DSR 2h 30m of 8h' })).toHaveAttribute('href', '/dsr')
     const numbers = await part('Your numbers')
-    for (const text of ['2h 15m', 'Working since 10:05 am', '2h 30m', 'of 8h', 'Something is overdue']) expect(numbers).toHaveTextContent(text)
+    expect(numbers).toHaveTextContent('Something is overdue')
     expect(within(numbers).getByRole('link', { name: /My open tickets/ })).toHaveAttribute('href', '/tickets?assigned=me')
     expect(await part('This week')).toHaveTextContent('4-day on-time streak')
     expect(screen.getByText('You have nothing on your DSR for today.')).toBeInTheDocument()
@@ -23,6 +28,17 @@ describe('home', () => {
     expect(within(mine).getAllByRole('link', { name: '<i>Broken</i> login' })[0]).toHaveAttribute('href', '/tickets/5')
     expect(within(mine).getByRole('link', { name: 'All 9 of my tickets' })).toHaveAttribute('href', '/tickets?assigned=me')
     expect(screen.queryByRole('button', { name: /punch|approve|reject/i })).not.toBeInTheDocument()
+  })
+
+  test('punches in from the first card, in one press', async () => {
+    const api = app({
+      'GET attendance/me/': [[200, mine]],
+      'POST attendance/punch/': [[200, { action: 'checked_in', message: 'Checked in at 10:02 am.', today: record }]],
+    })
+    open('/home')
+    await userEvent.click(await screen.findByRole('button', { name: 'Punch in' }))
+    await waitFor(() => expect(api.sent()).toContain('POST attendance/punch/'))
+    expect(await screen.findByText('Checked in at 10:02 am.')).toBeInTheDocument()
   })
 
   test('shows leave and the error pulse as plain text', async () => {

@@ -1,90 +1,25 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { usePunch, useMyAttendance, type AttendanceRecord, type MyAttendance } from '@/api/attendance'
+import { useMyAttendance, type AttendanceRecord, type MyAttendance } from '@/api/attendance'
 import { useSession, useCan } from '@/api/session'
 import { listQuery } from '@/api/tickets'
 import { AttendanceHeader, CorrectionFacts, RecordBadges } from '@/attendance/parts'
-import { CheckOutDialog } from '@/attendance/CheckOutDialog'
+import { Today } from '@/attendance/Today'
 import { AskDialog } from '@/attendance/CorrectionDialogs'
 import { RecordDialog } from '@/attendance/RecordDialog'
-import { officeTime, officeTimes, stateWord, weekdayList, weekdayOf } from '@/attendance/words'
+import { officeTime, stateWord, weekdayList, weekdayOf } from '@/attendance/words'
 import { DateBox } from '@/components/DateBox'
 import { LoadingRows } from '@/components/list'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { glass } from '@/components/ui/floating-shell'
-import { CalendarCheckIcon, ChevronLeftIcon, ClockIcon, EditIcon, LogInIcon, LogOutIcon, SendIcon } from '@/components/ui/icons'
-import { Input } from '@/components/ui/input'
-import { Field } from '@/components/ui/label'
-import { toast } from '@/components/ui/toast'
-import { formatDate, formatMinutes, formatTime, todayInIndia } from '@/lib/format'
+import { CalendarCheckIcon, ChevronLeftIcon, ClockIcon, EditIcon, SendIcon } from '@/components/ui/icons'
+import { formatDate, formatMinutes, todayInIndia } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { showError } from '@/tickets/notices'
 
 const STATE_TONE: Record<string, string> = {
   full: 'bg-success/15', part: 'bg-info/15', open: 'bg-info/15', stale: 'bg-destructive/15', leave: 'bg-primary/10', rest: 'bg-muted',
-}
-
-function Today({ data }: { data: MyAttendance }) {
-  const punch = usePunch()
-  const [notes, setNotes] = useState('')
-  const today = data.today
-  const inNow = !!today?.check_in
-  const over = !!today?.check_out
-  /** The check-out box: asking, or showing the day the server saved. */
-  const [leaving, setLeaving] = useState<{ done: AttendanceRecord | null } | null>(null)
-  const send = () => {
-    if (punch.isPending) return
-    punch.mutate(notes.trim(), {
-      // The server says what happened, including when nothing did.
-      onSuccess: (done) => {
-        const happened = done.action === 'checked_in' || done.action === 'checked_out'
-        if (happened) {
-          toast.success(done.message)
-          setNotes('')
-        } else toast.info(done.message)
-        // Only a real check-out gets the receipt; anything else closes the box.
-        setLeaving((box) => (box && done.action === 'checked_out' ? { done: done.today } : null))
-      },
-      onError: (error) => {
-        setLeaving(null)
-        showError(error)
-      },
-    })
-  }
-  return (
-    <section aria-label="Today" className={cn(glass, 'grid gap-3 p-4')}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h2 className="text-sm font-semibold">Today</h2>
-          <p className="text-2xl font-semibold">{formatMinutes(today?.worked_minutes ?? 0)}</p>
-          <p className="text-sm text-muted-foreground">
-            {today?.check_in ? officeTimes(today.date, today.check_in, today.check_out) : data.is_off_today ? 'Weekly off' : 'Not punched in'}
-          </p>
-          {data.day_ends_at && !today?.check_out && <p className="text-sm text-muted-foreground">Full day at {formatTime(data.day_ends_at)}</p>}
-        </div>
-        {today && <div className="flex flex-wrap gap-1"><RecordBadges record={today} /></div>}
-      </div>
-      {over && data.can_punch && <p className="text-sm font-medium text-success">You are done for today.</p>}
-      {data.can_punch && !over && (
-        <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => {
-          e.preventDefault()
-          // Checking in is one press. Checking out asks first.
-          if (inNow) setLeaving({ done: null })
-          else send()
-        }}>
-          <div className="min-w-48 flex-1">
-            <Field label="Note (optional)"><Input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={255} autoComplete="off" className="bg-card pointer-coarse:h-11" /></Field>
-          </div>
-          <Button type="submit" loading={punch.isPending} disabled={punch.isPending} className="pointer-coarse:h-11">
-            {inNow ? <><LogOutIcon /> Check out</> : <><LogInIcon /> Check in</>}
-          </Button>
-        </form>
-      )}
-      {leaving && <CheckOutDialog data={data} done={leaving.done} busy={punch.isPending} onConfirm={send} onClose={() => setLeaving(null)} />}
-    </section>
-  )
 }
 
 function Week({ data }: { data: MyAttendance }) {

@@ -1,3 +1,4 @@
+import { useMyAttendance } from '@/api/attendance'
 import { useHome } from '@/api/home'
 import { useMeta } from '@/api/tickets'
 import { Alert } from '@/components/ui/alert'
@@ -6,6 +7,7 @@ import { ErrorState } from '@/components/ui/error-state'
 import { RefreshIcon } from '@/components/ui/icons'
 import { glass } from '@/components/ui/floating-shell'
 import { SkeletonText } from '@/components/ui/skeleton'
+import { Today } from '@/attendance/Today'
 import { Hero } from '@/home/Hero'
 import { Activity, Approvals, TeamToday, Totals } from '@/home/Company'
 import { Leave, MyTickets, Pulse, Week } from '@/home/Mine'
@@ -18,11 +20,16 @@ export function Home() {
   const meta = useMeta().data
   const data = home.data
   const admin = data?.admin
+  const mine = useMyAttendance('').data
   return (
     <div className="grid grid-cols-1 gap-4">
       <Hero data={data} />
       {data?.dsr_nudge && <Alert variant="warning">You have nothing on your DSR for today.</Alert>}
-      {data && <Stats data={data} />}
+      {data && (
+        <Stats data={data}>
+          <li className="col-span-2 min-w-0 xl:col-span-1"><Today data={mine} home={data} /></li>
+        </Stats>
+      )}
       {/* One grid, so cards in a row are the same height and no row has a hole. */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
         {data ? (

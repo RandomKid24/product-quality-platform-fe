@@ -2,6 +2,16 @@
 
 Changes to the new web app. One version for each day: something new raises the middle number, only fixes raise the last.
 
+## [1.4.0] - 2026-12-01
+
+### New
+- Punch in and out right on Home. The first card looks like a time-clock slip: your IN and OUT times, hours worked today, your DSR hours and the time now.
+- A green DONE stamp lands when you punch out.
+
+### Better
+- The Attendance page uses the same slip.
+- The note for a punch is behind a small Note button.
+
 ## [1.3.0] - 2026-11-30
 
 ### New

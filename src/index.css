@@ -270,3 +270,6 @@ input:autofill:focus-visible, textarea:autofill:focus-visible, select:autofill:f
   @page { size: A4; margin: 14mm; }
   html, body { background: white !important; }
 }
+
+/* The Done mark on the Today slip lands like a stamp. */
+@keyframes stamp { from { opacity: 0; transform: rotate(-6deg) scale(1.8); } to { opacity: 1; transform: rotate(-6deg) scale(1); } }

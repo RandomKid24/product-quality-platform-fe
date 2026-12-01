@@ -83,8 +83,7 @@ Check every screen at 360, 768, 1440 and 1920px, in light and dark, and with the
 In reading order:
 
 1. Greeting banner with the main actions.
-2. Four figures (`stat-card`): worked today, DSR today, my open tickets, errors this week. Each
-   opens the page behind it. Two across on a phone, four on a wide screen.
+2. The Today card (check in or out, hours, DSR, the shift on the real clock; `src/attendance/Today.tsx`) with two figures (`stat-card`): my open tickets, errors this week. Punch stays at the top: the user's choice, for speed.
 3. One grid for all the cards: one column on a phone, two from 1024px, three from 1280px.
    Row 1: my tickets, to-dos, error pulse. Row 2: the week (two wide), leave.
    Row 3 (owners and admins): company totals across. Row 4: approvals, team, activity.
