@@ -12,6 +12,7 @@ Changes to the new web app. One version for each day: something new raises the m
 - The Daily status report starts with how much you logged and the form to add work. Your logged entries are below it.
 
 ### Fixed
+- Long error titles on Home stay inside their box, and widgets are only as tall as their content instead of stretching to the tallest one in the row.
 - Who is online can use a separate socket address on the live site (see `LIVE_FEATURES.md`).
 
 ## [1.7.1] - 2026-12-02

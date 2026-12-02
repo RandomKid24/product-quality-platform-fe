@@ -87,7 +87,7 @@ export function Home() {
       {shown.length === 0 && !home.isPending ? (
         <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Nothing is showing. Use Customize to add widgets back.</p>
       ) : (
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-6" aria-label="Home widgets">
+        <ul className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-6" aria-label="Home widgets">
           {shown.map((id, i) => (
             <li key={id} className="min-w-0 md:col-span-(--md) xl:col-span-(--xl)" style={{ '--md': medium[i], '--xl': large[i] } as CSSProperties}>
               {editing ? (
