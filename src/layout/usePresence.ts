@@ -58,7 +58,7 @@ export function usePresence(company: number | undefined): Presence {
     }
 
     const connect = () => {
-      socket = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/presence/`)
+      socket = new WebSocket(`${import.meta.env.VITE_WS_ORIGIN || `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`}/ws/presence/`)
       socket.onopen = () => {
         tries = 0
         lastSent = ''

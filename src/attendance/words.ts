@@ -4,7 +4,8 @@ import { formatDate, formatTime, toIndiaInput } from '@/lib/format'
 export const officeTime = (day: string, iso: string) =>
   toIndiaInput(iso).slice(0, 10) === day ? formatTime(iso) : `${formatTime(iso)} on ${formatDate(iso)}`
 
-export function officeTimes(day: string, checkIn: string | null, checkOut: string | null) {
+export function officeTimes(day: string, checkIn: string | null, checkOut: string | null, clearCheckOut = false) {
+  if (clearCheckOut) return 'remove the check-out (still working)'
   if (!checkIn && !checkOut) return 'no punch'
   return `in ${checkIn ? officeTime(day, checkIn) : 'not set'}, out ${checkOut ? officeTime(day, checkOut) : 'not set'}`
 }

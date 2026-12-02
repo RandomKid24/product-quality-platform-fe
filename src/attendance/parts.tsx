@@ -45,7 +45,7 @@ export function CorrectionFacts({ item, who }: { item: Correction; who?: boolean
         <p className="text-sm font-medium">{who && `${item.user.name} · `}{formatDate(item.date)}</p>
         <Badge variant={TONE[item.status] ?? 'outline'}>{labelOf(meta?.correction_statuses, item.status)}</Badge>
       </div>
-      <p className="text-sm">Asked: {officeTimes(item.date, item.requested_check_in, item.requested_check_out)}</p>
+      <p className="text-sm">Asked: {officeTimes(item.date, item.requested_check_in, item.requested_check_out, item.clear_check_out)}</p>
       <p className="text-xs text-muted-foreground">Before: {officeTimes(item.date, item.original_check_in, item.original_check_out)}</p>
       <p className="text-sm whitespace-pre-wrap text-muted-foreground [overflow-wrap:anywhere]">{item.reason}</p>
       {item.decided_by && <p className="text-xs text-muted-foreground">Decided by {item.decided_by.name}{item.decided_at && ` on ${formatDate(item.decided_at)}`}</p>}

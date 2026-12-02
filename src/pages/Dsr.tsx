@@ -79,16 +79,29 @@ function Day({ sheet, who, query, busy }: { sheet: Sheet; who: Who; query: strin
     <div aria-busy={busy} className={cn('grid gap-3 transition-opacity', busy && 'opacity-60')}>
       {sheet.today_work && <Today work={sheet.today_work} />}
       {!sheet.can_edit && sheet.locked_reason && <Alert>{sheet.locked_reason}</Alert>}
+      {sheet.can_edit && (
+        <>
+          <Suggestions query={query} who={target} today={today} />
+          <section aria-labelledby="add-entry" className={cn(glass, 'grid gap-3 p-4')}>
+            <h2 id="add-entry" className="text-base font-semibold">What did you work on?</h2>
+            <EntryForm key={`${sheet.person.id}-${sheet.date}`} defaults={BLANK} clear submit={<><PlusIcon /> Add entry</>}
+              onSave={async (values) => {
+                await add.mutateAsync({ ...inputOf(values), ...target })
+                toast.success('Entry added')
+              }} />
+          </section>
+        </>
+      )}
       <section aria-labelledby="entries" className={cn(glass, 'overflow-hidden')}>
         <div className="flex flex-wrap items-baseline justify-between gap-2 p-4 pb-0">
-          <h2 id="entries" className="text-base font-semibold">Entries</h2>
+          <h2 id="entries" className="text-base font-semibold">Logged entries</h2>
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-sm text-muted-foreground tabular-nums">Total {sheet.total_hours} h</p>
             <CopySummary text={sheet.summary_text} />
           </div>
         </div>
         {sheet.entries.length === 0 ? (
-          <EmptyState icon={<ClipboardListIcon />} title="Nothing logged" description={sheet.can_edit ? 'Add what you worked on below.' : 'There are no entries for this day.'} />
+          <EmptyState icon={<ClipboardListIcon />} title="Nothing logged" description={sheet.can_edit ? 'Use the form above to add what you worked on.' : 'There are no entries for this day.'} />
         ) : (
           <EntryList entries={sheet.entries} actions={(e) => e.can_edit && (
             <div className="flex w-full justify-end gap-2 sm:w-auto">
@@ -98,19 +111,6 @@ function Day({ sheet, who, query, busy }: { sheet: Sheet; who: Who; query: strin
           )} />
         )}
       </section>
-      {sheet.can_edit && (
-        <>
-          <Suggestions query={query} who={target} today={today} />
-          <section aria-labelledby="add-entry" className={cn(glass, 'grid gap-3 p-4')}>
-            <h2 id="add-entry" className="text-base font-semibold">Add an entry</h2>
-            <EntryForm key={`${sheet.person.id}-${sheet.date}`} defaults={BLANK} clear submit={<><PlusIcon /> Add entry</>}
-              onSave={async (values) => {
-                await add.mutateAsync({ ...inputOf(values), ...target })
-                toast.success('Entry added')
-              }} />
-          </section>
-        </>
-      )}
       {editing && <EditDialog entry={editing} onClose={() => setEditing(null)} />}
       <AlertDialog
         open={!!deleting}

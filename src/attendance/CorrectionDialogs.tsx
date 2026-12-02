@@ -26,7 +26,9 @@ const schema = z.object({
 type Values = z.infer<typeof schema>
 
 /** Asks for new times on one of your days. The server decides what is allowed and says why not. */
-export function AskDialog({ date, reason = '', onClose }: { date: string; reason?: string; onClose: () => void }) {
+export function AskDialog({ date, reason = '', canCancelOut = false, onClose }: { date: string; reason?: string; canCancelOut?: boolean; onClose: () => void }) {
+  // Two cases after a check-out by mistake: still working (the check-out is removed), or the real time (set it).
+  const [still, setStill] = useState(canCancelOut)
   const ask = useAskCorrection()
   const [problem, setProblem] = useState<string | null>(null)
   const { register, control, handleSubmit, setError, setValue, formState: { errors, isSubmitting } } = useForm<Values>({
@@ -36,7 +38,7 @@ export function AskDialog({ date, reason = '', onClose }: { date: string; reason
   const send = handleSubmit(async (values) => {
     setProblem(null)
     try {
-      await ask.mutateAsync(values)
+      await ask.mutateAsync(still ? { ...values, check_in: '', check_out: '', out_next_day: false, clear_check_out: true } : values)
       toast.success('Correction requested')
       onClose()
     } catch (error) {
@@ -47,11 +49,18 @@ export function AskDialog({ date, reason = '', onClose }: { date: string; reason
     <Modal title="Ask for a correction" description="Fill in only the times that are wrong. Nothing changes until an owner or admin approves." onClose={onClose}>
       <form noValidate onSubmit={send} className="grid gap-3">
         <Field label="Day" error={errors.date?.message}><DateField control={control} name="date" /></Field>
-        <div className="grid items-start gap-3 sm:grid-cols-2">
+        {canCancelOut && (
+          <div role="group" aria-label="What happened" className="grid gap-2 sm:grid-cols-2">
+            <Button type="button" variant={still ? 'primary' : 'outline'} aria-pressed={still} className="h-auto whitespace-normal py-2" onClick={() => setStill(true)}>I am still working</Button>
+            <Button type="button" variant={still ? 'outline' : 'primary'} aria-pressed={!still} className="h-auto whitespace-normal py-2" onClick={() => setStill(false)}>I left, set the real time</Button>
+          </div>
+        )}
+        {still && canCancelOut && <p className="text-sm text-muted-foreground">Your check-out is removed once approved, and your hours are counted again when you check out for real.</p>}
+        {!(still && canCancelOut) && <div className="grid items-start gap-3 sm:grid-cols-2">
           <TimeField control={control} name="check_in" label="Check-in" error={errors.check_in?.message} start="09:00" />
           <TimeField control={control} name="check_out" label="Check-out" error={errors.check_out?.message} start="18:00" />
-        </div>
-        <CheckRow label="Check-out was after midnight, on the next day" checked={nextDay} onChange={(on) => setValue('out_next_day', on)} />
+        </div>}
+        {!(still && canCancelOut) && <CheckRow label="Check-out was after midnight, on the next day" checked={nextDay} onChange={(on) => setValue('out_next_day', on)} />}
         <Field label="Reason" error={errors.reason?.message}><Textarea {...register('reason')} rows={2} /></Field>
         {problem && <Alert variant="danger">{problem}</Alert>}
         <Button type="submit" loading={isSubmitting} className="justify-self-start"><SendIcon /> Send request</Button>
@@ -67,7 +76,7 @@ export function DecideDialog({ item, verdict, onClose }: { item: Correction; ver
   const approving = verdict === 'approve'
   return (
     <Modal title={approving ? 'Approve correction' : 'Reject correction'} onClose={onClose}
-      description={`${item.user.name}, ${formatDate(item.date)}: ${officeTimes(item.date, item.requested_check_in, item.requested_check_out)}`}>
+      description={`${item.user.name}, ${formatDate(item.date)}: ${officeTimes(item.date, item.requested_check_in, item.requested_check_out, item.clear_check_out)}`}>
       <form className="grid gap-3" onSubmit={(e) => {
         e.preventDefault()
         setProblem(null)

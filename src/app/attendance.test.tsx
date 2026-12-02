@@ -63,7 +63,9 @@ describe('my attendance', () => {
     expect(screen.queryByRole('button', { name: 'Punch in' })).not.toBeInTheDocument()
     await userEvent.click(await screen.findByRole('button', { name: /Checked out by mistake/ }))
     const box = await screen.findByRole('dialog')
-    expect(within(box).getByLabelText('Reason')).toHaveValue('I checked out by mistake. My real check-out time is: ')
+    expect(within(box).getByLabelText('Reason')).toHaveValue('I checked out by mistake.')
+    expect(within(box).getByRole('button', { name: 'I am still working' })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(box).queryByRole('button', { name: 'Add check-out time' })).not.toBeInTheDocument()
   })
 
   test('a punch that changed nothing still says why', async () => {

@@ -2,6 +2,18 @@
 
 Changes to the new web app. One version for each day: something new raises the middle number, only fixes raise the last.
 
+## [1.8.0] - 2026-12-02
+
+### New
+- After a check-out by mistake you choose: "I am still working" (your check-out is removed once approved) or "I left, set the real time".
+
+### Better
+- Home widgets fill the space: remove or move one and the others stretch so no gaps are left.
+- The Daily status report starts with how much you logged and the form to add work. Your logged entries are below it.
+
+### Fixed
+- Who is online can use a separate socket address on the live site (see `LIVE_FEATURES.md`).
+
 ## [1.7.1] - 2026-12-02
 
 ### Better

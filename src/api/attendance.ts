@@ -30,6 +30,7 @@ export interface Correction {
   date: string
   requested_check_in: string | null
   requested_check_out: string | null
+  clear_check_out: boolean
   original_check_in: string | null
   original_check_out: string | null
   reason: string
@@ -94,7 +95,7 @@ export interface GridDay {
 }
 export interface MonthGrid extends DayCounts { month: string; person: Named; days: GridDay[] }
 export interface CorrectionList { can_review: boolean; max_age_days: number; mine: Correction[]; pending: Correction[]; decided: Correction[] }
-export interface CorrectionInput { date: string; check_in: string; check_out: string; out_next_day: boolean; reason: string }
+export interface CorrectionInput { date: string; check_in: string; check_out: string; out_next_day: boolean; clear_check_out?: boolean; reason: string }
 /** Times are "YYYY-MM-DDTHH:MM" office time. On a change, a blank time clears it. */
 export interface RecordInput { check_in?: string; check_out?: string; notes?: string }
 

@@ -81,7 +81,7 @@ export function Today({ data, home }: { data?: MyAttendance; home?: HomeData }) 
         <Input aria-label="Note (optional)" placeholder="Note (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={255} autoComplete="off" autoFocus className="col-span-2 m-3 mt-0 w-auto bg-card pointer-coarse:h-11"
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); press() } }} />
       )}
-      {fixing && day && <AskDialog date={day} reason="I checked out by mistake. My real check-out time is: " onClose={() => setFixing(false)} />}
+      {fixing && day && <AskDialog date={day} canCancelOut reason="I checked out by mistake." onClose={() => setFixing(false)} />}
       {data && leaving && <CheckOutDialog data={data} done={leaving.done} busy={punch.isPending} onConfirm={send} onClose={() => setLeaving(null)} />}
     </section>
   )

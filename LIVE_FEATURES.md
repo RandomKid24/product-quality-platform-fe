@@ -101,3 +101,9 @@ For the live connection:
 - Instant notifications: automated tests only.
 - Web push: not tested. It was off on the local backend (no key).
 - Live server: not checked.
+
+## Who is online on Vercel (2026-12-02)
+
+Locally it works: the socket reaches Django through the Vite proxy (`/ws/presence/`). On Vercel it cannot: rewrites in `vercel.json` do not carry WebSockets, so `/ws/presence/` there returns the app page.
+
+Fix, outside this repo: serve the socket from the Django host and set `VITE_WS_ORIGIN=wss://<django host>` for the Vercel build. The session cookie must reach that host (a shared parent domain, or the cookie set for it), and its host must be in `DJANGO_ALLOWED_HOSTS` (the socket checks the page's Origin against it). Without `VITE_WS_ORIGIN` the app keeps using its own address. There is still no polling.
