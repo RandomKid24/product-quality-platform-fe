@@ -68,17 +68,6 @@ describe('DSR day sheet', () => {
     await waitFor(() => expect(s.sent()).toContain('DELETE dsr/41/'))
   })
 
-  test('adds a suggested ticket, and keeps the person and day', async () => {
-    const s = app({ 'POST dsr/suggestions/add/': [[201, entry]] })
-    const user = userEvent.setup()
-    open('/dsr?date=2026-11-20&user_id=2')
-    await user.click(await screen.findByRole('button', { name: 'Add AUM-020' }))
-    await waitFor(() => expect(s.sent()).toContain('POST dsr/suggestions/add/'))
-    expect(s.bodyOf('POST dsr/suggestions/add/')).toEqual({ user_id: 2, date: '2026-11-20', ticket_id: 7, hours: '2.00' })
-    expect(s.sent()).toContain('GET dsr/suggestions/?date=2026-11-20&user_id=2')
-    expect(screen.queryByRole('button', { name: 'Add all' })).not.toBeInTheDocument() // not today
-  })
-
   test('a locked day says why and offers no form, and no team list without one', async () => {
     const s = app({ 'GET dsr/': [[200, lockedSheet]] })
     open('/dsr?date=2026-11-20')

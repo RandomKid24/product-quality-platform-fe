@@ -20,7 +20,6 @@ import { CopySummary } from '@/dsr/CopySummary'
 import { EntryForm } from '@/dsr/EntryForm'
 import { EntryList } from '@/dsr/EntryList'
 import { DSR_LINKS } from '@/dsr/links'
-import { Suggestions } from '@/dsr/Suggestions'
 import { BLANK, inputOf, valuesOf } from '@/dsr/values'
 import { Meter } from '@/home/parts'
 import { addDays, formatDate, todayInIndia } from '@/lib/format'
@@ -68,20 +67,16 @@ function Today({ work }: { work: NonNullable<Sheet['today_work']> }) {
   )
 }
 
-function Day({ sheet, who, query, busy }: { sheet: Sheet; who: Who; query: string; busy: boolean }) {
+function Day({ sheet, who, busy }: { sheet: Sheet; who: Who; busy: boolean }) {
   const add = useAddEntry()
   const remove = useDeleteEntry()
   const [editing, setEditing] = useState<Entry | null>(null)
   const [deleting, setDeleting] = useState<Entry | null>(null)
-  const today = sheet.date === todayInIndia()
   const target: Who = { ...(who.user_id ? { user_id: who.user_id } : {}), date: sheet.date }
   return (
     <div aria-busy={busy} className={cn('grid gap-3 transition-opacity', busy && 'opacity-60')}>
-      {sheet.today_work && <Today work={sheet.today_work} />}
-      {!sheet.can_edit && sheet.locked_reason && <Alert>{sheet.locked_reason}</Alert>}
       {sheet.can_edit && (
         <>
-          <Suggestions query={query} who={target} today={today} />
           <section aria-labelledby="add-entry" className={cn(glass, 'grid gap-3 p-4')}>
             <h2 id="add-entry" className="text-base font-semibold">What did you work on?</h2>
             <EntryForm key={`${sheet.person.id}-${sheet.date}`} defaults={BLANK} clear submit={<><PlusIcon /> Add entry</>}
@@ -92,6 +87,8 @@ function Day({ sheet, who, query, busy }: { sheet: Sheet; who: Who; query: strin
           </section>
         </>
       )}
+      {sheet.today_work && <Today work={sheet.today_work} />}
+      {!sheet.can_edit && sheet.locked_reason && <Alert>{sheet.locked_reason}</Alert>}
       <section aria-labelledby="entries" className={cn(glass, 'overflow-hidden')}>
         <div className="flex flex-wrap items-baseline justify-between gap-2 p-4 pb-0">
           <h2 id="entries" className="text-base font-semibold">Logged entries</h2>
@@ -160,7 +157,7 @@ export function Dsr() {
         <div className={cn(glass, 'overflow-hidden')}><LoadingRows label="Loading entries" /></div>
       ) : (
         <>
-          <Day sheet={data} who={{ user_id: userId }} query={query} busy={sheet.isPlaceholderData} />
+          <Day sheet={data} who={{ user_id: userId }} busy={sheet.isPlaceholderData} />
           {data.team.length > 0 && (
             <section aria-labelledby="team-day" className={cn(glass, 'mt-3 overflow-hidden')}>
               <h2 id="team-day" className="p-4 pb-0 text-base font-semibold">Team on {formatDate(data.date)}</h2>

@@ -3,12 +3,13 @@ import { Link } from 'react-router'
 import type { PresenceUser } from '@/api/system'
 import { Avatar, AvatarGroup } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
-import { UsersIcon } from '@/components/ui/icons'
+import { Button } from '@/components/ui/button'
+import { RefreshIcon, UsersIcon, WifiOffIcon } from '@/components/ui/icons'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { formatTime } from '@/lib/format'
 import type { Presence } from './usePresence'
 
-const MODE = { connecting: 'Connecting', live: 'Live', reconnecting: 'Reconnecting', offline: 'Offline' }
+const MODE = { connecting: 'Connecting', live: 'Live', reconnecting: 'Paused', offline: 'Offline' }
 
 function People({ title, people, me, close }: { title: string; people: PresenceUser[]; me: number; close: () => void }) {
   if (people.length === 0) return null
@@ -60,11 +61,19 @@ export function Online({ presence: { users, mode }, me }: { presence: Presence; 
         </div>
         <People title="Online" people={online} me={me} close={close} />
         <People title="Away" people={users.filter((u) => u.status !== 'online')} me={me} close={close} />
-        {users.length === 0 && (
-          <p className="px-4 py-3 text-sm text-muted-foreground">
-            {mode === 'offline' ? 'Sign in again to see who is online.' : mode === 'connecting' ? 'Connecting…' : mode === 'reconnecting' ? 'The live connection dropped. Trying again.' : 'Nobody is online right now.'}
-          </p>
-        )}
+        {users.length === 0 && (mode === 'live' ? (
+          <p className="px-4 py-3 text-sm text-muted-foreground">Nobody else is on right now.</p>
+        ) : mode === 'connecting' ? (
+          <p className="px-4 py-3 text-sm text-muted-foreground">Connecting…</p>
+        ) : (
+          <div className="grid justify-items-start gap-3 px-4 py-4">
+            <div className="flex items-start gap-3">
+              <span aria-hidden className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"><WifiOffIcon className="size-4" /></span>
+              <p className="text-sm"><span className="font-medium">{mode === 'offline' ? 'Signed out of live updates' : 'Live updates are paused'}</span><br /><span className="text-muted-foreground">{mode === 'offline' ? 'Sign in again to see who is online.' : 'The app keeps trying. You can also reload the page.'}</span></p>
+            </div>
+            <Button variant="outline" size="sm" className="bg-card" onClick={() => window.location.reload()}><RefreshIcon /> Reload</Button>
+          </div>
+        ))}
       </PopoverContent>
     </Popover>
   )
