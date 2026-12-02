@@ -1,8 +1,9 @@
 import { Link } from 'react-router'
 import type { AdminHome, TeamPerson } from '@/api/home'
+import { Button } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/avatar'
 import { DonutChart } from '@/components/ui/charts'
-import { BugIcon, BuildingIcon, HistoryIcon, TicketIcon, UserCheckIcon, UsersIcon } from '@/components/ui/icons'
+import { BugIcon, BuildingIcon, CalendarIcon, CheckIcon, ClockIcon, HistoryIcon, TicketIcon, UserCheckIcon, UsersIcon } from '@/components/ui/icons'
 import { formatDate, formatDateTime, formatMinutes, formatTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Card, Quiet } from './parts'
@@ -12,12 +13,19 @@ export function Totals({ admin, className }: { admin: AdminHome; className?: str
   const tile = 'grid gap-1 rounded-lg border bg-muted/60 p-3'
   const label = 'flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:shrink-0'
   const figure = 'text-2xl font-semibold'
+  const c = admin.team_today.counts
   return (
     <Card className={className} id="company" title="Company" icon={<BuildingIcon />}>
       <div className="grid grid-cols-3 gap-2">
         <Link to="/errors" className={cn(tile, 'hover:bg-accent')}><span className={label}><BugIcon />Open errors</span><span className={figure}>{admin.open_errors}</span></Link>
         <Link to="/tickets" className={cn(tile, 'hover:bg-accent')}><span className={label}><TicketIcon />Open tickets</span><span className={figure}>{admin.open_tickets}</span></Link>
-        <p className={tile}><span className={label}><UserCheckIcon />To approve</span><span className={figure}>{admin.approvals.count}</span></p>
+        <Link to="/leave/approvals" className={cn(tile, 'hover:bg-accent')}><span className={label}><UserCheckIcon />To approve</span><span className={figure}>{admin.approvals.count}</span></Link>
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <Link to="/attendance/team" className={cn(tile, 'hover:bg-accent')}><span className={label}><UsersIcon />In today</span><span className={figure}>{c.working + c.done}</span></Link>
+        <Link to="/attendance/team" className={cn(tile, 'hover:bg-accent')}><span className={label}><UsersIcon />Late</span><span className={cn(figure, c.late > 0 && 'text-destructive')}>{c.late}</span></Link>
+        <Link to="/leave/calendar" className={cn(tile, 'hover:bg-accent')}><span className={label}><UsersIcon />On leave</span><span className={figure}>{c.leave}</span></Link>
+        <Link to="/attendance/team" className={cn(tile, 'hover:bg-accent')}><span className={label}><UsersIcon />Not in yet</span><span className={figure}>{c.not_in}</span></Link>
       </div>
     </Card>
   )
@@ -26,7 +34,15 @@ export function Totals({ admin, className }: { admin: AdminHome; className?: str
 export function Approvals({ approvals }: { approvals: AdminHome['approvals'] }) {
   return (
     <Card id="approvals" title="Approvals" icon={<UserCheckIcon />}>
-      {approvals.items.length === 0 ? <Quiet>All clear.</Quiet> : (
+      {approvals.items.length === 0 ? (
+        <div className="grid gap-2">
+          <p className="flex items-center gap-2 text-sm font-medium"><CheckIcon className="size-4 text-success" /> Nothing waiting for you</p>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline" size="sm" className="bg-card"><Link to="/leave/approvals"><CalendarIcon /> Leave requests</Link></Button>
+            <Button asChild variant="outline" size="sm" className="bg-card"><Link to="/attendance/corrections"><ClockIcon /> Attendance fixes</Link></Button>
+          </div>
+        </div>
+      ) : (
         <>
           <ul className="divide-y rounded-lg border bg-card px-3">
             {approvals.items.map((a) => (
@@ -38,7 +54,7 @@ export function Approvals({ approvals }: { approvals: AdminHome['approvals'] }) 
               </li>
             ))}
           </ul>
-          <Quiet>{approvals.count} waiting.{approvals.count > approvals.items.length && ` Showing ${approvals.items.length}.`}</Quiet>
+          <Quiet>{approvals.items.filter((a) => a.kind === 'leave').length} leave, {approvals.items.filter((a) => a.kind === 'correction').length} attendance fixes. {approvals.count} waiting.{approvals.count > approvals.items.length && ` Showing ${approvals.items.length}.`}</Quiet>
         </>
       )}
     </Card>

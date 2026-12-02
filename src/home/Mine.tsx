@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Sparkline } from '@/components/ui/charts'
 import { ProgressRing } from '@/components/ui/progress-ring'
 import { EmptyState } from '@/components/ui/empty-state'
-import { BarChartIcon, BugIcon, CalendarDaysIcon, CheckIcon, ClipboardIcon, TicketIcon } from '@/components/ui/icons'
+import { BarChartIcon, BugIcon, CalendarDaysIcon, CheckIcon, ClipboardIcon, ClockIcon, TicketIcon } from '@/components/ui/icons'
 import { formatDate, formatMinutes } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Priority, StatusBadge } from '@/tickets/badges'
@@ -127,6 +127,12 @@ export function Dsr({ data, className }: { data: HomeData; className?: string })
         </ProgressRing>
         <p className="grid gap-0.5 text-sm"><span className="text-xl font-semibold tabular-nums">{d.logged}</span><span className="text-muted-foreground">of {d.basis}</span></p>
       </div>
+      {d.percent <= 0 && (
+        <div className="grid gap-2 rounded-lg border border-dashed p-3">
+          <p className="flex items-center gap-2 text-sm font-medium"><ClockIcon className="size-4 text-muted-foreground" /> Not submitted yet</p>
+          <Button asChild size="sm" className="justify-self-start"><Link to="/dsr"><ClipboardIcon /> Write today's DSR</Link></Button>
+        </div>
+      )}
     </Card>
   )
 }

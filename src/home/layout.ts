@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 
 /** Every Home widget, in the order a new person sees them. */
-export const WIDGETS = ['today', 'tickets', 'errors', 'my-tickets', 'approvals', 'todos', 'dsr', 'week', 'leave', 'company', 'team', 'activity', 'pulse'] as const
+export const WIDGETS = ['today', 'tickets', 'errors', 'my-tickets', 'team', 'approvals', 'todos', 'dsr', 'week', 'leave', 'company', 'activity', 'pulse'] as const
 export type WidgetId = (typeof WIDGETS)[number]
 
 interface Saved { order: WidgetId[]; hidden: WidgetId[] }
