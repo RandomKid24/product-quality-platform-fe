@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { glass } from '@/components/ui/floating-shell'
+import { PageHeader } from '@/components/ui/app-shell'
 import { MailIcon, SaveIcon, SendIcon, TrashIcon } from '@/components/ui/icons'
 import { Input } from '@/components/ui/input'
 import { KpiStrip } from '@/components/ui/kpi-strip'
@@ -89,7 +90,7 @@ function Current({ data }: { data: Settings }) {
     remove.mutate(undefined, { onSuccess: () => toast.success('Saved email settings removed.'), onError: showError })
   }
   return (
-    <section aria-labelledby="current" className={cn(glass, 'grid gap-3 p-4')}>
+    <section aria-labelledby="current" className={cn(glass, 'grid gap-3 p-4 nav:p-5')}>
       <div className="flex flex-wrap items-center gap-2">
         <h2 id="current" className="text-base font-semibold">Sending now</h2>
         <Badge variant={data.active ? 'success' : 'danger'}>{data.active ? (data.active.source === 'ui' ? 'Saved here' : 'From server settings') : 'Not set up'}</Badge>
@@ -161,21 +162,22 @@ export function EmailSettings() {
   const settings = useEmailSettings()
   const data = settings.data
   return (
-    <div className="grid max-w-3xlgap-3">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Email settings</h1>
-        <p className="text-sm text-muted-foreground">How the whole system sends email, for every company.</p>
-      </div>
+    <div>
+      <PageHeader title="Email settings" description="How the whole system sends email, for every company." className="mb-4" />
       {data ? (
-        <>
-          <Current data={data} />
-          <section aria-labelledby="edit" className={cn(glass, 'grid gap-3 p-4')}>
-            <h2 id="edit" className="text-base font-semibold">Settings</h2>
-            {/* A new form when what is saved changes, such as after removing it. */}
-            <SettingsForm key={data.updated_at ?? 'none'} saved={data} />
-          </section>
-          <Sent data={data} />
-        </>
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
+          <div className="grid gap-4">
+            <Current data={data} />
+            <section aria-labelledby="edit" className={cn(glass, 'grid gap-4 p-4 nav:p-5')}>
+              <h2 id="edit" className="text-base font-semibold">Mailbox</h2>
+              {/* A new form when what is saved changes, such as after removing it. */}
+              <SettingsForm key={data.updated_at ?? 'none'} saved={data} />
+            </section>
+          </div>
+          <div className="grid gap-4">
+            <Sent data={data} />
+          </div>
+        </div>
       ) : settings.isError ? (
         <ErrorState title="Could not load email settings" description={settings.error.message}><Button onClick={() => void settings.refetch()}>Try again</Button></ErrorState>
       ) : (

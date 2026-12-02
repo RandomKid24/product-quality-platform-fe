@@ -32,14 +32,14 @@ export function AddTodo() {
     }
   })
 
+  const hide = '[&>label]:sr-only' // the box says what it is; the label stays for screen readers
   return (
-    // The layout follows the card's width: on Home it can be narrow on a wide screen.
-    <div className="@container">
-      <form onSubmit={(e) => void submit(e)} noValidate className="grid items-start gap-2 @[18rem]:grid-cols-2 @xl:grid-cols-[minmax(0,1fr)_8rem_10rem_auto]">
-        <Field label="New to-do" error={errors.text?.message} className="@[18rem]:col-span-full @xl:col-span-1">
-          <Input {...register('text')} maxLength={300} autoComplete="off" className="bg-card" />
-        </Field>
-        <Field label="Priority" error={errors.priority?.message}>
+    <form onSubmit={(e) => void submit(e)} noValidate className="grid gap-2">
+      <Field label="New to-do" error={errors.text?.message} className={hide}>
+        <Input {...register('text')} maxLength={300} autoComplete="off" placeholder="Add a to-do" className="bg-card" />
+      </Field>
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-2">
+        <Field label="Priority" error={errors.priority?.message} className={hide}>
           <Controller control={control} name="priority" render={({ field }) => (
             <Select value={field.value} onValueChange={field.onChange}>
               <SelectTrigger aria-label="Priority" className="bg-card"><SelectValue /></SelectTrigger>
@@ -47,14 +47,13 @@ export function AddTodo() {
             </Select>
           )} />
         </Field>
-        <Field label="Due" error={errors.due?.message}>
+        <Field label="Due" error={errors.due?.message} className={hide}>
           <DateField control={control} name="due" clearable />
         </Field>
-        {/* The top margin lines the button up with the boxes, below their labels. */}
-        <Button type="submit" className="h-(--control-h) @[18rem]:col-span-full @xl:col-span-1 @xl:mt-5" disabled={add.isPending} loading={add.isPending}>
+        <Button type="submit" className="h-(--control-h)" disabled={add.isPending} loading={add.isPending}>
           {!add.isPending && <PlusIcon />} Add
         </Button>
-      </form>
-    </div>
+      </div>
+    </form>
   )
 }

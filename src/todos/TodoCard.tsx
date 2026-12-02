@@ -38,7 +38,7 @@ export function TodoCard() {
           <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-primary-soft text-primary"><CheckSquareIcon className="size-4" /></span>To-dos
         </h2>
         <p aria-live="polite" className="text-sm text-muted-foreground">
-          {todos && todos.length > 0 && `${open} open, ${done} done. Only you can see these.`}
+          {todos && todos.length > 0 && `${open} open, ${done} done`}
         </p>
         {done > 0 && (
           <Button variant="ghost" size="sm" className="ml-auto pointer-coarse:h-11" loading={clear.isPending} onClick={() => setAsking(true)}>
@@ -56,7 +56,7 @@ export function TodoCard() {
       ) : todos.length === 0 ? (
         <EmptyState icon={<CheckSquareIcon />} title="No to-dos yet" description="Add the first thing you need to do. Only you can see this list." />
       ) : (
-        <ul tabIndex={0} aria-label="To-do list" className="max-h-80 divide-y overflow-y-auto">
+        <ul tabIndex={0} aria-label="To-do list" className="max-h-56 divide-y overflow-y-auto">
           {todos.map((todo) => <TodoRow key={todo.id} todo={todo} removed={() => heading.current?.focus()} />)}
         </ul>
       )}

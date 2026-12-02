@@ -46,6 +46,7 @@ import { PayRun, PayRuns } from '@/pages/PayRuns'
 import { PayPreview } from '@/pages/PayPreview'
 import { MyPayslips, PayslipPage } from '@/pages/Payslips'
 import { Holidays } from '@/pages/Holidays'
+import { Reminders } from '@/pages/Reminders'
 import { Salaries } from '@/pages/Salaries'
 import { Dsr } from '@/pages/Dsr'
 import { DsrLog } from '@/pages/DsrLog'
@@ -94,6 +95,7 @@ export const routes: RouteObject[] = [
                   { path: '/profile', element: <Profile /> },
                   { path: '/profile/sdk-guide', element: <SdkGuide /> },
                   { path: '/notifications', element: <Notifications /> },
+                  { path: '/reminders', element: <Reminders /> },
                   { path: '/attendance', element: <Attendance /> },
                   { path: '/attendance/corrections', element: <AttendanceCorrections /> },
                   {

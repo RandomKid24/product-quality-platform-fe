@@ -3,7 +3,7 @@ import type { Permissions } from '@/api/session'
 import { useLayoutEffect, type ReactNode } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { FloatingShell, type FloatingNavItem, type FloatingNavSection, type FloatingShellProps } from '@/components/ui/floating-shell'
-import { ReceiptIcon, BoxIcon, CalendarDaysIcon, ClipboardListIcon, BugIcon, CalculatorIcon, FileTextIcon, HeartPulseIcon, HomeIcon, MessageSquareIcon, WorkflowIcon, UsersIcon, UserIcon, ShieldCheckIcon, TicketIcon, ClockIcon, IndianRupeeIcon, ServerIcon, KanbanIcon, BarChartIcon, HistoryIcon, PhoneIcon, MailIcon, BellIcon, BriefcaseIcon, CalendarIcon, SettingsIcon, EditIcon, TableIcon, UserCheckIcon, ListChecksIcon, SlidersIcon, GlobeIcon, WalletIcon } from '@/components/ui/icons'
+import { AlarmClockIcon, ReceiptIcon, BoxIcon, CalendarDaysIcon, ClipboardListIcon, BugIcon, CalculatorIcon, FileTextIcon, HeartPulseIcon, HomeIcon, MessageSquareIcon, WorkflowIcon, UsersIcon, UserIcon, ShieldCheckIcon, TicketIcon, ClockIcon, IndianRupeeIcon, ServerIcon, KanbanIcon, BarChartIcon, HistoryIcon, PhoneIcon, MailIcon, BellIcon, BriefcaseIcon, CalendarIcon, SettingsIcon, EditIcon, TableIcon, UserCheckIcon, ListChecksIcon, SlidersIcon, GlobeIcon, WalletIcon } from '@/components/ui/icons'
 
 type Who = { permissions?: Permissions | null; platformAdmin?: boolean }
 /** Which link shows which of the server's counts. */
@@ -75,6 +75,7 @@ function menu({ permissions, platformAdmin }: Who): FloatingNavSection[] {
           item('/leave', 'Leave', <CalendarDaysIcon />),
           item('/leave/calendar', 'Calendar', <CalendarIcon />),
           item('/dsr', 'DSR', <ClipboardListIcon />),
+          item('/reminders', 'Reminders', <AlarmClockIcon />),
           item('/payroll/me', 'Payslips', <WalletIcon />),
         ],
       },

@@ -5,13 +5,16 @@ Changes to the new web app. One version for each day: something new raises the m
 ## [1.8.0] - 2026-12-02
 
 ### New
+- Reminders (in My work): repeat every day, weekday, week or month, for yourself or for teammates you pick. They arrive in notifications, and you can switch one off, edit it or leave one someone added you to.
 - After a check-out by mistake you choose: "I am still working" (your check-out is removed once approved) or "I left, set the real time".
 
 ### Better
+- The To-dos card is compact (one box, then priority, day and Add on one line) and no longer grows as you add to-dos, so the cards beside it stay put.
+- Email settings has its own header and a two-column layout: the mailbox on the left, sending numbers and recent mail on the right. A broken class name that squeezed the page is fixed.
 - The Daily status report starts with "What did you work on?". The "From your tickets" box is gone, so the page is just the form, how much you logged, and your entries.
 - Who is online says plainly when live updates are paused, with a Reload button.
-- Home keeps its original grid, and cards in the same row are now the same height so the edges line up. Things to check (My tickets, Approvals, To-dos) come before the DSR, Error pulse is last, and My tickets shows three. Press Reset in Customize to get the new order if you saved your own.
-- The Daily status report starts with how much you logged and the form to add work. Your logged entries are below it.
+- Home keeps its original grid, and cards in the same row are the same height so the edges line up.
+- The page old addresses show (served by the backend) is light, with a small browser window that strikes out the old address, types the new one and fades the new CRM in.
 
 ### Fixed
 - On Home, Approvals and Team today sit right under the top row (the new order applies even if you had saved your own; hidden widgets stay hidden), and Approvals is one slim line when nothing is waiting. Before, Team today and Approvals came before the DSR, and Error pulse is last. DSR says "Not submitted yet" with a button to write it, Approvals shows shortcuts when nothing waits, and Company adds who is in, late, on leave and not in yet.
