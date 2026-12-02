@@ -8,7 +8,7 @@ Changes to the new web app. One version for each day: something new raises the m
 - After a check-out by mistake you choose: "I am still working" (your check-out is removed once approved) or "I left, set the real time".
 
 ### Better
-- Home keeps its original grid. Things to check (My tickets, Approvals, To-dos) come before the DSR, Error pulse is last, and My tickets shows three. Press Reset in Customize to get the new order if you saved your own.
+- Home keeps its original grid, and cards in the same row are now the same height so the edges line up. Things to check (My tickets, Approvals, To-dos) come before the DSR, Error pulse is last, and My tickets shows three. Press Reset in Customize to get the new order if you saved your own.
 - The Daily status report starts with how much you logged and the form to add work. Your logged entries are below it.
 
 ### Fixed

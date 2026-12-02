@@ -87,7 +87,7 @@ export function Home() {
       ) : (
         <ul className="grid grid-flow-dense grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Home widgets">
           {shown.map((id, i) => (
-            <li key={id} className={cn('min-w-0', WIDE.includes(id) && 'md:col-span-2')}>
+            <li key={id} className={cn('min-w-0 [&>*]:h-full', WIDE.includes(id) && 'md:col-span-2')}>
               {editing ? (
                 <EditFrame label={LABEL[id]} first={i === 0} last={i === shown.length - 1}
                   onMove={(step) => layout.nudge(id, step, shown)} onRemove={() => layout.hide(id)}
