@@ -99,6 +99,15 @@ describe('entry pass', () => {
     expect(screen.getByLabelText('Password')).toHaveFocus()
   })
 
+  test('the pass can be grabbed and tilted', async () => {
+    server({ 'GET session/': [signedOut] })
+    open('/login')
+    const pass = await screen.findByTestId('pass')
+    await userEvent.pointer([{ keys: '[MouseLeft>]', target: pass, coords: { clientX: 0, clientY: 100 } }, { coords: { clientX: 80, clientY: 100 } }])
+    expect(pass.style.transform).toMatch(/rotate\(-?[1-9]/)
+    await userEvent.pointer({ keys: '[/MouseLeft]' })
+  })
+
   test('is stamped when refused, and the stamp resets on the next edit', async () => {
     server({ 'GET session/': [signedOut], 'POST session/login/': [[400, { code: 'invalid_credentials', message: 'Incorrect username or password.' }]] })
     open('/login')

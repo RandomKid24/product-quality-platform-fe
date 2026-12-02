@@ -2,6 +2,12 @@
 
 Changes to the new web app. One version for each day: something new raises the middle number, only fixes raise the last.
 
+## [1.7.0] - 2026-12-02
+
+### New
+- The entry pass on the sign-in page can be grabbed and swung. It hangs from its strap and swings back on its own.
+- After you check out, a "Checked out by mistake?" button opens a correction request for today with the reason filled in.
+
 ## [1.6.0] - 2026-12-02
 
 ### New

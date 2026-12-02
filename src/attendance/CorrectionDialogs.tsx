@@ -26,11 +26,11 @@ const schema = z.object({
 type Values = z.infer<typeof schema>
 
 /** Asks for new times on one of your days. The server decides what is allowed and says why not. */
-export function AskDialog({ date, onClose }: { date: string; onClose: () => void }) {
+export function AskDialog({ date, reason = '', onClose }: { date: string; reason?: string; onClose: () => void }) {
   const ask = useAskCorrection()
   const [problem, setProblem] = useState<string | null>(null)
   const { register, control, handleSubmit, setError, setValue, formState: { errors, isSubmitting } } = useForm<Values>({
-    resolver: zodResolver(schema), defaultValues: { date, check_in: '', check_out: '', out_next_day: false, reason: '' },
+    resolver: zodResolver(schema), defaultValues: { date, check_in: '', check_out: '', out_next_day: false, reason },
   })
   const nextDay = useWatch({ control, name: 'out_next_day' })
   const send = handleSubmit(async (values) => {

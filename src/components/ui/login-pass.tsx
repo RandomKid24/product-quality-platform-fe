@@ -51,11 +51,67 @@ function bars(seed: string) {
   });
 }
 
+/**
+ * Lets the pass be grabbed and swung: it hangs from its top edge, follows the pointer while held, and swings back with a damped spring.
+ * Local edit to befui's file. With reduced motion it still follows the pointer but returns without swinging.
+ */
+function usePendulum() {
+  const ref = React.useRef<HTMLDivElement>(null)
+  const state = React.useRef({ angle: 0, speed: 0, grab: null as null | { from: number; start: number; last: number; time: number }, frame: 0 })
+  const paint = () => { if (ref.current) ref.current.style.transform = `rotate(${state.current.angle}deg)` }
+  const pivotAngle = (e: React.PointerEvent) => {
+    const box = ref.current!.getBoundingClientRect()
+    return (Math.atan2(e.clientX - (box.left + box.width / 2), Math.max(e.clientY - box.top, 40)) * 180) / Math.PI
+  }
+  const settle = () => {
+    const s = state.current
+    cancelAnimationFrame(s.frame)
+    if (matchMedia?.('(prefers-reduced-motion: reduce)').matches) { s.angle = 0; s.speed = 0; paint(); return }
+    let before = performance.now()
+    const step = (now: number) => {
+      const dt = Math.min((now - before) / 1000, 0.032)
+      before = now
+      s.speed += (-70 * s.angle - 3.2 * s.speed) * dt // a spring pulling to hang straight, with some drag
+      s.angle += s.speed * dt
+      paint()
+      if (Math.abs(s.angle) > 0.05 || Math.abs(s.speed) > 0.5) s.frame = requestAnimationFrame(step)
+      else { s.angle = 0; s.speed = 0; paint() }
+    }
+    s.frame = requestAnimationFrame(step)
+  }
+  React.useEffect(() => () => cancelAnimationFrame(state.current.frame), [])
+  return {
+    ref,
+    handlers: {
+      onPointerDown: (e: React.PointerEvent) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return
+        const s = state.current
+        cancelAnimationFrame(s.frame)
+        e.currentTarget.setPointerCapture?.(e.pointerId)
+        const a = pivotAngle(e)
+        s.grab = { from: a, start: s.angle, last: s.angle, time: performance.now() }
+      },
+      onPointerMove: (e: React.PointerEvent) => {
+        const s = state.current
+        if (!s.grab) return
+        const next = Math.max(-50, Math.min(50, s.grab.start + pivotAngle(e) - s.grab.from))
+        const now = performance.now()
+        s.speed = ((next - s.grab.last) / Math.max(now - s.grab.time, 8)) * 1000
+        s.grab.last = next; s.grab.time = now; s.angle = next
+        paint()
+      },
+      onPointerUp: () => { if (state.current.grab) { state.current.grab = null; settle() } },
+      onPointerCancel: () => { if (state.current.grab) { state.current.grab = null; settle() } },
+    },
+  }
+}
+
 function Pass({ appName, email, status }: { appName: string; email: string; status: Status }) {
   const { name, initials, domain } = readEmail(email);
   const [stamp, tone] = STAMP[status];
+  const swing = usePendulum();
   return (
-    <div className="flex w-full max-w-72 flex-col">
+    <div ref={swing.ref} {...swing.handlers} data-testid="pass" className="flex w-full max-w-72 origin-top cursor-grab touch-pan-y select-none flex-col will-change-transform active:cursor-grabbing">
       <div aria-hidden className="mx-auto -mb-px min-h-16 w-6 flex-1 bg-foreground/80 max-md:hidden" />
       <div className="rounded-xl border bg-card shadow-lg">
         <div className="px-5 pt-3">

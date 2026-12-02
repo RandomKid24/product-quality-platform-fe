@@ -57,6 +57,15 @@ describe('my attendance', () => {
     expect(await screen.findByRole('dialog')).toHaveTextContent('Ask for a correction')
   })
 
+  test('after checking out, a mistake can be reported with the reason filled in', async () => {
+    app({ 'GET attendance/me/': [[200, { ...mine, today: record }]] })
+    open('/attendance')
+    expect(screen.queryByRole('button', { name: 'Punch in' })).not.toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('button', { name: /Checked out by mistake/ }))
+    const box = await screen.findByRole('dialog')
+    expect(within(box).getByLabelText('Reason')).toHaveValue('I checked out by mistake. My real check-out time is: ')
+  })
+
   test('a punch that changed nothing still says why', async () => {
     app({ 'POST attendance/punch/': [[200, { action: 'too_soon', message: 'You just checked in.', today: record }]] })
     const user = userEvent.setup()

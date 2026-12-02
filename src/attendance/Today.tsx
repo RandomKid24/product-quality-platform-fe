@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { AskDialog } from '@/attendance/CorrectionDialogs'
 import { Link } from 'react-router'
 import type { HomeData } from '@/api/home'
 import type { MyAttendance } from '@/api/attendance'
@@ -6,7 +7,7 @@ import { CheckOutDialog } from '@/attendance/CheckOutDialog'
 import { usePunchFlow } from '@/attendance/usePunchFlow'
 import { Button } from '@/components/ui/button'
 import { glass } from '@/components/ui/floating-shell'
-import { CheckIcon, LogInIcon, LogOutIcon, StickyNoteIcon } from '@/components/ui/icons'
+import { CheckIcon, LogInIcon, LogOutIcon, SendIcon, StickyNoteIcon } from '@/components/ui/icons'
 import { Input } from '@/components/ui/input'
 import { formatMinutes, formatTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -21,6 +22,7 @@ export function Today({ data, home }: { data?: MyAttendance; home?: HomeData }) 
   const worked = today?.worked_minutes ?? a?.today_minutes ?? 0
   const day = home?.date ?? today?.date
   const now = useSecond()
+  const [fixing, setFixing] = useState(false)
   const state = over ? 'done' : inNow ? 'working' : 'idle'
   const inAt = a?.check_in ?? today?.check_in
   const outAt = a?.check_out ?? today?.check_out
@@ -72,12 +74,14 @@ export function Today({ data, home }: { data?: MyAttendance; home?: HomeData }) 
             {state === 'done' ? <><CheckIcon className="size-6 text-success" /> See you tomorrow</> : off ? 'Enjoy your day off' : 'Punching is off'}
           </p>
         )}
+        {state === 'done' && day && <Button type="button" variant="ghost" size="xs" className="h-auto whitespace-normal py-1 leading-tight" onClick={() => setFixing(true)}><SendIcon /> Checked out by mistake?</Button>}
         {action && <Button type="button" variant="ghost" size="xs" aria-label="Add a note" aria-pressed={noting} onClick={() => setNoting((v) => !v)}><StickyNoteIcon /> Note</Button>}
       </form>
       {noting && action && (
         <Input aria-label="Note (optional)" placeholder="Note (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={255} autoComplete="off" autoFocus className="col-span-2 m-3 mt-0 w-auto bg-card pointer-coarse:h-11"
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); press() } }} />
       )}
+      {fixing && day && <AskDialog date={day} reason="I checked out by mistake. My real check-out time is: " onClose={() => setFixing(false)} />}
       {data && leaving && <CheckOutDialog data={data} done={leaving.done} busy={punch.isPending} onConfirm={send} onClose={() => setLeaving(null)} />}
     </section>
   )
