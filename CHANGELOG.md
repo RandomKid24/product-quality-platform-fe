@@ -8,11 +8,11 @@ Changes to the new web app. One version for each day: something new raises the m
 - After a check-out by mistake you choose: "I am still working" (your check-out is removed once approved) or "I left, set the real time".
 
 ### Better
-- Home widgets fill the space: remove or move one and the others stretch so no gaps are left.
+- Home is a bento grid: tiles come in set sizes (small stats, tall lists, wide charts) and pack together, so removing or moving one closes the gap. Long lists scroll inside their tile.
 - The Daily status report starts with how much you logged and the form to add work. Your logged entries are below it.
 
 ### Fixed
-- Long error titles on Home stay inside their box, and widgets are only as tall as their content instead of stretching to the tallest one in the row.
+- Long error titles on Home stay inside their box.
 - Who is online can use a separate socket address on the live site (see `LIVE_FEATURES.md`).
 
 ## [1.7.1] - 2026-12-02

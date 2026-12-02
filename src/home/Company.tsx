@@ -66,7 +66,7 @@ export function TeamToday({ team }: { team: AdminHome['team_today'] }) {
         <>
           <DonutChart size={120} thickness={14} data={parts} centerLabel={<span className="grid text-xs text-muted-foreground"><b className="text-xl font-semibold text-foreground tabular-nums">{team.people.length}</b>people</span>} />
           {c.late > 0 && <p className="text-xs font-semibold text-destructive">{c.late} late</p>}
-          <ul tabIndex={0} aria-label="Team list" className="max-h-64 divide-y overflow-y-auto rounded-lg border bg-card px-3">
+          <ul tabIndex={0} aria-label="Team list" className="max-h-48 divide-y overflow-y-auto rounded-lg border bg-card px-3">
             {team.people.map((p) => (
               <li key={p.id} className="flex items-center gap-2.5 py-2 text-sm">
                 <span aria-hidden><Avatar name={p.name} /></span>
@@ -86,7 +86,7 @@ export function Activity({ rows, className }: { rows: AdminHome['activity']; cla
   return (
     <Card className={className} id="activity" title="Recent activity" icon={<HistoryIcon />}>
       {rows.length === 0 ? <Quiet>Nothing yet.</Quiet> : (
-        <ul tabIndex={0} aria-label="Activity list" className="max-h-96 divide-y overflow-y-auto rounded-lg border bg-card px-3">
+        <ul tabIndex={0} aria-label="Activity list" className="max-h-72 divide-y overflow-y-auto rounded-lg border bg-card px-3">
           {rows.map((e) => (
             <li key={e.id} className="flex items-start gap-2.5 py-2.5 text-sm">
               <span aria-hidden>{e.actor ? <Avatar name={e.actor.name} /> : <span className="grid size-8 place-items-center rounded-full bg-secondary text-muted-foreground"><HistoryIcon className="size-4" /></span>}</span>
