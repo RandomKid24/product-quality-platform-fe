@@ -2,6 +2,11 @@
 
 Changes to the new web app. One version for each day: something new raises the middle number, only fixes raise the last.
 
+## [1.7.1] - 2026-12-02
+
+### Better
+- The sign-in pass is fixed in place again. The swing and drag did not feel right, so it is gone.
+
 ## [1.7.0] - 2026-12-02
 
 ### New
