@@ -12,6 +12,7 @@ import { Hero } from '@/home/Hero'
 import { Activity, Approvals, TeamToday, Totals } from '@/home/Company'
 import { useHomeLayout, type WidgetId } from '@/home/layout'
 import { Dsr, Leave, MyTickets, Pulse, Week } from '@/home/Mine'
+import { RemindersCard } from '@/home/RemindersCard'
 import { ErrorsFigure, TicketsFigure } from '@/home/Stats'
 import { cn } from '@/lib/utils'
 import { TodoCard } from '@/todos/TodoCard'
@@ -19,7 +20,7 @@ import { useRef, useState, type ReactNode } from 'react'
 
 /** Names for the arrange bar and the buttons on each widget. */
 const LABEL: Record<WidgetId, string> = {
-  today: 'Punch in and out', tickets: 'My open tickets', errors: 'Errors this week', dsr: 'DSR today', 'my-tickets': 'My tickets',
+  today: 'Punch in and out', tickets: 'My open tickets', errors: 'Errors this week', dsr: 'DSR today', reminders: 'Reminders', 'my-tickets': 'My tickets',
   todos: 'To-dos', pulse: 'Error pulse', week: 'This week', leave: 'Leave', company: 'Company', approvals: 'Approvals', team: 'Team today', activity: 'Recent activity',
 }
 /** Wide widgets take two columns on a big screen. */
@@ -45,6 +46,7 @@ export function Home() {
       case 'tickets': return <TicketsFigure data={data} />
       case 'errors': return <ErrorsFigure data={data} />
       case 'dsr': return <Dsr data={data} />
+      case 'reminders': return <RemindersCard />
       case 'my-tickets': return <MyTickets data={data} meta={meta} />
       case 'pulse': return <Pulse pulse={data.error_pulse} />
       case 'week': return <Week data={data} />

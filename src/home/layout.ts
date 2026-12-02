@@ -1,13 +1,13 @@
 import { useCallback, useState } from 'react'
 
 /** Every Home widget, in the order a new person sees them. */
-export const WIDGETS = ['today', 'tickets', 'errors', 'approvals', 'team', 'my-tickets', 'todos', 'dsr', 'week', 'leave', 'company', 'activity', 'pulse'] as const
+export const WIDGETS = ['today', 'tickets', 'errors', 'approvals', 'team', 'my-tickets', 'todos', 'dsr', 'reminders', 'week', 'leave', 'company', 'activity', 'pulse'] as const
 export type WidgetId = (typeof WIDGETS)[number]
 
 interface Saved { order: WidgetId[]; hidden: WidgetId[] }
 
 /** Raised when the default order changes, so an order kept by an older version gives way to the new one (hidden widgets stay hidden). */
-const VERSION = 2
+const VERSION = 3
 
 const key = (userId: number) => `home-layout:${userId}`
 const known = (v: unknown): v is WidgetId => typeof v === 'string' && (WIDGETS as readonly string[]).includes(v)

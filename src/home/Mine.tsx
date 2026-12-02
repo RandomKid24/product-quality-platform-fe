@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Sparkline } from '@/components/ui/charts'
 import { ProgressRing } from '@/components/ui/progress-ring'
 import { EmptyState } from '@/components/ui/empty-state'
-import { BarChartIcon, BugIcon, CalendarDaysIcon, CheckIcon, ClipboardIcon, ClockIcon, TicketIcon } from '@/components/ui/icons'
+import { BarChartIcon, BugIcon, CalendarDaysIcon, CheckIcon, ClipboardIcon, TicketIcon } from '@/components/ui/icons'
 import { formatDate, formatMinutes } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Priority, StatusBadge } from '@/tickets/badges'
@@ -119,20 +119,22 @@ export function Pulse({ pulse, className }: { pulse: HomeData['error_pulse']; cl
 /** Today's DSR hours as a ring. The server works out the percent and the state. */
 export function Dsr({ data, className }: { data: HomeData; className?: string }) {
   const d = data.dsr_today
+  const state = d.state === 'ok' ? { text: 'On track', tone: 'text-success' } : d.state === 'mid' ? { text: 'Keep going', tone: 'text-warning' } : { text: d.percent <= 0 ? 'Not submitted yet' : 'Behind', tone: 'text-destructive' }
   return (
     <Card className={className} id="dsr" title="DSR today" icon={<ClipboardIcon />} aside={<Link to="/dsr" className={MORE}>Open</Link>}>
-      <div className="flex items-center gap-4">
-        <ProgressRing value={d.percent} size={96} aria-label={`DSR: ${d.logged} of ${d.basis}`} className={d.state === 'low' ? 'text-destructive' : d.state === 'mid' ? 'text-warning' : 'text-success'}>
-          <span className="text-xl font-semibold tabular-nums">{Math.round(d.percent)}%</span>
+      <div className="flex flex-1 items-center gap-5">
+        <ProgressRing value={d.percent} size={112} aria-label={`DSR: ${d.logged} of ${d.basis}`} className={d.state === 'low' ? 'text-destructive' : d.state === 'mid' ? 'text-warning' : 'text-success'}>
+          <span className="text-2xl font-semibold tabular-nums">{Math.round(d.percent)}%</span>
         </ProgressRing>
-        <p className="grid gap-0.5 text-sm"><span className="text-xl font-semibold tabular-nums">{d.logged}</span><span className="text-muted-foreground">of {d.basis}</span></p>
+        <p className="grid gap-1 text-sm">
+          <span className={cn('text-xs font-semibold tracking-wide uppercase', state.tone)}>{state.text}</span>
+          <span className="text-2xl leading-7 font-semibold tabular-nums">{d.logged}</span>
+          <span className="text-muted-foreground">of {d.basis} {d.basis_word}</span>
+        </p>
       </div>
-      {d.percent <= 0 && (
-        <div className="grid gap-2 rounded-lg border border-dashed p-3">
-          <p className="flex items-center gap-2 text-sm font-medium"><ClockIcon className="size-4 text-muted-foreground" /> Not submitted yet</p>
-          <Button asChild size="sm" className="justify-self-start"><Link to="/dsr"><ClipboardIcon /> Write today's DSR</Link></Button>
-        </div>
-      )}
+      <Button asChild variant={d.percent <= 0 ? 'primary' : 'outline'} size="sm" className={cn('justify-self-start', d.percent > 0 && 'bg-card')}>
+        <Link to="/dsr"><ClipboardIcon /> {d.percent <= 0 ? "Write today's DSR" : 'Add to today'}</Link>
+      </Button>
     </Card>
   )
 }

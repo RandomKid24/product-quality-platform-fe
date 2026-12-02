@@ -9,6 +9,7 @@ Changes to the new web app. One version for each day: something new raises the m
 - After a check-out by mistake you choose: "I am still working" (your check-out is removed once approved) or "I left, set the real time".
 
 ### Better
+- Reminders is in the main menu (under Notifications) and Home has a Reminders card with your next ones. The DSR card is bigger, says how you are doing (On track, Keep going, Behind, Not submitted yet) and has a button to write or add to today's DSR.
 - The To-dos card is compact (one box, then priority, day and Add on one line) and no longer grows as you add to-dos, so the cards beside it stay put.
 - Email settings has its own header and a two-column layout: the mailbox on the left, sending numbers and recent mail on the right. A broken class name that squeezed the page is fixed.
 - The Daily status report starts with "What did you work on?". The "From your tickets" box is gone, so the page is just the form, how much you logged, and your entries.

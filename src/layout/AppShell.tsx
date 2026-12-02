@@ -68,6 +68,7 @@ function menu({ permissions, platformAdmin }: Who): FloatingNavSection[] {
       item('/errors', 'Errors', <BugIcon />),
       { label: 'Feedback', icon: <MessageSquareIcon />, items: [item('/surveys', 'Surveys', <MessageSquareIcon />), item('/customer-success', 'Customer success', <HeartPulseIcon />)] },
       item('/notifications', 'Notifications', <BellIcon />),
+      item('/reminders', 'Reminders', <AlarmClockIcon />),
       {
         label: 'My work', icon: <BriefcaseIcon />,
         items: [
@@ -75,7 +76,6 @@ function menu({ permissions, platformAdmin }: Who): FloatingNavSection[] {
           item('/leave', 'Leave', <CalendarDaysIcon />),
           item('/leave/calendar', 'Calendar', <CalendarIcon />),
           item('/dsr', 'DSR', <ClipboardListIcon />),
-          item('/reminders', 'Reminders', <AlarmClockIcon />),
           item('/payroll/me', 'Payslips', <WalletIcon />),
         ],
       },
