@@ -18,17 +18,21 @@ export function useInstallApp() {
 
 function InstallHelp({ onClose }: { onClose: () => void }) {
   const prompt = useInstallPrompt()
+  const [tried, setTried] = useState(false)
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>Install the app</DialogTitle>
           <DialogDescription>
-            {prompt ? 'Put the CRM on your computer or phone, so it opens like an app.' : 'Your browser has not offered to install yet. Use its own menu:'}
+            Put the CRM on your computer or phone, so it opens like an app.
           </DialogDescription>
         </DialogHeader>
-        {prompt && (
-          <Button autoFocus onClick={() => { prompt(); onClose() }}><DownloadIcon /> Install now</Button>
+        <Button autoFocus onClick={() => (prompt ? (prompt(), onClose()) : setTried(true))}><DownloadIcon /> Install now</Button>
+        {!prompt && (
+          <p role={tried ? 'alert' : undefined} className={tried ? 'text-sm text-destructive' : 'text-sm text-muted-foreground'}>
+            {tried ? 'Your browser did not open the install box. Use one of these instead:' : 'If the button does nothing, your browser has not offered install. Use one of these instead:'}
+          </p>
         )}
         <dl className="grid gap-3 text-sm">
           {steps.map(([where, how]) => (

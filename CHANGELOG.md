@@ -2,6 +2,11 @@
 
 Changes to the new web app. One version for each day: something new raises the middle number, only fixes raise the last.
 
+## [1.5.1] - 2026-12-02
+
+### Better
+- The Install now button is always in the install popup. If the browser does not open its install box, the popup says so and shows the steps for your browser.
+
 ## [1.5.0] - 2026-12-02
 
 ### New

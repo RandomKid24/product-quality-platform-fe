@@ -38,5 +38,6 @@ test('with no browser offer, Install app is still in the sidebar and shows the s
   open('/home')
   await userEvent.click(await screen.findByRole('button', { name: 'Install app' }))
   expect(await screen.findByRole('dialog')).toHaveTextContent('Add to Home Screen')
-  expect(screen.queryByRole('button', { name: 'Install now' })).not.toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Install now' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('did not open the install box')
 })
