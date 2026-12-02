@@ -60,21 +60,3 @@ export function useHomeLayout(userId: number) {
     isDefault: state.hidden.length === 0 && state.order.every((w, i) => w === WIDGETS[i]),
   }
 }
-
-/**
- * Column spans that fill every row, so removing or moving a widget never leaves a hole.
- * A row is `units` wide; a normal widget wants `size` units and a wide one wants `wide`.
- * Widgets go in order, and what is left in a row is shared out among the widgets in it.
- */
-export function pack(items: { wide: boolean }[], units: number, size: number, wide: number): number[] {
-  const spans = items.map((item) => Math.min(units, item.wide ? wide : size))
-  let start = 0
-  while (start < items.length) {
-    let end = start
-    let used = 0
-    while (end < items.length && used + spans[end] <= units) used += spans[end++]
-    for (let left = units - used, i = start; left > 0; left--, i = i + 1 >= end ? start : i + 1) spans[i]++
-    start = end
-  }
-  return spans
-}

@@ -10,11 +10,12 @@ import { Today } from '@/attendance/Today'
 import { EditFrame } from '@/home/EditFrame'
 import { Hero } from '@/home/Hero'
 import { Activity, Approvals, TeamToday, Totals } from '@/home/Company'
-import { pack, useHomeLayout, type WidgetId } from '@/home/layout'
+import { useHomeLayout, type WidgetId } from '@/home/layout'
 import { Dsr, Leave, MyTickets, Pulse, Week } from '@/home/Mine'
 import { ErrorsFigure, TicketsFigure } from '@/home/Stats'
+import { cn } from '@/lib/utils'
 import { TodoCard } from '@/todos/TodoCard'
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 
 /** Names for the arrange bar and the buttons on each widget. */
 const LABEL: Record<WidgetId, string> = {
@@ -56,9 +57,6 @@ export function Home() {
   }
   const available = layout.order.filter((id) => id === 'todos' || (data && body(id) !== null))
   const shown = available.filter((id) => !layout.hidden.includes(id))
-  const items = shown.map((id) => ({ wide: WIDE.includes(id) }))
-  const medium = pack(items, 2, 1, 2)
-  const large = pack(items, 6, 2, 4)
   const removed = available.filter((id) => layout.hidden.includes(id))
 
   return (
@@ -87,9 +85,9 @@ export function Home() {
       {shown.length === 0 && !home.isPending ? (
         <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Nothing is showing. Use Customize to add widgets back.</p>
       ) : (
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-6" aria-label="Home widgets">
+        <ul className="grid grid-flow-dense grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Home widgets">
           {shown.map((id, i) => (
-            <li key={id} className="min-w-0 md:col-span-(--md) xl:col-span-(--xl)" style={{ '--md': medium[i], '--xl': large[i] } as CSSProperties}>
+            <li key={id} className={cn('min-w-0', WIDE.includes(id) && 'md:col-span-2')}>
               {editing ? (
                 <EditFrame label={LABEL[id]} first={i === 0} last={i === shown.length - 1}
                   onMove={(step) => layout.nudge(id, step, shown)} onRemove={() => layout.hide(id)}
