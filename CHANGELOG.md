@@ -12,7 +12,7 @@ Changes to the new web app. One version for each day: something new raises the m
 - The Daily status report starts with how much you logged and the form to add work. Your logged entries are below it.
 
 ### Fixed
-- On Home, Team today and Approvals come before the DSR, and Error pulse is last. DSR says "Not submitted yet" with a button to write it, Approvals shows shortcuts when nothing waits, and Company adds who is in, late, on leave and not in yet.
+- On Home, Approvals and Team today sit right under the top row (the new order applies even if you had saved your own; hidden widgets stay hidden), and Approvals is one slim line when nothing is waiting. Before, Team today and Approvals came before the DSR, and Error pulse is last. DSR says "Not submitted yet" with a button to write it, Approvals shows shortcuts when nothing waits, and Company adds who is in, late, on leave and not in yet.
 - Long error titles on Home stay inside their box.
 - Who is online can use a separate socket address on the live site (see `LIVE_FEATURES.md`).
 

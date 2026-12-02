@@ -35,12 +35,10 @@ export function Approvals({ approvals }: { approvals: AdminHome['approvals'] }) 
   return (
     <Card id="approvals" title="Approvals" icon={<UserCheckIcon />}>
       {approvals.items.length === 0 ? (
-        <div className="grid gap-2">
-          <p className="flex items-center gap-2 text-sm font-medium"><CheckIcon className="size-4 text-success" /> Nothing waiting for you</p>
-          <div className="flex flex-wrap gap-2">
-            <Button asChild variant="outline" size="sm" className="bg-card"><Link to="/leave/approvals"><CalendarIcon /> Leave requests</Link></Button>
-            <Button asChild variant="outline" size="sm" className="bg-card"><Link to="/attendance/corrections"><ClockIcon /> Attendance fixes</Link></Button>
-          </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <p className="mr-auto flex items-center gap-2 text-sm font-medium"><CheckIcon className="size-4 text-success" /> Nothing waiting for you</p>
+          <Button asChild variant="outline" size="sm" className="bg-card"><Link to="/leave/approvals"><CalendarIcon /> Leave requests</Link></Button>
+          <Button asChild variant="outline" size="sm" className="bg-card"><Link to="/attendance/corrections"><ClockIcon /> Attendance fixes</Link></Button>
         </div>
       ) : (
         <>

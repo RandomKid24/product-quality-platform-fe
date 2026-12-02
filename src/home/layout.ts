@@ -1,10 +1,13 @@
 import { useCallback, useState } from 'react'
 
 /** Every Home widget, in the order a new person sees them. */
-export const WIDGETS = ['today', 'tickets', 'errors', 'my-tickets', 'team', 'approvals', 'todos', 'dsr', 'week', 'leave', 'company', 'activity', 'pulse'] as const
+export const WIDGETS = ['today', 'tickets', 'errors', 'approvals', 'team', 'my-tickets', 'todos', 'dsr', 'week', 'leave', 'company', 'activity', 'pulse'] as const
 export type WidgetId = (typeof WIDGETS)[number]
 
 interface Saved { order: WidgetId[]; hidden: WidgetId[] }
+
+/** Raised when the default order changes, so an order kept by an older version gives way to the new one (hidden widgets stay hidden). */
+const VERSION = 2
 
 const key = (userId: number) => `home-layout:${userId}`
 const known = (v: unknown): v is WidgetId => typeof v === 'string' && (WIDGETS as readonly string[]).includes(v)
@@ -14,8 +17,8 @@ function read(userId: number): Saved {
   let order: WidgetId[] = []
   let hidden: WidgetId[] = []
   try {
-    const raw = JSON.parse(localStorage.getItem(key(userId)) ?? 'null') as { order?: unknown[]; hidden?: unknown[] } | null
-    order = (raw?.order ?? []).filter(known)
+    const raw = JSON.parse(localStorage.getItem(key(userId)) ?? 'null') as { v?: number; order?: unknown[]; hidden?: unknown[] } | null
+    order = raw?.v === VERSION ? (raw.order ?? []).filter(known) : []
     hidden = (raw?.hidden ?? []).filter(known)
   } catch {
     // Unreadable: start from the default layout.
@@ -33,7 +36,7 @@ export function useHomeLayout(userId: number) {
   const change = useCallback((next: Saved) => {
     setState(next)
     try {
-      localStorage.setItem(key(userId), JSON.stringify(next))
+      localStorage.setItem(key(userId), JSON.stringify({ v: VERSION, ...next }))
     } catch {
       // Storage is full or off: the layout still works until the page is closed.
     }
