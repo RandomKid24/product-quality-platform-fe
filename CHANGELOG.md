@@ -2,6 +2,16 @@
 
 Changes to the new web app. One version for each day: something new raises the middle number, only fixes raise the last.
 
+## [1.6.0] - 2026-12-02
+
+### New
+- Customize Home. Drag widgets to move them, use the arrows, remove the ones you do not want and add them back. Each person's layout is kept in this browser.
+- A DSR ring on Home shows today's DSR hours at a glance.
+
+### Better
+- Home uses charts instead of text: rings for leave, a line and bars for errors, and a donut for the team.
+- Fixed a leave calendar test that depended on today's date.
+
 ## [1.5.1] - 2026-12-02
 
 ### Better

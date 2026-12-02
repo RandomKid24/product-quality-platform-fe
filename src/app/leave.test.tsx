@@ -135,11 +135,11 @@ describe('leave calendar and types', () => {
   })
 
   test('goes back a month across a year', async () => {
-    const s = app({ 'GET leave/calendar/': [[200, { ...calendar, month: '2027-01' }]] })
-    open('/leave/calendar?month=2027-01')
-    await screen.findByText('Jan 2027')
+    const s = app({ 'GET leave/calendar/': [[200, { ...calendar, month: '2028-01' }]] })
+    open('/leave/calendar?month=2028-01')
+    await screen.findByText('Jan 2028')
     await userEvent.click(screen.getByRole('button', { name: 'Previous month' }))
-    await waitFor(() => expect(s.sent()).toContain('GET leave/calendar/?month=2026-12'))
+    await waitFor(() => expect(s.sent()).toContain('GET leave/calendar/?month=2027-12'))
   })
 
   test('editing a leave type sends only the change, and a cleared limit as null', async () => {

@@ -1,5 +1,6 @@
 'use client';
 
+import { Link } from 'react-router';
 import { useChartIn } from './charts';
 import { useFlip } from './motion-hooks';
 import { cn } from '@/lib/utils';
@@ -21,10 +22,10 @@ export function BarList({ items, format = (n) => n.toLocaleString('en-IN'), clas
   return (
     <ul ref={ref} className={cn('relative grid gap-1.5', className)}>
       {items.map((it, i) => {
-        const Tag = it.href ? 'a' : 'div';
+        const Tag: React.ElementType = it.href ? Link : 'div'; // local edit: a link stays in the app, and the same title can appear twice
         return (
-          <li key={it.label} data-flip={it.label}>
-            <Tag {...(it.href ? { href: it.href } : {})} className={cn('relative flex items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-[13px]', it.href && 'transition-colors hover:text-primary')}>
+          <li key={`${i}-${it.label}`} data-flip={`${i}-${it.label}`}>
+            <Tag {...(it.href ? { to: it.href } : {})} className={cn('relative flex items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-[13px]', it.href && 'transition-colors hover:text-primary')}>
               <span aria-hidden className="absolute inset-y-0 left-0 rounded-md bg-primary/10 transition-[width] duration-(--dur-long) ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ width: on ? `${(it.value / max) * 100}%` : 0, transitionDelay: `${i * 60}ms` }} />
               <span className="relative truncate font-medium">{it.label}</span>
               <span className="relative tabular-nums text-muted-foreground">{format(it.value)}</span>

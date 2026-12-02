@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import type { AdminHome, TeamPerson } from '@/api/home'
 import { Avatar } from '@/components/ui/avatar'
+import { DonutChart } from '@/components/ui/charts'
 import { BugIcon, BuildingIcon, HistoryIcon, TicketIcon, UserCheckIcon, UsersIcon } from '@/components/ui/icons'
 import { formatDate, formatDateTime, formatMinutes, formatTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -25,7 +26,7 @@ export function Totals({ admin, className }: { admin: AdminHome; className?: str
 export function Approvals({ approvals }: { approvals: AdminHome['approvals'] }) {
   return (
     <Card id="approvals" title="Approvals" icon={<UserCheckIcon />}>
-      {approvals.items.length === 0 ? <Quiet>Nothing is waiting for you.</Quiet> : (
+      {approvals.items.length === 0 ? <Quiet>All clear.</Quiet> : (
         <>
           <ul className="divide-y rounded-lg border bg-card px-3">
             {approvals.items.map((a) => (
@@ -51,34 +52,31 @@ function when(p: TeamPerson) {
   return ''
 }
 
-function leaveLine(leave: NonNullable<TeamPerson['leave']>) {
-  return [
-    `${leave.policy} leave`,
-    leave.is_half_day && 'half day',
-    leave.end_date !== leave.start_date && `to ${formatDate(leave.end_date)}`,
-    leave.status === 'pending' && 'waiting for approval',
-  ].filter(Boolean).join(', ')
-}
-
 export function TeamToday({ team }: { team: AdminHome['team_today'] }) {
   const c = team.counts
+  const parts = [
+    { label: 'Working', value: c.working, color: 'var(--primary)' },
+    { label: 'Done', value: c.done, color: 'var(--success)' },
+    { label: 'On leave', value: c.leave, color: 'var(--muted-foreground)' },
+    { label: 'Not in', value: c.not_in, color: 'var(--destructive)' },
+  ]
   return (
     <Card id="team-today" title="Team today" icon={<UsersIcon />}>
-      <Quiet>{c.working} working, {c.done} done, {c.leave} on leave, {c.not_in} not in{c.late > 0 && `, ${c.late} late`}</Quiet>
       {team.people.length === 0 ? <Quiet>No team members yet.</Quiet> : (
-        <ul tabIndex={0} aria-label="Team list" className="max-h-96 divide-y overflow-y-auto rounded-lg border bg-card px-3">
-          {team.people.map((p) => (
-            <li key={p.id} className="flex items-start gap-2.5 py-2.5 text-sm">
-              <span aria-hidden><Avatar name={p.name} /></span>
-              <span className="grid min-w-0 gap-0.5">
-                <span className="font-medium [overflow-wrap:anywhere]">{p.name}</span>
-                <span className="text-xs text-muted-foreground">{STATE[p.state] ?? p.state}{when(p) && `, ${when(p)}`}</span>
-                {p.late_minutes > 0 && <span className="text-xs font-semibold text-destructive">{formatMinutes(p.late_minutes)} late</span>}
-                {p.leave && <span className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{leaveLine(p.leave)}</span>}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <>
+          <DonutChart size={120} thickness={14} data={parts} centerLabel={<span className="grid text-xs text-muted-foreground"><b className="text-xl font-semibold text-foreground tabular-nums">{team.people.length}</b>people</span>} />
+          {c.late > 0 && <p className="text-xs font-semibold text-destructive">{c.late} late</p>}
+          <ul tabIndex={0} aria-label="Team list" className="max-h-64 divide-y overflow-y-auto rounded-lg border bg-card px-3">
+            {team.people.map((p) => (
+              <li key={p.id} className="flex items-center gap-2.5 py-2 text-sm">
+                <span aria-hidden><Avatar name={p.name} /></span>
+                <span className="min-w-0 flex-1 truncate font-medium">{p.name}</span>
+                <span className="shrink-0 text-xs text-muted-foreground">{STATE[p.state] ?? p.state}{when(p) && `, ${when(p)}`}</span>
+                {p.late_minutes > 0 && <span className="sr-only">{formatMinutes(p.late_minutes)} late</span>}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </Card>
   )

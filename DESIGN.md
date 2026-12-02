@@ -92,6 +92,10 @@ Cards in a row are the same height. A new card must not leave a hole at any widt
 `col-span`), and the order on screen is the order in the code, so the keyboard follows it. A long
 list scrolls inside its card.
 
+## Home widgets
+
+Home is a grid of widgets the person arranges: Customize, then drag or use the arrows, remove, or add back. Widgets are one column wide, except This week and Company (two on a wide screen). Prefer a chart, ring or bar to a sentence; a widget has no paragraph of text.
+
 ## Cards, rows and figures
 
 - A dashboard card has an icon in a soft tile, a title, and one link or fact on the right
