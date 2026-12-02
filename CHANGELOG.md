@@ -2,6 +2,15 @@
 
 Changes to the new web app. One version for each day: something new raises the middle number, only fixes raise the last.
 
+## [1.5.0] - 2026-12-02
+
+### New
+- Install the CRM as an app. An Install app button sits at the bottom of the sidebar and in the account menu. It opens a popup with an Install now button, or the steps for your browser when the browser does not offer install.
+- The app now has a name, icons and a theme colour, so it opens in its own window once installed.
+
+### Better
+- The old website address now shows a page that points to the new CRM. The server only answers the app.
+
 ## [1.4.0] - 2026-12-01
 
 ### New

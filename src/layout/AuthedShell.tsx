@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { useLogout, useSession, useSwitchCompany, type Role } from '@/api/session'
 import { Alert } from '@/components/ui/alert'
-import { SparkleIcon, UserIcon } from '@/components/ui/icons'
+import { DownloadIcon, SparkleIcon, UserIcon } from '@/components/ui/icons'
 import { OrgSwitcher } from '@/components/ui/org-switcher'
 import { UserMenu } from '@/components/ui/user-menu'
 import { useBadges } from '@/api/inbox'
@@ -10,9 +10,10 @@ import { Bell } from '@/notifications/Bell'
 import { Search } from '@/search/Search'
 import { AppShell } from './AppShell'
 import { CompanySetup } from './CompanySetup'
+import { useInstallApp } from './InstallApp'
 import { Online } from './Online'
 import { usePresence } from './usePresence'
-import { VersionButton } from './VersionButton'
+import { InstallButton, VersionButton } from './VersionButton'
 import { WhatsNew } from './WhatsNew'
 
 const ROLES: Record<Role, string> = { owner: 'Owner', admin: 'Admin', developer: 'Developer', support: 'Support', viewer: 'Viewer' }
@@ -25,6 +26,7 @@ export function AuthedShell() {
   const logout = useLogout(() => void navigate('/login', { replace: true }))
   const presence = usePresence(session?.company?.id)
   const [news, setNews] = useState(false)
+  const { run: install, dialog: installHelp } = useInstallApp()
   const badges = useBadges(useLocation().pathname, session?.company?.id).data
   if (!session) return null // RequireAuth only renders this with a session
 
@@ -36,6 +38,7 @@ export function AuthedShell() {
       name={user.name}
       email={user.email}
       items={[
+        ...(install ? [{ label: 'Install app', icon: <DownloadIcon />, onSelect: install }] : []),
         ...(company ? [{ label: 'Your profile', icon: <UserIcon />, onSelect: () => void navigate('/profile') }] : []),
         // One tick later, so the menu has closed and given focus back before the dialog takes it.
         { label: "What's new", icon: <SparkleIcon />, onSelect: () => setTimeout(() => setNews(true)) },
@@ -50,6 +53,7 @@ export function AuthedShell() {
       <>
         <CompanySetup name={user.name} email={user.email} account={account} banner={banner} />
         {news && <WhatsNew onClose={() => setNews(false)} />}
+        {installHelp}
       </>
     )
 
@@ -58,7 +62,12 @@ export function AuthedShell() {
       <AppShell
         permissions={session.permissions}
         badges={badges}
-        footer={({ small, leaveMenu }) => <VersionButton small={small} onOpen={() => leaveMenu(() => setNews(true))} />}
+        footer={({ small, leaveMenu }) => (
+          <>
+            {install && <InstallButton small={small} onInstall={() => leaveMenu(install)} />}
+            <VersionButton small={small} onOpen={() => leaveMenu(() => setNews(true))} />
+          </>
+        )}
         platformAdmin={session.platform_admin}
         company={
           <OrgSwitcher
@@ -82,6 +91,7 @@ export function AuthedShell() {
       banner={banner}
     />
       {news && <WhatsNew onClose={() => setNews(false)} />}
+        {installHelp}
     </>
   )
 }
