@@ -123,7 +123,7 @@ describe('home', () => {
       await part('Leave')
       await userEvent.click(screen.getByRole('button', { name: 'Customize' }))
       const first = titles()
-      await userEvent.click(screen.getByRole('button', { name: 'Move Error pulse later' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Move Error pulse earlier' }))
       expect(JSON.parse(localStorage.getItem('home-layout:1')!).order.indexOf('pulse')).toBeGreaterThan(JSON.parse(localStorage.getItem('home-layout:1')!).order.indexOf('week'))
       expect(titles()).not.toEqual(first)
       await userEvent.click(screen.getByRole('button', { name: 'Reset' }))

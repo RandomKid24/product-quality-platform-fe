@@ -40,7 +40,7 @@ export function MyTickets({ data, meta }: { data: HomeData; meta?: Meta }) {
           action={<Button asChild variant="outline" className="bg-card pointer-coarse:h-11"><Link to="/tickets"><TicketIcon /> See all tickets</Link></Button>} />
       ) : (
         <>
-          {data.my_tickets.length > 0 && <Tickets tickets={data.my_tickets} meta={meta} />}
+          {data.my_tickets.length > 0 && <Tickets tickets={data.my_tickets.slice(0, 3)} meta={meta} />}
           {data.due_soon.length > 0 && (
             <>
               <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Due soon</h3>

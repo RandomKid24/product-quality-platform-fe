@@ -10,24 +10,19 @@ import { Today } from '@/attendance/Today'
 import { EditFrame } from '@/home/EditFrame'
 import { Hero } from '@/home/Hero'
 import { Activity, Approvals, TeamToday, Totals } from '@/home/Company'
-import { useHomeLayout, type WidgetId } from '@/home/layout'
+import { pack, useHomeLayout, type WidgetId } from '@/home/layout'
 import { Dsr, Leave, MyTickets, Pulse, Week } from '@/home/Mine'
 import { ErrorsFigure, TicketsFigure } from '@/home/Stats'
 import { TodoCard } from '@/todos/TodoCard'
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 /** Names for the arrange bar and the buttons on each widget. */
-/** Bento tile sizes: columns wide and rows tall (a row is 7rem). Lists taller than their tile scroll inside it. */
-const SIZE: Record<WidgetId, [cols: number, rows: number]> = {
-  today: [1, 3], tickets: [1, 2], errors: [1, 4], dsr: [1, 3], 'my-tickets': [1, 6], todos: [1, 6], pulse: [1, 4],
-  week: [2, 4], leave: [1, 5], company: [2, 3], approvals: [1, 2], team: [1, 6], activity: [1, 5],
-}
-
 const LABEL: Record<WidgetId, string> = {
   today: 'Punch in and out', tickets: 'My open tickets', errors: 'Errors this week', dsr: 'DSR today', 'my-tickets': 'My tickets',
   todos: 'To-dos', pulse: 'Error pulse', week: 'This week', leave: 'Leave', company: 'Company', approvals: 'Approvals', team: 'Team today', activity: 'Recent activity',
 }
 /** Wide widgets take two columns on a big screen. */
+const WIDE: WidgetId[] = ['week', 'company']
 
 export function Home() {
   const home = useHome()
@@ -61,6 +56,9 @@ export function Home() {
   }
   const available = layout.order.filter((id) => id === 'todos' || (data && body(id) !== null))
   const shown = available.filter((id) => !layout.hidden.includes(id))
+  const items = shown.map((id) => ({ wide: WIDE.includes(id) }))
+  const medium = pack(items, 2, 1, 2)
+  const large = pack(items, 6, 2, 4)
   const removed = available.filter((id) => layout.hidden.includes(id))
 
   return (
@@ -89,10 +87,9 @@ export function Home() {
       {shown.length === 0 && !home.isPending ? (
         <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Nothing is showing. Use Customize to add widgets back.</p>
       ) : (
-        <ul className="grid grid-flow-dense grid-cols-1 gap-4 md:auto-rows-[7rem] md:grid-cols-2 xl:grid-cols-3" aria-label="Home widgets">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-6" aria-label="Home widgets">
           {shown.map((id, i) => (
-            <li key={id} style={{ '--c': SIZE[id][0], '--r': SIZE[id][1] } as CSSProperties}
-              className="min-w-0 md:col-span-(--c) md:row-span-(--r) md:overflow-y-auto md:[&>*]:min-h-full">
+            <li key={id} className="min-w-0 md:col-span-(--md) xl:col-span-(--xl)" style={{ '--md': medium[i], '--xl': large[i] } as CSSProperties}>
               {editing ? (
                 <EditFrame label={LABEL[id]} first={i === 0} last={i === shown.length - 1}
                   onMove={(step) => layout.nudge(id, step, shown)} onRemove={() => layout.hide(id)}
