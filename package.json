@@ -1,13 +1,14 @@
 {
   "name": "product-quality-platform-fe",
   "private": true,
-  "version": "1.8.0",
+  "version": "1.8.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "deploy": "test -n \"$DEPLOY_TARGET\" || { echo 'Set DEPLOY_TARGET, e.g. ubuntu@1.2.3.4'; exit 1; }; npm run build && rsync -av --delete dist/ $DEPLOY_TARGET:/var/www/crm-app/",
     "typecheck": "tsc -b",
     "test": "vitest run",
     "check": "npm run typecheck && npm run lint && npm test"

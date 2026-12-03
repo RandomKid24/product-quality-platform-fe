@@ -1,6 +1,6 @@
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, test } from 'vitest'
 import * as b from '@/test/batch10'
 import { open, server, type Answer } from '@/test/server'
 import { permissionsFor, signedIn } from '@/test/session'
@@ -196,70 +196,29 @@ describe('setup and errors', () => {
   })
 })
 
-describe('the live socket', () => {
-  type Fake = { onopen?: () => void; onmessage?: (e: { data: string }) => void; onclose?: (e: { code: number }) => void }
-  const socket = () => {
-    const sockets: Fake[] = []
-    vi.stubGlobal('WebSocket', class {
-      static OPEN = 1
-      readyState = 3
-      constructor() { sockets.push(this as Fake) }
-      send() {}
-      close() {}
-    })
-    return sockets
-  }
-  const connected = async (sockets: Fake[]) => {
-    await screen.findByRole('heading', { name: 'Aurora' })
-    await waitFor(() => expect(sockets.length).toBeGreaterThan(0))
-    return sockets.at(-1)!
-  }
-  const say = (to: Fake, message: object) => act(() => to.onmessage!({ data: JSON.stringify(message) }))
+describe('who is online', () => {
+  const row = { user_id: 9, name: 'Dev Rao', status: 'online', activity: 'Viewing ticket #4', ticket_id: 4, clocked_in_at: null, tickets_in_progress: 2 }
 
-  test('lists who is online as the socket says', async () => {
-    const sockets = socket()
-    app()
+  test('lists who is online from the beat', async () => {
+    app({ 'POST presence/beat/': [[200, { users: [row, { ...row, user_id: 10, name: 'Ann Lee', status: 'away', activity: 'Away from the keyboard', ticket_id: null }] }]] })
     open('/products/3')
-    const live = await connected(sockets)
-    const row = { user_id: 9, name: 'Dev Rao', status: 'online', activity: 'Viewing ticket #4', ticket_id: 4, clocked_in_at: null, tickets_in_progress: 2 }
-    say(live, { event: 'presence', users: [row, { ...row, user_id: 10, name: 'Ann Lee', status: 'away', activity: 'Away from the keyboard', ticket_id: null }] })
     await userEvent.click(await screen.findByRole('button', { name: 'Who is online: 1' }))
     expect(await screen.findByRole('link', { name: 'Viewing ticket #4' })).toHaveAttribute('href', '/tickets/4')
     expect(screen.getByRole('region', { name: 'Away' })).toHaveTextContent('Ann Lee')
     expect(screen.getByText('Live')).toBeInTheDocument()
   })
 
-  test('puts a pushed notification in the bell without asking the server', async () => {
-    const sockets = socket()
-    const api = app({ 'GET notifications/': [[200, { results: [], unread: 0, count: 0, page: 1, pages: 1 }]] })
+  test('says paused when the beat fails', async () => {
+    app({ 'POST presence/beat/': [[503, { code: 'unavailable', message: 'Down.' }]] })
     open('/products/3')
-    const live = await connected(sockets)
-    const bell = await screen.findByRole('button', { name: 'Notifications' })
-    await waitFor(() => expect(api.sent().filter((s) => s.startsWith('GET notifications/'))).toHaveLength(1))
-    await new Promise((done) => setTimeout(done, 20))
-    say(live, { event: 'notification', unread: 1, notification: { id: 5, kind: 'system', title: 'Dev assigned you a ticket', body: '', url: '/notifications/5/open/', to: '/tickets/4/', actor: '', read: false, created_at: '2026-11-26T04:50:00Z' } })
-    await waitFor(() => expect(bell).toHaveAccessibleName('Notifications, 1 unread'))
-    expect(screen.getByText('Dev assigned you a ticket')).toBeInTheDocument()
-    expect(api.sent().filter((s) => s.startsWith('GET notifications/'))).toHaveLength(1)
+    await userEvent.click(await screen.findByRole('button', { name: 'Who is online: 0' }))
+    expect(await screen.findByText('Live updates are paused')).toBeInTheDocument()
   })
 
-  test('only retries the socket when it drops, and never polls', async () => {
-    const sockets = socket()
-    const api = app()
+  test('stops when the server says the person is signed out', async () => {
+    app({ 'POST presence/beat/': [[403, { code: 'forbidden', message: 'No.' }]] })
     open('/products/3')
-    const live = await connected(sockets)
-    act(() => live.onclose!({ code: 1006 }))
-    await waitFor(() => expect(sockets.length).toBeGreaterThan(1), { timeout: 3000 })
-    expect(api.sent()).not.toContain('POST presence/beat/')
-  })
-
-  test('does not carry on when the server refuses the person', async () => {
-    const sockets = socket()
-    app()
-    open('/products/3')
-    const live = await connected(sockets)
-    act(() => live.onclose!({ code: 4401 }))
-    await new Promise((done) => setTimeout(done, 1200))
-    expect(sockets).toHaveLength(1)
+    await userEvent.click(await screen.findByRole('button', { name: 'Who is online: 0' }))
+    expect(await screen.findByText('Signed out of live updates')).toBeInTheDocument()
   })
 })

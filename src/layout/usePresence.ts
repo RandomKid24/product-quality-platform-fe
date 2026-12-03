@@ -1,18 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
-import { useLiveNotices, type LiveNotice } from '@/api/inbox'
+import { api, ApiError } from '@/api/client'
+import { useLiveNotices } from '@/api/inbox'
 import type { PresenceUser } from '@/api/system'
-import { toast } from '@/components/ui/toast'
-import { desktopAlert } from '@/lib/desktopAlert'
 import { websitePath } from '@/lib/websitePath'
 
-const PING_MS = 25_000
-const CHECK_MS = 15_000
-/** No mouse, key or touch for this long means away. */
+// The server forgets a tab after 75 seconds (STALE_AFTER in apps/presence/service.py), so every wait stays under that,
+// jitter included. Each beat costs the server a few small queries; everything below is about sending fewer.
+/** Tab in view and in use. */
+const ACTIVE_MS = 45_000
+/** Tab hidden, or no input for 5 minutes: it only needs to stay on the list as "away". */
+const AWAY_MS = 60_000
+const JITTER = 0.1
+/** Server trouble: wait twice as long each time, up to this. */
+const MAX_BACKOFF_MS = 5 * 60_000
+/** Switching tabs or pages quickly must not send a beat each time. */
+const MIN_GAP_MS = 10_000
+/** The bell is asked again this often while the tab is in view. */
+const BELL_MS = 3 * 60_000
 const IDLE_MS = 5 * 60_000
-const MAX_RETRY_MS = 30_000
-/** The server's close codes for "signed out" and "not in this company": do not try again. */
-const REFUSED = [4401, 4403]
 const INPUT = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart']
 
 export interface Presence {
@@ -22,93 +28,102 @@ export interface Presence {
 const START: Presence = { users: [], mode: 'connecting' }
 
 /**
- * The one live socket: tells the team this tab is here, and hears who else is and what is new for this person.
- * There is no polling (the user's choice, to spare the server): while the socket is down it is only retried,
- * waiting longer each time.
+ * Who is online and the bell, on a light timer (the user's choice over a socket): one small POST about every 45
+ * seconds while the tab is in use, every 60 while it is hidden or idle, none while the browser is offline, and
+ * a longer wait after each failure. Signed out (401, 403) stops it.
  */
 export function usePresence(company: number | undefined): Presence {
   const { pathname } = useLocation()
   const path = useRef(pathname)
-  const tell = useRef(() => {})
+  const soon = useRef(() => {})
   const [presence, setPresence] = useState(START)
   const notices = useLiveNotices()
 
   useEffect(() => {
     if (!company) return
-    let socket: WebSocket
+    const tab = Math.random().toString(36).slice(2, 12)
     let stopped = false
-    let tries = 0
-    let dropped = false
+    let sending = false
+    let fails = 0
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let lastSent = 0
     let lastInput = Date.now()
-    let lastSent = ''
-    let ping: ReturnType<typeof setInterval> | undefined
-    let again: ReturnType<typeof setTimeout> | undefined
+    let lastBell = Date.now()
+    let shown = ''
 
     const idle = () => Date.now() - lastInput >= IDLE_MS
-    const where = () => ({ path: websitePath(path.current), active: !document.hidden && !idle() })
-    const send = (message: string) => socket.readyState === WebSocket.OPEN && socket.send(message)
-    const report = () => {
-      const message = JSON.stringify({ type: 'activity', ...where() })
-      if (message !== lastSent && socket.readyState === WebSocket.OPEN) socket.send((lastSent = message))
+    const away = () => document.hidden || idle()
+    const show = (next: Presence) => {
+      // The same list again must not redraw the top bar.
+      const key = JSON.stringify(next)
+      if (key !== shown) setPresence(next)
+      shown = key
+    }
+    const wait = () => {
+      const base = fails > 0 ? Math.min(MAX_BACKOFF_MS, AWAY_MS * 2 ** (fails - 1)) : away() ? AWAY_MS : ACTIVE_MS
+      return base * (1 - JITTER + Math.random() * 2 * JITTER) // 60s + 10% is still under the 75s limit
+    }
+    const arm = (ms = wait()) => {
+      clearTimeout(timer)
+      if (!stopped) timer = setTimeout(beat, ms)
+    }
+    async function beat() {
+      if (stopped || sending) return
+      if (!navigator.onLine) return arm() // 'online' sends one at once
+      sending = true
+      lastSent = Date.now()
+      try {
+        const { users } = await api<{ users: PresenceUser[] }>('POST', '/presence/beat/', { tab, path: websitePath(path.current), active: !away() })
+        fails = 0
+        if (!stopped) show({ users, mode: 'live' })
+        if (!document.hidden && Date.now() - lastBell >= BELL_MS) {
+          lastBell = Date.now()
+          notices.catchUp()
+        }
+      } catch (error) {
+        if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+          stopped = true
+          return show({ users: [], mode: 'offline' })
+        }
+        fails++
+        // An old list would claim people are here who may have gone.
+        if (!stopped) show({ users: [], mode: 'reconnecting' })
+      } finally {
+        sending = false
+      }
+      arm()
+    }
+    /** Something changed (page, tab shown, back from idle, network): beat now, but never twice within MIN_GAP_MS. */
+    const now = () => {
+      if (stopped) return
+      const gap = MIN_GAP_MS - (Date.now() - lastSent)
+      if (fails === 0) arm(Math.max(0, gap)) // after a failure the backoff stands
     }
     const input = () => {
       const back = idle()
       lastInput = Date.now()
-      if (back) report()
+      if (back) now()
     }
 
-    const connect = () => {
-      socket = new WebSocket(`${import.meta.env.VITE_WS_ORIGIN || `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`}/ws/presence/`)
-      socket.onopen = () => {
-        tries = 0
-        lastSent = ''
-        if (dropped) notices.catchUp()
-        dropped = false
-        report()
-        ping = setInterval(() => send(JSON.stringify({ type: 'ping' })), PING_MS)
-      }
-      socket.onmessage = (event) => {
-        let message: { event?: string; users?: PresenceUser[]; notification?: LiveNotice; unread?: number }
-        try { message = JSON.parse(String(event.data)) } catch { return }
-        if (message.event === 'presence') setPresence({ users: message.users ?? [], mode: 'live' })
-        else if (message.event === 'notification' && message.notification) {
-          notices.add(message.notification, message.unread ?? 0)
-          toast.info(message.notification.title, message.notification.body || undefined)
-          void desktopAlert(message.notification)
-        }
-      }
-      socket.onclose = (event) => {
-        clearInterval(ping)
-        if (stopped) return
-        // An old list would claim people are here who may have gone.
-        if (REFUSED.includes(event.code)) return setPresence({ users: [], mode: 'offline' })
-        dropped = true
-        setPresence({ users: [], mode: 'reconnecting' })
-        again = setTimeout(connect, Math.min(MAX_RETRY_MS, 1000 * 2 ** tries++))
-      }
-    }
-
-    connect()
-    tell.current = report
-    const check = setInterval(report, CHECK_MS)
-    document.addEventListener('visibilitychange', report)
+    soon.current = now
+    void beat()
+    document.addEventListener('visibilitychange', now)
+    window.addEventListener('online', now)
     for (const name of INPUT) window.addEventListener(name, input, { passive: true })
     return () => {
       stopped = true
-      clearInterval(ping)
-      clearInterval(check)
-      clearTimeout(again)
-      document.removeEventListener('visibilitychange', report)
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', now)
+      window.removeEventListener('online', now)
       for (const name of INPUT) window.removeEventListener(name, input)
-      tell.current = () => {}
-      socket.close()
+      soon.current = () => {}
       setPresence(START) // another company's people must not stay on screen
     }
   }, [company, notices])
 
   useEffect(() => {
     path.current = pathname
-    tell.current()
+    soon.current()
   }, [pathname])
 
   return presence

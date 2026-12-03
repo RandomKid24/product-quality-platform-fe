@@ -2,6 +2,12 @@
 
 Changes to the new web app. One version for each day: something new raises the middle number, only fixes raise the last.
 
+## [1.8.1] - 2026-12-03
+
+### Better
+- Who is online and the bell now refresh on a light timer instead of a live connection, so they work on every address. The list can be up to a minute behind, and new notifications reach the bell within 3 minutes (no pop-up). A tab you are not using checks less often, a busy server is given more room, and signing out stops it.
+- New guide, `docs/live-presence.md`, and a refreshed backend README.
+
 ## [1.8.0] - 2026-12-02
 
 ### New

@@ -102,7 +102,7 @@ flowchart TD
     P --> Q["TanStack Query"]
     Q --> A["One typed API layer<br/>src/api"]
     A -- "/api, session cookie and CSRF token" --> V["Vite dev proxy"]
-    P -. "/ws/presence/" .-> V
+    P -. "presence/beat/ every 45-60 s" .-> V
     V --> D[("Django backend")]
 ```
 
@@ -156,6 +156,8 @@ Unit and screen tests stub `fetch`, so they need no backend.
 | [AGENTS.md](AGENTS.md) | How to use befui components |
 | [API_REQUESTS.md](API_REQUESTS.md) | What the app still needs from the backend |
 | [TICKET_WRITE_API.md](TICKET_WRITE_API.md) | Notes on the ticket write API |
+| [docs/live-presence.md](docs/live-presence.md) | How Who is online and the bell work (a light timer), before and after |
+| [LIVE_FEATURES.md](LIVE_FEATURES.md) | The old socket design and its server setup |
 
 ---
 

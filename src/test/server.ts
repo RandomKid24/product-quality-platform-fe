@@ -12,14 +12,17 @@ export function server(answers: Record<string, Answer[]>) {
   const keyOf = (url: string, init: RequestInit) => `${init.method} ${url.replace('/api/web/v1/', '')}`
   const f = vi.fn(async (url: string, init: RequestInit) => {
     const key = keyOf(url, init)
+    // The presence timer is background noise: answer it and leave it out of `sent`.
+    if (key.startsWith('POST presence/beat') && !answers[key]) return new Response(JSON.stringify({ users: [] }), { status: 200 })
     const queue = answers[key] ?? answers[key.split('?')[0]!]
     if (!queue) throw new Error(`unexpected request: ${key}`)
     const [status, body] = queue.length > 1 ? queue.shift()! : queue[0]!
     return new Response(status === 204 ? null : JSON.stringify(body), { status })
   })
   vi.stubGlobal('fetch', f)
-  const sent = () => f.mock.calls.map(([url, init]) => keyOf(url, init))
-  const bodyOf = (key: string) => JSON.parse(f.mock.calls[sent().indexOf(key)]![1].body as string)
+  const calls = () => f.mock.calls.filter(([url, init]) => !keyOf(url, init).startsWith('POST presence/beat'))
+  const sent = () => calls().map(([url, init]) => keyOf(url, init))
+  const bodyOf = (key: string) => JSON.parse(calls()[sent().indexOf(key)]![1].body as string)
   return { sent, bodyOf }
 }
 
