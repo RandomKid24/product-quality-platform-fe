@@ -1,11 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { api } from '@/api/client'
 
 export type SocketState = 'idle' | 'connecting' | 'open' | 'closed'
 export interface OnlineUser { user_id: number; name: string; username: string; role: string; status: string; activity: string }
 export interface LogLine { id: number; at: Date; kind: 'info' | 'in' | 'out' | 'error'; text: string }
 
-/** The page's own origin: the dev proxy and the Vercel rewrite both carry `/ws/presence/`. */
-export const socketUrl = () => `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/ws/presence/`
+/**
+ * The page's own origin (the dev proxy carries `/ws/presence/`), unless VITE_WS_URL names the backend.
+ * Vercel rewrites cannot carry a WebSocket, so a Vercel build sets VITE_WS_URL=wss://<backend>/ws/presence/
+ * and signs in with a short-lived ticket, because the session cookie belongs to the page's host.
+ */
+const WS_URL = import.meta.env.VITE_WS_URL as string | undefined
+export const socketUrl = () => WS_URL || `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/ws/presence/`
+const openUrl = async () => {
+  if (!WS_URL) return socketUrl()
+  const { ticket } = await api<{ ticket: string }>('POST', '/presence/ticket/')
+  return `${WS_URL}?ticket=${encodeURIComponent(ticket)}`
+}
 
 /** Why a close happens. A browser says 1006 for any refusal before the socket opens. */
 export function closeReason(code: number) {
@@ -31,12 +42,19 @@ export function useSocketTest() {
 
   const disconnect = useCallback(() => { ws.current?.close(1000) }, [])
 
-  const connect = useCallback(() => {
+  const connect = useCallback(async () => {
     if (ws.current && ws.current.readyState <= WebSocket.OPEN) return
     setProblem(null)
     setState('connecting')
     add('info', `Connecting to ${socketUrl()}`)
-    const s = new WebSocket(socketUrl())
+    let url: string
+    try { url = await openUrl() } catch (e) {
+      setState('closed')
+      setProblem(e instanceof Error ? e.message : 'Could not get a socket ticket.')
+      add('error', 'No socket ticket: sign in again.')
+      return
+    }
+    const s = new WebSocket(url)
     ws.current = s
     s.onopen = () => { setState('open'); add('info', 'Open') }
     s.onerror = () => add('error', 'Error')
