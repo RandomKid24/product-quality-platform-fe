@@ -3,6 +3,7 @@
     { "source": "/api/(.*)", "destination": "https://crm.beforth.in/api/$1" },
     { "source": "/feedback/respond/(.*)", "destination": "https://crm.beforth.in/feedback/respond/$1" },
     { "source": "/assets/(.*)", "destination": "https://crm.beforth.in/assets/$1" },
+    { "source": "/ws/presence/", "destination": "https://crm.beforth.in/ws/presence/" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
