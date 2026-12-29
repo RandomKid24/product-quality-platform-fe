@@ -12,7 +12,7 @@ export interface LogLine { id: number; at: Date; kind: 'info' | 'in' | 'out' | '
  */
 const WS_URL = import.meta.env.VITE_WS_URL as string | undefined
 export const socketUrl = () => WS_URL || `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/ws/presence/`
-const openUrl = async () => {
+export const openUrl = async () => {
   if (!WS_URL) return socketUrl()
   const { ticket } = await api<{ ticket: string }>('POST', '/presence/ticket/')
   return `${WS_URL}?ticket=${encodeURIComponent(ticket)}`

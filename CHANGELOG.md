@@ -2,6 +2,11 @@
 
 Changes to the new web app. One version for each day: something new raises the middle number, only fixes raise the last.
 
+## [1.8.2] - 2026-12-29
+
+### Better
+- Who is online and new notifications arrive at once over a live connection again, instead of on a timer.
+
 ## [1.8.1] - 2026-12-03
 
 ### Better

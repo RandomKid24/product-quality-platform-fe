@@ -1,6 +1,6 @@
 # Who's online and notifications
 
-> **Update 2026-12-03:** the app no longer uses the socket described below. It uses a light timer (`presence/beat/`); see [docs/live-presence.md](docs/live-presence.md). This page is kept for the socket design and the server setup, in case it comes back.
+> **Update 2026-12-29:** the app uses this socket again, with no polling. On Vercel it connects straight to the backend: see [docs/live-presence.md](docs/live-presence.md), which replaces the Vercel notes below.
 
 Both use one WebSocket (`/ws/presence/`): a connection that stays open between the app and the server.
 
