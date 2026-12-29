@@ -22,6 +22,7 @@ import { AddExpense } from '@/expenses/AddExpense'
 import { ExpenseTags } from '@/expenses/Tags'
 import { showError } from '@/tickets/notices'
 
+const SORTS = [{ value: '-date', label: 'Newest first' }, { value: 'date', label: 'Oldest first' }]
 const SMALL = 'bg-card pointer-coarse:h-11'
 type Asked = SalaryAll & { name: string; description: string }
 
@@ -144,6 +145,8 @@ export function Expenses() {
           { key: 'category', label: 'Category', all: 'All categories', options: categories },
           { key: 'paid_by', label: 'Paid by', all: 'Anyone', options: namedOptions(data?.people ?? []) },
         ]}
+        sorts={SORTS}
+        defaultSort="-date"
       />
       {ledger.isError ? (
         <ErrorState title="Could not load expenses" description={ledger.error.message}><Button onClick={() => void ledger.refetch()}>Try again</Button></ErrorState>
@@ -152,7 +155,7 @@ export function Expenses() {
       ) : (
         <div aria-busy={ledger.isPlaceholderData} className={cn('grid gap-3 transition-opacity', ledger.isPlaceholderData && 'opacity-60')}>
           <Summary data={data} stale={ledger.isPlaceholderData || salaryAll.isPending} ask={setAsked} filters={{ category, q, words }} />
-          {data.limited && <Alert>Showing the newest {data.results.length} of {data.count}. The totals cover all of them.</Alert>}
+          {data.limited && <Alert>Showing the {params.get('sort') === 'date' ? 'oldest' : 'newest'} {data.results.length} of {data.count}. The totals cover all of them.</Alert>}
           {data.results.length === 0 ? (
             <EmptyState
               icon={<ReceiptIcon />}

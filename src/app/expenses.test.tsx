@@ -21,6 +21,19 @@ describe('expense list', () => {
     expect(screen.getByRole('link', { name: 'Download CSV' })).toHaveAttribute('href', '/api/web/v1/expenses/export/?month=all&category=trip&paid_by=2&q=cab')
   })
 
+  test('oldest first asks the server for that order', async () => {
+    const s = app()
+    const user = userEvent.setup()
+    const router = open('/expenses')
+    const sort = await screen.findByRole('combobox', { name: 'Sort by' })
+    expect(sort).toHaveTextContent('Newest first')
+    act(() => sort.focus())
+    await user.keyboard('Oldest')
+    await waitFor(() => expect(s.sent()).toContain('GET expenses/?sort=date'))
+    expect(router.state.location.search).toBe('?sort=date')
+    expect(await screen.findByText('Showing the oldest 2 of 230. The totals cover all of them.')).toBeInTheDocument()
+  })
+
   test('asks before paying everything, then sends the current filters', async () => {
     const s = app({ 'POST expenses/salary-all/': [[200, { count: 3 }]] })
     const user = userEvent.setup()

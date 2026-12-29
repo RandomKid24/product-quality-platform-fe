@@ -23,7 +23,7 @@ export interface Expense {
 export interface Ledger {
   month: string
   period_label: string
-  /** At most 200, newest first. */
+  /** At most 200, in the order of `sort`: `-date` (newest first, the default) or `date`. */
   results: Expense[]
   count: number
   limited: boolean
@@ -42,7 +42,7 @@ export interface ExpenseInput { amount: string; paid_by: number; date: string; c
 export interface SalaryAll { paid_by: number; mode: 'salary' | 'direct'; month: string; category: string; q: string }
 
 export const EXPENSE_FILTER_KEYS = ['category', 'paid_by', 'q']
-export const EXPENSE_PARAMS = ['month', ...EXPENSE_FILTER_KEYS]
+export const EXPENSE_PARAMS = ['month', ...EXPENSE_FILTER_KEYS, 'sort']
 
 export const useLedger = (query: string) =>
   useQuery({ queryKey: ['expenses', query], queryFn: () => api<Ledger>('GET', `/expenses/${query}`), placeholderData: keepPreviousData })
