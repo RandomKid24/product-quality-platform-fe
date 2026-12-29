@@ -15,6 +15,7 @@ import { Field } from '@/components/ui/label'
 import { SkeletonText } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
 import { ExpenseForm } from '@/expenses/ExpenseForm'
+import { splitItems } from '@/expenses/items'
 import { ExpenseTags } from '@/expenses/Tags'
 import { formatDate, formatDateTime, formatMoney } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -122,6 +123,23 @@ function Actions({ expense }: { expense: Expense }) {
   )
 }
 
+/** The note, or the costs one by one when it lists several. */
+function Note({ expense }: { expense: Expense }) {
+  const items = splitItems(expense.amount, expense.note)
+  if (!expense.note) return null
+  if (items.length === 1) return <p className="text-sm [overflow-wrap:anywhere]">{expense.note}</p>
+  return (
+    <ul aria-label="Costs" className="max-w-md divide-y text-sm">
+      {items.map((item, i) => (
+        <li key={i} className="flex justify-between gap-3 py-2">
+          <span className="min-w-0 [overflow-wrap:anywhere]">{item.what}</span>
+          <span className="font-semibold">{formatMoney(item.amount.replaceAll(',', ''))}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export function ExpenseDetail() {
   const id = Number(useParams().id)
   const detail = useExpense(id)
@@ -143,7 +161,7 @@ export function ExpenseDetail() {
               <ExpenseTags expense={data.expense} />
             </div>
             <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{data.expense.label} · {formatDate(data.expense.date)} · paid by {data.expense.paid_by.name}</p>
-            {data.expense.note && <p className="text-sm [overflow-wrap:anywhere]">{data.expense.note}</p>}
+            <Note expense={data.expense} />
             <Actions expense={data.expense} />
           </section>
           <Comments id={id} comments={data.comments} />

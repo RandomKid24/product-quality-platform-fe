@@ -2,7 +2,10 @@
 
 Changes to the new web app. One version for each day: something new raises the middle number, only fixes raise the last.
 
-## [1.8.2] - 2026-12-29
+## [1.9.0] - 2026-12-29
+
+### New
+- Several costs in one team trip: choose Team trip when adding an expense, list each cost and what it was for, and the total is worked out for you. It is saved as one expense, which shows every cost when you open it and can be edited row by row.
 
 ### Better
 - Who is online and new notifications arrive at once over a live connection again, instead of on a timer.

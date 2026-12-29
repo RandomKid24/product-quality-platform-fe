@@ -1,6 +1,7 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
+import { splitItems } from '@/expenses/items'
 import { detail, emptyLedger, expense, frozen, ledger } from '@/test/expenses'
 import { open, server, type Answer } from '@/test/server'
 import { permissionsFor, signedIn } from '@/test/session'
@@ -75,6 +76,54 @@ describe('expense list', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(router.state.location.pathname).toBe('/expenses')
     expect(await screen.findByText('Expense added')).toBeInTheDocument()
+  })
+})
+
+describe('several costs in one trip', () => {
+  const trip = { ...expense, amount: '1100.50', note: '700 - Petrol ~ 400.50 - Dinner' }
+
+  test('adds them up and sends one expense', async () => {
+    const s = app({ 'POST expenses/': [[201, trip]] })
+    const user = userEvent.setup()
+    open('/expenses')
+    await user.click(await screen.findByRole('button', { name: 'Add expense' }))
+    const box = await screen.findByRole('dialog')
+    await user.type(await within(box).findByLabelText('Amount (₹)'), '700')
+    await user.type(within(box).getByLabelText('Note (optional)'), 'Petrol')
+    expect(within(box).queryByRole('button', { name: 'Add another cost' })).not.toBeInTheDocument()
+    // By keyboard: the test browser cannot open the list with a pointer.
+    act(() => within(box).getByRole('combobox', { name: 'Category' }).focus())
+    await user.keyboard('Trip')
+    // What was typed before choosing the trip is its first cost.
+    expect(within(box).getByLabelText('What for')).toHaveValue('Petrol')
+    await user.click(within(box).getByRole('button', { name: 'Add another cost' }))
+    await user.type(within(box).getByLabelText('Amount 2'), '400.50')
+    expect(box).toHaveTextContent('Total ₹1,100.50')
+    await user.click(within(box).getByRole('button', { name: 'Add expense' }))
+    expect(await within(box).findByText('Say what it was for.')).toBeInTheDocument()
+    expect(s.sent()).not.toContain('POST expenses/')
+    await user.type(within(box).getByLabelText('What for 2'), 'Dinner')
+    await user.click(within(box).getByRole('button', { name: 'Add expense' }))
+    await waitFor(() => expect(s.sent().filter((k) => k === 'POST expenses/')).toHaveLength(1))
+    expect(s.bodyOf('POST expenses/')).toMatchObject({ amount: '1100.50', category: 'trip', note: '700 - Petrol ~ 400.50 - Dinner' })
+  })
+
+  test('shows each cost, and editing brings the rows back', async () => {
+    const s = app({ 'GET expenses/4/': [[200, { ...detail, expense: trip }]], 'PATCH expenses/4/': [[200, trip]] })
+    const user = userEvent.setup()
+    open('/expenses/4')
+    expect(await screen.findByRole('list', { name: 'Costs' })).toHaveTextContent('Petrol₹700Dinner₹400.50')
+    await user.click(screen.getByRole('button', { name: 'Edit' }))
+    await user.click(await screen.findByRole('button', { name: 'Remove cost 1' }))
+    expect(screen.getByLabelText('What for')).toHaveValue('Dinner')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(s.sent()).toContain('PATCH expenses/4/'))
+    expect(s.bodyOf('PATCH expenses/4/')).toEqual({ amount: '400.50', note: 'Dinner' })
+  })
+
+  test('a note that only looks like a list stays a note', () => {
+    expect(splitItems('900.00', '700 - Petrol ~ 400 - Dinner')).toEqual([{ amount: '900.00', what: '700 - Petrol ~ 400 - Dinner' }])
+    expect(splitItems('0.30', '0.1 - a ~ 0.2 - b')).toHaveLength(2)
   })
 })
 
