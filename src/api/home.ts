@@ -7,6 +7,8 @@ export interface Attendance {
   check_out: string | null
   today_minutes: number
   is_weekly_off: boolean
+  /** Today's company holiday, or blank. Missing on a server from before 2.3.0. */
+  holiday?: string
   on_leave_today: boolean
   month_label: string
   present_days: number

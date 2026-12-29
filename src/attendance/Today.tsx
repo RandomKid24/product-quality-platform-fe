@@ -26,7 +26,7 @@ export function Today({ data, home }: { data?: MyAttendance; home?: HomeData }) 
   const state = over ? 'done' : inNow ? 'working' : 'idle'
   const inAt = a?.check_in ?? today?.check_in
   const outAt = a?.check_out ?? today?.check_out
-  const off = data?.is_off_today || a?.is_weekly_off || a?.on_leave_today
+  const off = data?.is_off_today || a?.is_weekly_off || a?.holiday || a?.on_leave_today
   const slot = 'font-mono text-xl leading-6 font-semibold tabular-nums'
   return (
     <section aria-label="Today" className={cn(glass, 'relative grid h-full grid-cols-[1fr_auto] gap-x-4 p-0', state === 'working' && 'border-primary/40')}>

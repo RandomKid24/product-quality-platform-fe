@@ -8,6 +8,7 @@ Changes to the new web app. One version for each day: something new raises the m
 - Several costs in one team trip: choose Team trip when adding an expense, list each cost and what it was for, and the total is worked out for you. It is saved as one expense, which shows every cost when you open it and can be edited row by row.
 
 ### Better
+- A company holiday is a paid day off: Home and Attendance show it as a day off, with no Punch in button. If you had already checked in, you can still check out. Needs backend 2.3.0.
 - Who is online and new notifications arrive at once over a live connection again, instead of on a timer.
 
 ## [1.8.1] - 2026-12-03

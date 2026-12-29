@@ -20,6 +20,12 @@ test('writes lines from the server’s own figures, in the right number', () => 
   expect(lines).toContain('1 person is working right now.')
 })
 
+test('a holiday is named, and asks for no DSR', () => {
+  const lines = dayLines({ ...data, attendance: { ...data.attendance, holiday: 'Diwali' } })
+  expect(lines).toContain('Today is a holiday: Diwali. Enjoy the day off.')
+  expect(lines.join(' ')).not.toContain('Your DSR today')
+})
+
 test('a day off says so and leaves the DSR out; a member gets no company lines', () => {
   const lines = dayLines({ ...data, admin: null, due_soon: [], my_ticket_count: 0, pending_leave: 0, attendance: { ...data.attendance, is_weekly_off: true } })
   expect(lines[0]).toMatch(/weekly off/)

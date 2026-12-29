@@ -10,6 +10,7 @@ export function dayLines({ attendance: a, my_ticket_count: tickets, due_soon, er
   const next = due_soon.find((t) => !t.is_overdue && t.deadline)
   const lines: (string | false | null | undefined)[] = [
     a.on_leave_today ? 'You are on leave today. This page can manage without you.'
+      : a.holiday ? `Today is a holiday: ${a.holiday}. Enjoy the day off.`
       : a.is_weekly_off && 'It is your weekly off. This can probably wait.',
     overdue > 0 && `${count(overdue, 'ticket is', 'tickets are')} past the due date. Start there.`,
     next && `Next one due: ${next.key} on ${formatDate(next.deadline!)}.`,
@@ -19,7 +20,7 @@ export function dayLines({ attendance: a, my_ticket_count: tickets, due_soon, er
     a.on_time_streak >= 2 && `${a.on_time_streak} days on time in a row. Keep it going.`,
     a.early_line,
     // The server's own words for how much is logged and out of what.
-    !a.on_leave_today && !a.is_weekly_off && `Your DSR today: ${dsr.logged} of ${dsr.basis}.`,
+    !a.on_leave_today && !a.is_weekly_off && !a.holiday && `Your DSR today: ${dsr.logged} of ${dsr.basis}.`,
     pending_leave > 0 && `${count(pending_leave, 'leave request of yours is', 'leave requests of yours are')} waiting for an answer.`,
     admin && admin.approvals.count > 0 && `${count(admin.approvals.count, 'request is', 'requests are')} waiting for your yes or no.`,
     admin && admin.team_today.counts.working > 0 && `${count(admin.team_today.counts.working, 'person is', 'people are')} working right now.`,
