@@ -3,7 +3,7 @@ import type { Permissions } from '@/api/session'
 import { useLayoutEffect, type ReactNode } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { FloatingShell, type FloatingNavItem, type FloatingNavSection, type FloatingShellProps } from '@/components/ui/floating-shell'
-import { AlarmClockIcon, ReceiptIcon, BoxIcon, CalendarDaysIcon, ClipboardListIcon, BugIcon, CalculatorIcon, FileTextIcon, HeartPulseIcon, HomeIcon, MessageSquareIcon, WorkflowIcon, UsersIcon, UserIcon, ShieldCheckIcon, TicketIcon, ClockIcon, IndianRupeeIcon, ServerIcon, KanbanIcon, BarChartIcon, HistoryIcon, PhoneIcon, MailIcon, BellIcon, BriefcaseIcon, CalendarIcon, SettingsIcon, EditIcon, TableIcon, UserCheckIcon, ListChecksIcon, SlidersIcon, GlobeIcon, WalletIcon } from '@/components/ui/icons'
+import { AlarmClockIcon, ReceiptIcon, BoxIcon, CalendarDaysIcon, ClipboardListIcon, BugIcon, CalculatorIcon, FileTextIcon, HeartPulseIcon, HomeIcon, MessageSquareIcon, WorkflowIcon, UsersIcon, UserIcon, ShieldCheckIcon, TicketIcon, ClockIcon, IndianRupeeIcon, ServerIcon, KanbanIcon, BarChartIcon, HistoryIcon, PhoneIcon, MailIcon, BellIcon, BriefcaseIcon, CalendarIcon, SettingsIcon, EditIcon, TableIcon, UserCheckIcon, ListChecksIcon, SlidersIcon, GlobeIcon, WalletIcon, KeyIcon } from '@/components/ui/icons'
 
 type Who = { permissions?: Permissions | null; platformAdmin?: boolean }
 /** Which link shows which of the server's counts. */
@@ -50,6 +50,7 @@ function menu({ permissions, platformAdmin }: Who): FloatingNavSection[] {
     // The whole system's, not one company's: only when the session says platform_admin.
     ...when(platformAdmin, '/app-users', 'App users', <PhoneIcon />),
     ...when(platformAdmin, '/settings/email', 'Email settings', <MailIcon />),
+    ...when(platformAdmin, '/licences', 'Licences', <KeyIcon />),
     ...when(can.view_audit_log, '/audit', 'Audit log', <HistoryIcon />),
   ]
   // Everyone may open Team and Automation. They sit under Admin for those who have that part of it.

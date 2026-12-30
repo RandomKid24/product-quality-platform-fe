@@ -67,6 +67,7 @@ import { AppUserDetail } from '@/pages/AppUserDetail'
 import { CardPage, Cards } from '@/pages/Cards'
 import { ScanQuality } from '@/pages/ScanQuality'
 import { EmailSettings } from '@/pages/EmailSettings'
+import { Licences } from '@/pages/Licences'
 import { Servers } from '@/pages/Servers'
 import { PlatformOnly } from '@/platform/parts'
 import { Allowed } from './Allowed'
@@ -153,6 +154,7 @@ export const routes: RouteObject[] = [
                       { path: '/app-users/scan-quality', element: <ScanQuality /> },
                       { path: '/app-users/:id', element: <AppUserDetail /> },
                       { path: '/settings/email', element: <EmailSettings /> },
+                      { path: '/licences', element: <Licences /> },
                     ],
                   },
                   {
